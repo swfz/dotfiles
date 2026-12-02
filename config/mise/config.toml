@@ -3,7 +3,7 @@ node = '26.13.1'
 ruby = '4.0.10'
 go = '1.27.4'
 gcloud = 'latest'
-awscli = '2.42.1'
+awscli = '2.42.3'
 deno = 'latest'
 jq = '1.8.2'
 bat = '0.26.1'
@@ -58,7 +58,7 @@ gh = "2.105.0"
 rclone = "latest"
 lefthook = "latest"
 golangci-lint = "2.15.0"
-"gitlab:gitlab-org/cli" = "v1.131.0"
+"gitlab:gitlab-org/cli" = "v1.132.0"
 
 [hooks]
 postinstall = "misecompsync --shell zsh"
