@@ -1,5 +1,5 @@
 [tools]
-node = '26.13.1'
+node = '26.14.0'
 ruby = '4.0.10'
 go = '1.27.4'
 gcloud = 'latest'
