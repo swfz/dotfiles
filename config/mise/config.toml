@@ -58,7 +58,7 @@ gh = "2.106.0"
 rclone = "latest"
 lefthook = "latest"
 golangci-lint = "2.15.0"
-"gitlab:gitlab-org/cli" = "v1.133.0"
+"gitlab:gitlab-org/cli" = "v1.134.0"
 
 [hooks]
 postinstall = "misecompsync --shell zsh"
