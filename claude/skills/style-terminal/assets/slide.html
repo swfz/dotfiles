@@ -5,6 +5,9 @@
      - Artifact 用フラグメント (doctype/html/head/body は書かない)
      - 外部リソース禁止。フォント・画像は data: URI で埋め込むこと
      - Nerd Font 不使用 (powerline 矢印は CSS clip-path で描画)
+     - 書体: 本文・見出し・枠は --sans (ゴシック体)。等幅の --mono はコード
+       (pre.code / .code-tab)、端末出力 (pre.term)、ブート行 (.boot)、
+       キー表記 (kbd)、ペインの見出し行 (.pane-bar) だけ。document.html と同一値
      ============================================================ */
   :root {
     --deck-bg: #12181f;   /* デッキ外 (レターボックス) */
@@ -24,7 +27,9 @@
     --code-bg: #1f2833;   /* コードブロック地 */
     --term-bg: #1a222c;   /* 端末出力地 */
     --mono: ui-monospace, "SF Mono", "Cica", "HackGen", Menlo, Consolas,
-            "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;
+            "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;   /* コード・端末出力・コマンド行だけ */
+    --sans: system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+            "Noto Sans JP", Meiryo, sans-serif;   /* 本文・見出し・枠。読み慣れたゴシック体 */
   }
   * { box-sizing: border-box; }
   body {
@@ -34,7 +39,7 @@
       repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px), /* 微かなスキャンライン */
       radial-gradient(120% 120% at 50% 0%, #1a222c 0%, var(--deck-bg) 70%);
     color: var(--fg);
-    font-family: var(--mono);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -122,10 +127,10 @@
 
   /* --- インライン・シンタックス色 --- */
   .kw{color:var(--kw)} .fn{color:var(--fn)} .str{color:var(--str)}
-  .num{color:var(--num)} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
+  .num{color:var(--num);font-variant-numeric:tabular-nums} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
 
   /* --- タイトルスライド (ブート風) --- */
-  .boot { font-size: 2.5cqw; line-height: 1.7; color: var(--muted); }
+  .boot { font-family: var(--mono); font-size: 2.5cqw; line-height: 1.7; color: var(--muted); }
   .boot .p { color: var(--prompt); }
   .title-main { font-size: 9cqw; font-weight: 700; letter-spacing: .02em; color: #eef2f5; margin-top: 1.5cqh; }
   .title-sub  { font-size: 2.8cqw; color: var(--muted); margin-top: 1cqh; }
@@ -133,7 +138,7 @@
   /* --- コードブロック (ファイル名タブ付き) --- */
   .code-wrap { display: flex; flex-direction: column; min-height: 0; align-items: flex-start; }
   .code-tab {
-    font-size: 1.9cqw; color: var(--fg);
+    font-family: var(--mono); font-size: 1.9cqw; color: var(--fg);
     background: var(--code-bg); border: 1px solid var(--line); border-bottom: none;
     padding: .5cqh 1.6cqw; border-radius: 6px 6px 0 0;
   }
@@ -219,7 +224,7 @@
     flex: 0 0 auto;
     display: flex; align-items: center; gap: 1.2cqw;
     padding: .9cqh 2.4cqw;
-    font-size: 1.8cqw; color: var(--muted);
+    font-family: var(--mono); font-size: 1.8cqw; color: var(--muted);
   }
   .pane-name { color: var(--accent); font-weight: 700; }
   .pane-rule { flex: 1; border-top: 1px dashed var(--line); }  /* ─── の伸縮罫線 */
@@ -269,7 +274,7 @@
   .pv {
     display: flex; flex-direction: column; gap: 12px;
     box-sizing: border-box; height: 100vh; padding: 14px 16px;
-    font-family: var(--mono); color: var(--fg);
+    font-family: var(--sans); color: var(--fg);
   }
   .pv-top { display: flex; align-items: baseline; gap: 10px; }
   .pv-clock {
@@ -306,7 +311,7 @@
   .pv-next b { color: #aeb9c4; font-weight: 600; }
   .pv-foot { display: flex; align-items: center; gap: 8px; }
   .pv-jump, .pv-btn {
-    font-family: var(--mono); font-size: 12px; color: var(--fg);
+    font-family: var(--sans); font-size: 12px; color: var(--fg);
     background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px;
     padding: 5px 7px;
   }
