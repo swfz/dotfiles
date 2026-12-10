@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert triage</title>
+<meta name="claude:search" content="A daily triage board for failure alerts from Google Cloud logs and GitHub Actions CI. Each day shows how many failures were found, which ones got a fix pull request, and which still need a human, with the suspected cause and links. Looks like an engineering datasheet with a cobalt title strip, a status bar and a dense table. Also called an on-call digest or incident summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm on-call digest; the finding first, then the rows to act on.
+IDEA: an engineering datasheet / shift log sheet for one day of failures.
+PICTURE: a large "needs you" figure beside a segmented status bar and a 14-day strip of stacked bars.
+COLOUR and TYPE: cobalt title strip, white sheet, pale cobalt zones, red only for needs-human. Space Grotesk 600 + Inter.
+LAYOUT: title strip, first-screen panel (figure | status bar + history), then table, then the run picker.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e7ebff);--mut:light-dark(#5a6380,#98a2c8);--zone:light-dark(#eef2ff,#121933);--line:light-dark(#d6dcf5,#243058);--cob:#1240e0;--red:light-dark(#d02a1e,#ff6b5e);--grn:light-dark(#137a4b,#4fd08f);--amb:light-dark(#a86400,#f2b44b);--gry:light-dark(#8a92ad,#6b7598)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600}
+.strip{background:var(--cob);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+.strip h1{margin:0;font-size:20px;letter-spacing:.01em}.strip span{opacity:.85;font-size:14px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.fig1{background:var(--zone);border-radius:10px;padding:24px}
+.big{font-size:clamp(64px,10vw,112px);line-height:1;color:var(--red)}.big.ok{color:var(--grn)}
+.cap{font-size:15px;color:var(--mut)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:12px 0 0;text-wrap:balance}
+.seg{display:flex;height:28px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0 10px}
+.seg i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.hist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end;height:150px;margin-top:18px;border-bottom:1px solid var(--line)}
+.hist button{all:unset;cursor:pointer;display:flex;flex-direction:column-reverse;height:100%;border-radius:3px 3px 0 0;outline-offset:2px}
+.hist button:focus-visible{outline:2px solid var(--cob)}.hist button[aria-current=true]{box-shadow:0 0 0 2px var(--cob)}
+.hist button i{display:block;width:100%}
+.hlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.toolbar button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}
+.toolbar button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;color:#fff}
+.src{font-size:13px;color:var(--mut);white-space:nowrap}
+.why{color:var(--mut);font-size:14px;margin-top:4px}
+a{color:var(--cob)}:root[data-theme=dark] a{color:#8fa8ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#8fa8ff}}
+.links a{margin-right:10px;white-space:nowrap;font-size:14px}
+.empty{padding:28px;background:var(--zone);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="strip"><h1>Alert triage</h1><span id="meta">GCP ログ / GitHub Actions の失敗を日次で集約</span></header>
+<main>
+<section class="band top" aria-label="今日の状況">
+  <div class="fig1">
+    <div class="cap" id="dayLabel">読み込み中…</div>
+    <div class="big" id="needs">–</div>
+    <div class="cap">件が人の判断待ち</div>
+    <h2 id="headline">データを待っています</h2>
+  </div>
+  <div>
+    <div class="cap" id="total">検出</div>
+    <div class="seg" id="seg" role="img" aria-label="ステータス内訳"></div>
+    <div class="legend" id="legend"></div>
+    <div class="hist" id="hist" aria-label="直近の日次件数"></div>
+    <div class="hlab"><span id="hFrom"></span><span id="hTo"></span></div>
+  </div>
+</section>
+<section class="band" aria-label="明細">
+  <div class="toolbar" id="filters"></div>
+  <div id="tableWrap"></div>
+  <p class="note">毎朝の routine (alert-triage スキル) が書き込みます。PR は swfz 管理下リポジトリにのみ作成されます。</p>
+</section>
+</main>
+<script>
+{
+const ST={
+  needs_human:{l:"要判断",c:"var(--red)"},
+  pr_opened:{l:"修正PR作成",c:"var(--grn)"},
+  pr_exists:{l:"対応中PRあり",c:"var(--cob)"},
+  delegated:{l:"他routineに委譲",c:"var(--amb)"},
+  transient:{l:"一過性",c:"var(--gry)"}
+};
+const ORDER=Object.keys(ST);
+const SRC={gcp:"GCP","ci-default":"CI (default)","ci-pr":"CI (PR)"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
+const $=id=>document.getElementById(id);
+let runs=[],cur=null,filter="all";
+
+function stat(run){const m={};for(const k of ORDER)m[k]=0;for(const it of run.items||[])if(m[it.status]!==undefined)m[it.status]++;return m}
+
+function renderTop(){
+  const r=cur;
+  if(!r){$("dayLabel").textContent="まだ実行記録がありません";$("needs").textContent="–";$("headline").textContent="初回の routine 実行後にここへ表示されます";$("tableWrap").innerHTML='<div class="empty">記録なし</div>';return}
+  const m=stat(r),n=(r.items||[]).length;
+  $("dayLabel").textContent=r.date+" の集計";
+  $("needs").textContent=m.needs_human;$("needs").classList.toggle("ok",m.needs_human===0);
+  $("headline").textContent=r.headline||(n===0?"失敗は検出されませんでした":`${n} 件検出、${m.pr_opened} 件に修正PR`);
+  $("total").textContent=`検出 ${n} 件 / 生ログ ${r.raw_count??"–"} 行 (直近 ${r.window_hours??24} 時間)`;
+  $("seg").innerHTML=n?ORDER.filter(k=>m[k]).map(k=>`<i title="${esc(ST[k].l)} ${m[k]}" style="width:${m[k]/n*100}%;background:${ST[k].c}"></i>`).join(""):"";
+  $("legend").innerHTML=ORDER.map(k=>`<span><b style="background:${ST[k].c}"></b>${esc(ST[k].l)} ${m[k]}</span>`).join("");
+  $("meta").textContent=`最終更新 ${r.generated_at?new Date(r.generated_at).toLocaleString("ja-JP"):r.date}`;
+}
+
+function renderHist(){
+  const last=runs.slice(0,14).reverse(),max=Math.max(1,...last.map(r=>(r.items||[]).length));
+  $("hist").innerHTML=last.map(r=>{const m=stat(r);return `<button type="button" data-d="${esc(r.date)}" aria-current="${r===cur}" aria-label="${esc(r.date)} ${(r.items||[]).length}件" style="height:${Math.max(4,(r.items||[]).length/max*100)}%">${ORDER.map(k=>m[k]?`<i style="flex:${m[k]};background:${ST[k].c}"></i>`:"").join("")||'<i style="flex:1;background:var(--line)"></i>'}</button>`}).join("");
+  $("hFrom").textContent=last[0]?.date||"";$("hTo").textContent=last.at(-1)?.date||"";
+}
+
+function renderFilters(){
+  const m=cur?stat(cur):{};
+  const opts=[["all","すべて"],...ORDER.map(k=>[k,`${ST[k].l} ${m[k]||0}`])];
+  $("filters").innerHTML=opts.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)}</button>`).join("");
+}
+
+function renderTable(){
+  if(!cur)return;
+  const items=(cur.items||[]).filter(it=>filter==="all"||it.status===filter)
+    .sort((a,b)=>ORDER.indexOf(a.status)-ORDER.indexOf(b.status)||(b.count||0)-(a.count||0));
+  if(!items.length){$("tableWrap").innerHTML='<div class="empty">該当なし</div>';return}
+  $("tableWrap").innerHTML=`<table class="stack"><thead><tr><th>状態</th><th>対象</th><th>内容と原因</th><th>件数</th><th>リンク</th></tr></thead><tbody>${items.map(it=>{
+    const s=ST[it.status]||{l:it.status,c:"var(--gry)"};
+    const links=[["PR",it.pr_url],...(it.links||[]).map(x=>[x.label,x.url])].filter(([,u])=>safeUrl(u)).map(([l,u])=>`<a href="${esc(u)}">${esc(l)}</a>`).join("");
+    return `<tr><td><span class="pill" style="background:${s.c}">${esc(s.l)}</span></td><td><div>${esc(it.target)}</div><div class="src">${esc(SRC[it.source]||it.source)}</div></td><td><div>${esc(it.title)}</div>${it.cause?`<div class="why">原因: ${esc(it.cause)}</div>`:""}${it.action?`<div class="why">対応: ${esc(it.action)}</div>`:""}</td><td class="n">${esc(it.count??"")}</td><td class="links">${links}</td></tr>`}).join("")}</tbody></table>`;
+}
+
+function renderAll(){renderTop();renderHist();renderFilters();renderTable()}
+
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-d]");if(d){cur=runs.find(r=>r.date===d.dataset.d)||cur;filter="all";renderAll();return}
+  const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;renderFilters();renderTable()}
+});
+
+renderAll();
+const timer=setTimeout(()=>{if(!runs.length)$("dayLabel").textContent="データを読み込めませんでした (サインインが必要です)"},10000);
+(async()=>{
+  const db=await window.claude?.use?.("db");
+  if(!db){clearTimeout(timer);$("dayLabel").textContent="データベースに接続できません";return}
+  db.collection("runs").orderBy("date","desc").limit(30).onSnapshot(snap=>{
+    clearTimeout(timer);
+    runs=snap.docs.map(d=>d.data());
+    const keep=cur&&runs.find(r=>r.date===cur.date);
+    cur=keep||runs[0]||null;renderAll();
+  },err=>{clearTimeout(timer);$("dayLabel").textContent="読み込みエラー: "+String(err?.message||err)});
+})();
+}
+</script>
+</body>
+</html>

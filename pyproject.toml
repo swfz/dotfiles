@@ -25,6 +25,7 @@ files = [
     "bin/claude-session-list",
     "bin/claude-session-preview",
     "claude/skills/artifact-review-comments/assets/inject.py",
+    "claude/skills/alert-triage/scripts/group_gcp_logs.py",
     "claude/skills/ci-watch/scripts/detect_failures.py",
     "claude/skills/style-journal/assets/embed_fonts.py",
 ]
