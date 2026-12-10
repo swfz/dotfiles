@@ -5,8 +5,10 @@
      - Artifact 用フラグメント (doctype/html/head/body は書かない)
      - 外部リソース禁止。フォント・画像は data: URI で埋め込むこと
      - Nerd Font 不使用 (powerline 矢印は CSS clip-path で描画)
-     - slide.html の姉妹版。ダーク配色・--mono は slide.html と同一値
-       (色を変えるときは必ず両方揃えること)
+     - slide.html の姉妹版。ダーク配色・--mono・--sans は slide.html と同一値
+       (色や書体を変えるときは必ず両方揃えること)
+     - 書体: 本文・見出し・枠は --sans (ゴシック体)。等幅の --mono はコード
+       (pre.code / .code-tab)、端末出力 (pre.term)、ブート行 (.boot) だけ
      - スライドとの差分: 16:9 レターボックス / container query / キーボード
        ナビを廃止し、rem・px ベースの通常の縦スクロールフローにしている
      - 構造: ドキュメント全体で「1つ」のターミナルウィンドウ。
@@ -48,13 +50,18 @@
     --com:     #6b7684;   /* コメント */
     --prompt:  #9ece6a;   /* プロンプト記号 (D / $ / ❯) */
     --link:    #5fb2c8;
+    /* --- 前回比の良し悪し (サマリーカード)。bad はピンクと混同しないようオレンジ寄り --- */
+    --good:    #9ece6a;
+    --bad:     #ff8a5c;
     /* --- ステータスライン --- */
     --seg-fg:    #17202a; /* アクセント地セグメントの文字 */
     --branch-bg: #38465a;
     --branch-fg: #cfd8e0;
 
     --mono: ui-monospace, "SF Mono", "Cica", "HackGen", Menlo, Consolas,
-            "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;
+            "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;   /* コード・端末出力・コマンド行だけ */
+    --sans: system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+            "Noto Sans JP", Meiryo, sans-serif;   /* 本文・見出し・枠。読み慣れたゴシック体 */
 
     scroll-behavior: smooth;   /* 目次リンクを滑らかに (フラグメントなので :root に指定) */
   }
@@ -66,14 +73,14 @@
       radial-gradient(120% 120% at 50% 0%, var(--bg-glow) 0%, var(--deck-bg) 70%);
     background-attachment: fixed;   /* 長いページでもビネットを固定 */
     color: var(--fg);
-    font-family: var(--mono);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
   /* --- ページ全体: 中央寄せ1カラム ---
-     幅は --doc-w で制御。既定 900px は読みやすい行長。コード・テーブルが
+     幅は --doc-w で制御。既定 1100px (表やカードが窮屈にならない幅)。コード・テーブルが
      多い資料は .doc に doc--wide を足して 1200px に広げる (任意の値も可) */
-  .doc { max-width: var(--doc-w, 900px); margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  .doc { max-width: var(--doc-w, 1100px); margin: 0 auto; padding: 3rem 1.25rem 4rem; }
   .doc--wide { --doc-w: 1200px; }
 
   /* --- ターミナルウィンドウ本体 (ドキュメント全体で1つだけ) ---
@@ -192,10 +199,10 @@
 
   /* --- インライン・シンタックス色 --- */
   .kw{color:var(--kw)} .fn{color:var(--fn)} .str{color:var(--str)}
-  .num{color:var(--num)} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
+  .num{color:var(--num);font-variant-numeric:tabular-nums} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
 
   /* --- タイトルブロック (ブート風) --- */
-  .boot { font-size: .9rem; line-height: 1.8; color: var(--muted); white-space: pre-wrap; }
+  .boot { font-family: var(--mono); font-size: .9rem; line-height: 1.8; color: var(--muted); white-space: pre-wrap; }
   .boot .p { color: var(--prompt); }
   .title-main { font-size: 3rem; font-weight: 700; letter-spacing: .02em; color: var(--title-fg); margin-top: .8rem; line-height: 1.15; }
   .title-sub  { font-size: 1rem; color: var(--muted); margin-top: .6rem; }
@@ -203,7 +210,7 @@
   /* --- コードブロック (ファイル名タブ付き) --- */
   .code-wrap { display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 1rem; }
   .code-tab {
-    font-size: .78rem; color: var(--fg);
+    font-family: var(--mono); font-size: .78rem; color: var(--fg);
     background: var(--code-bg); border: 1px solid var(--line); border-bottom: none;
     padding: .3rem .7rem; border-radius: 6px 6px 0 0;
   }
@@ -231,6 +238,30 @@
   .figure img { max-width: 100%; background: #fff; padding: .6rem; border-radius: 4px; }
   .figure figcaption { margin-top: .8rem; font-size: .8rem; color: var(--muted); }
   a.link { color: var(--link); text-decoration: underline; }
+
+  /* --- サマリーカード (主要な数字と前回比。タイトルは中央、数字は右寄せ、補足は左寄せ) ---
+     矢印は増減の向き、色は良し悪し (.delta--good / --bad / --flat)。減って良くなったなら good */
+  .summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1px; margin: 0 0 1rem; background: var(--line);
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  }
+  .summary-card { display: flex; flex-direction: column; min-width: 0; padding: .9rem 1.1rem; background: var(--win); }
+  .summary-label { text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .summary-value {
+    align-self: flex-end; text-align: right; margin-top: .2rem;
+    font-size: 2rem; font-weight: 700; line-height: 1.25; color: var(--title-fg); font-variant-numeric: tabular-nums;
+  }
+  .summary-value small { font-size: .9rem; font-weight: 400; color: var(--muted); margin-left: .15em; }
+  .summary-delta {   /* 前回値が無くても高さを確保して、カード間で数字の位置をそろえる */
+    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: .1rem .6rem;
+    min-height: 1.5em; margin: .1rem 0 .4rem; font-size: .84rem; text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .summary-delta .prev { color: var(--muted); white-space: nowrap; }
+  .delta { font-weight: 700; white-space: nowrap; }
+  .delta .pct { font-weight: 400; margin-left: .3em; }
+  .delta--good { color: var(--good); } .delta--bad { color: var(--bad); } .delta--flat { color: var(--muted); }
+  .summary-note { margin-top: auto; font-size: .82rem; line-height: 1.6; color: var(--tree-2); }
 
   /* --- ステータスライン (powerline / lightline 風。スクロール中も画面下に固定) --- */
   .status {
@@ -305,6 +336,8 @@
     --com:     #6a737d;
     --prompt:  #46722f;
     --link:    #0e7490;
+    --good:    #276b2a;
+    --bad:     #b8431a;
 
     --seg-fg:    #0d1116;
     --branch-bg: #d2d7dd;
@@ -364,13 +397,13 @@
         <div class="boot"><span class="p">❯</span> ./build.sh --doc duckdb
 <span class="dim">▶ rendering document ...</span> <span class="str">ready</span></div>
         <div class="title-main">DuckDB<span class="cursor"></span></div>
-        <div class="title-sub">手元で完結する分析用データベース入門 / 澤藤勇也</div>
+        <div class="title-sub">手元で完結する分析用データベース入門 / swfz</div>
 
         <!-- 目次: tree 風のページ内リンク -->
         <ul class="tree toc">
-          <li><a href="#sec-1">§1 概要</a> <span class="dim">— DuckDB とは何か</span></li>
-          <li><a href="#sec-2">§2 コード例</a> <span class="dim">— JSON を読んで SELECT する</span></li>
-          <li><a href="#sec-3">§3 実践</a> <span class="dim">— インストールと集計クエリ</span></li>
+          <li><a href="#sec-1">1. 概要</a> <span class="dim">— DuckDB とは何か</span></li>
+          <li><a href="#sec-2">2. コード例</a> <span class="dim">— JSON を読んで SELECT する</span></li>
+          <li><a href="#sec-3">3. 実践</a> <span class="dim">— インストールと集計クエリ</span></li>
         </ul>
       </div>
 
@@ -471,6 +504,15 @@
 │ Design      │     7 │     610000 │
 └─────────────┴───────┴────────────┘
 <span class="dim">Run Time (s): real 0.014 user 0.031 sys 0.004</span></pre>
+
+        <h3 class="subhead">前回の集計との比較</h3>
+        <!-- サマリーカード: 主要な数字は 3〜4 個。数字は架空のサンプル -->
+        <div class="summary">
+          <div class="summary-card"><div class="summary-label">集計した行数</div><div class="summary-value">67<small>行</small></div><div class="summary-delta"><span class="delta delta--good">▲ +12 行<span class="pct">(+22%)</span></span><span class="prev">前回 55 行</span></div><div class="summary-note">増えて良くなった: good</div></div>
+          <div class="summary-card"><div class="summary-label">クエリの実行時間</div><div class="summary-value">0.014<small>s</small></div><div class="summary-delta"><span class="delta delta--good">▼ −0.006 s<span class="pct">(−30%)</span></span><span class="prev">前回 0.020 s</span></div><div class="summary-note">減って良くなった: good</div></div>
+          <div class="summary-card"><div class="summary-label">読み飛ばした行</div><div class="summary-value">3<small>行</small></div><div class="summary-delta"><span class="delta delta--bad">▲ +2 行<span class="pct">(+200%)</span></span><span class="prev">前回 1 行</span></div><div class="summary-note">増えて悪くなった: bad</div></div>
+          <div class="summary-card"><div class="summary-label">メモリ使用量</div><div class="summary-value">48<small>MB</small></div><div class="summary-delta"><span class="prev">前回の値なし</span></div><div class="summary-note">前回値がなくても行は空けておく</div></div>
+        </div>
 
         <h3 class="subhead">参考</h3>
         <figure class="figure">
