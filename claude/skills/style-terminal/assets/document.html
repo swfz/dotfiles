@@ -14,6 +14,8 @@
      - ライトテーマ: <div class="doc doc--light"> と class を足すだけで白基調に
        切り替わる (下部の body:has(.doc--light) ブロックで変数を一括上書き)。
        .win-bar 右端の .theme-toggle ボタンで読み手が実行時に切り替えられる
+     - 枠なし: <div class="doc doc--plain"> でウィンドウの枠・バー・ステータス
+       ラインを外した一般文書向けの見た目になる (下部の .doc--plain ブロック)
      - ヘッダーバー (.win-bar) は position:sticky で画面上部に固定。
        タイトルブロック (.title-main) が画面外に出たら .is-stuck が付き、
        パス表示の代わりに「タイトル ❯ 現在の章見出し」(.win-doc-title) を
@@ -309,17 +311,42 @@
     --branch-fg: #333d4a;
   }
 
+  /* ============================================================
+     枠なし (一般文書向け): .doc に doc--plain を足すだけで、タイトルバーの
+     信号機・パス表示、ステータスライン、ウィンドウの枠線・影・角丸、
+     ページ地のスキャンライン・ビネット、ブート行、点滅カーソルが消える。
+     ❯ 見出し・tree 箇条書き・コード・配色はそのまま。マークアップは枠ありと同じ。
+     テーマ切り替えボタンだけは右上に残す (バーの地と線を消して置き場にする)
+     ============================================================ */
+  body:has(.doc--plain) { background: var(--win); }
+  .doc--plain .doc-win { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+  .doc--plain .win-bar {
+    position: static; height: auto; padding: 0 0 .5rem;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .doc--plain .win-bar > :not(.theme-toggle) { display: none; }
+  .doc--plain .status { display: none; }
+  .doc--plain .win-body { padding: 0; }
+  .doc--plain .boot, .doc--plain .cursor { display: none; }
+  .doc--plain .title-main { margin-top: 0; }
+  .doc--plain .sec { scroll-margin-top: 1rem; }
+
   @media print {
+    /* 枠あり・枠なしとも、印刷では枠とバーを外して本文だけにする */
     body { background: none; }
-    .doc-win { box-shadow: none; }
+    .doc { max-width: none; padding: 0; }
+    .doc-win { border: 0; border-radius: 0; box-shadow: none; background: none; }
+    .win-bar, .status { display: none; }
+    .win-body { padding: 0; }
+    .cursor { animation: none; }
     .sec { break-inside: avoid; }
-    .status { position: static; }
-    .win-bar { position: static; }
-    .theme-toggle { display: none; }
+    .head, .subhead, .title-main { break-after: avoid; }
+    .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
+    pre.code, pre.term { white-space: pre-wrap; width: auto; }
   }
 </style>
 
-<!-- ライトテーマにするときは class="doc doc--light" / 幅広にするときは doc--wide を追加 -->
+<!-- ライトテーマにするときは class="doc doc--light" / 幅広にするときは doc--wide / ウィンドウ枠なしにするときは doc--plain を追加 -->
 <div class="doc">
   <div class="doc-win">
 
