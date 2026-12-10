@@ -86,6 +86,8 @@ td{padding:.65rem .7rem;border-bottom:1px solid var(--line);vertical-align:top;l
 td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .st{display:inline-block;white-space:nowrap;font-size:.78rem;font-weight:700;padding:.1rem .55rem;border-radius:4px;color:var(--seg-fg)}
 .why{font-size:.85rem;color:var(--muted);margin-top:.2rem}
+.dr{display:inline-block;margin-top:.3rem;font-size:.8rem;padding:.05rem .45rem;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
+.co{font-size:.72rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 .35rem;margin-left:.4em;white-space:nowrap}
 .status{position:sticky;bottom:0;z-index:5;display:flex;height:2rem;font-size:.78rem;background:var(--bar);border-top:1px solid var(--line);border-radius:0 0 9px 9px}
 .seg{display:flex;align-items:center;padding:0 .8rem;white-space:nowrap}
 .seg--mode{background:var(--accent);color:var(--seg-fg);font-weight:700;position:relative;z-index:2;border-radius:0 0 0 9px}
@@ -150,6 +152,24 @@ const ST={
   transient:{l:"一過性",c:"var(--muted)"}
 };
 const ORDER=Object.keys(ST);
+// 委譲先の結果。done=解決扱い(委譲カードの「解決」に数える)
+const DR={
+  merged:{l:"マージ済",c:"var(--good)",done:1},
+  closed:{l:"クローズ",c:"var(--muted)",done:1},
+  ci_green:{l:"CI復旧・マージ待ち",c:"var(--good)",done:1},
+  running:{l:"CI実行中",c:"var(--link)"},
+  in_progress:{l:"対応中",c:"var(--link)"},
+  untouched:{l:"未着手",c:"var(--bad)"},
+  unknown:{l:"確認できず",c:"var(--muted)"}
+};
+function drBadge(it){
+  const d=it.delegate;
+  if(!d)return it.status==="delegated"?`<div><span class="dr" style="color:var(--muted)">→ 結果未確認</span></div>`:"";
+  const r=DR[d.result]||{l:d.result,c:"var(--muted)"};
+  return `<div><span class="dr" style="color:${r.c}">→ ${esc(d.to||"委譲先")}: ${esc(r.l)}</span>${d.note?`<span class="why"> ${esc(d.note)}</span>`:""}</div>`;
+}
+// 前回からの持ち越し(マージ等で今回は検出されなかった委譲分)は件数に数えない
+const live=run=>(run?.items||[]).filter(it=>!it.carried_over);
 const SRC={gcp:"GCP","ci-default":"CI default","ci-pr":"CI PR"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
@@ -165,7 +185,7 @@ doc.classList.toggle("doc--light",saved?saved==="light":viewerLight);
 tbtn.addEventListener("click",()=>{doc.classList.toggle("doc--light");try{localStorage.setItem("alert-triage-theme",doc.classList.contains("doc--light")?"light":"dark")}catch(e){}paintTheme()});
 paintTheme();
 
-function stat(run){const m={};for(const k of ORDER)m[k]=0;for(const it of run?.items||[])if(m[it.status]!==undefined)m[it.status]++;return m}
+function stat(run){const m={};for(const k of ORDER)m[k]=0;for(const it of live(run))if(m[it.status]!==undefined)m[it.status]++;return m}
 function linksOf(it){return [["PR",it.pr_url],...(it.links||[]).map(x=>[x?.label,x?.url])].filter(([,u])=>safeUrl(u)).map(([l,u])=>`<a href="${esc(u)}">${esc(l||"link")}</a>`).join("")}
 
 // 前日比。upIsBad: true=増えたら悪い / false=増えたら良い / null=良し悪しなし
@@ -183,7 +203,8 @@ function renderTop(){
     $("headline").textContent="初回の routine 実行後にここへ表示されます。";
     $("cards").innerHTML="";$("needs").innerHTML='<div class="empty">記録なし</div>';return;
   }
-  const items=cur.items||[],m=stat(cur),n=items.length;
+  const items=live(cur),m=stat(cur),n=items.length;
+  const dels=(cur.items||[]).filter(it=>it.status==="delegated"),dDone=dels.filter(it=>DR[it.delegate?.result]?.done).length,dStuck=dels.filter(it=>it.delegate?.result==="untouched").length;
   const prevRun=runs[runs.indexOf(cur)+1],pm=prevRun?stat(prevRun):null;
   $("boot").innerHTML=`<span class="p">❯</span> alert-triage --since ${esc(cur.window_hours??24)}h --date ${esc(cur.date)}\n<span class="dim">▶ gcp logs ${esc(cur.raw_count??"–")} 行 / 検出 ${n} 件</span> <span class="ok">done</span>`;
   $("title").innerHTML=m.needs_human?`要判断 <span class="n">${m.needs_human}</span> 件<span class="cursor"></span>`:`<span class="n zero">要判断なし</span><span class="cursor"></span>`;
@@ -191,10 +212,10 @@ function renderTop(){
   const cards=[
     ["要判断",m.needs_human,pm?.needs_human,true,m.needs_human>0],
     ["修正PR",m.pr_opened+m.pr_exists,pm?pm.pr_opened+pm.pr_exists:null,false,false],
-    ["委譲",m.delegated,pm?.delegated,null,false],
-    ["検出 (合計)",n,prevRun?(prevRun.items||[]).length:null,true,false]
+    ["委譲",m.delegated,pm?.delegated,null,false,dels.length?`解決 ${dDone} · 未着手 ${dStuck}`:""],
+    ["検出 (合計)",n,prevRun?live(prevRun).length:null,true,false]
   ];
-  $("cards").innerHTML=cards.map(([l,v,p,b,hot])=>`<div class="card"><div class="lab">${l}</div><div class="val${hot?" hot":""}">${v}<small>件</small></div><div class="dl">${delta(v,p,b)}</div></div>`).join("");
+  $("cards").innerHTML=cards.map(([l,v,p,b,hot,sub])=>`<div class="card"><div class="lab">${l}</div><div class="val${hot?" hot":""}">${v}<small>件</small></div><div class="dl">${sub?`<span class="prev">${esc(sub)}</span>`:delta(v,p,b)}</div></div>`).join("");
   const needs=items.filter(it=>it.status==="needs_human");
   $("decideN").textContent=needs.length?`${needs.length} 件`:"";
   $("needs").innerHTML=needs.length?`<ul class="tree">${needs.map(it=>{const lk=linksOf(it);return `<li><b>${esc(it.title||it.target)}</b><span class="src">${esc(SRC[it.source]||it.source)} · ${esc(it.target)}</span><ul>${it.cause?`<li><span class="k">原因</span>${esc(it.cause)}</li>`:""}${it.action?`<li><span class="k">次の一手</span>${esc(it.action)}</li>`:""}${lk?`<li class="lk"><span class="k">リンク</span>${lk}</li>`:""}</ul></li>`}).join("")}</ul>`:'<div class="empty">人の判断が必要なものはありません。</div>';
@@ -204,15 +225,16 @@ function renderTop(){
 }
 
 function renderHist(){
-  const last=runs.slice(0,14).reverse(),max=Math.max(1,...last.map(r=>(r.items||[]).length));
+  const last=runs.slice(0,14).reverse(),max=Math.max(1,...last.map(r=>live(r).length));
   // 常に 14 枠。記録の無い古い枠は空けて、最新が右端に来るようにする
-  $("hist").innerHTML='<span></span>'.repeat(14-last.length)+last.map(r=>{const m=stat(r),t=(r.items||[]).length;return `<button type="button" data-d="${esc(r.date)}" aria-current="${r===cur}" aria-label="${esc(r.date)} 検出 ${t} 件、要判断 ${m.needs_human} 件" title="${esc(r.date)} 検出 ${t} / 要判断 ${m.needs_human}" style="height:${Math.max(3,t/max*100)}%">${ORDER.map(k=>m[k]?`<i style="flex:${m[k]};background:${ST[k].c}"></i>`:"").join("")||'<i style="flex:1;background:var(--line)"></i>'}</button>`}).join("");
+  $("hist").innerHTML='<span></span>'.repeat(14-last.length)+last.map(r=>{const m=stat(r),t=live(r).length;return `<button type="button" data-d="${esc(r.date)}" aria-current="${r===cur}" aria-label="${esc(r.date)} 検出 ${t} 件、要判断 ${m.needs_human} 件" title="${esc(r.date)} 検出 ${t} / 要判断 ${m.needs_human}" style="height:${Math.max(3,t/max*100)}%">${ORDER.map(k=>m[k]?`<i style="flex:${m[k]};background:${ST[k].c}"></i>`:"").join("")||'<i style="flex:1;background:var(--line)"></i>'}</button>`}).join("");
   $("hFrom").textContent=last[0]?.date||"";$("hTo").textContent=last.at(-1)?.date||"";
   $("legend").innerHTML=ORDER.map(k=>`<span><b style="background:${ST[k].c}"></b>${ST[k].l}</span>`).join("");
 }
 
 function renderFilters(){
-  const m=cur?stat(cur):{};
+  // 表は持ち越し分も出すので、ピルの件数も全 item で数える
+  const m={};for(const it of cur?.items||[])m[it.status]=(m[it.status]||0)+1;
   const opts=[["all",`すべて ${(cur?.items||[]).length}`],...ORDER.filter(k=>m[k]).map(k=>[k,`${ST[k].l} ${m[k]}`])];
   $("filters").innerHTML=opts.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)}</button>`).join("");
 }
@@ -224,7 +246,7 @@ function renderTable(){
   if(!items.length){$("tableWrap").innerHTML='<div class="empty">該当なし</div>';return}
   $("tableWrap").innerHTML=`<table class="stack"><thead><tr><th>状態</th><th>対象</th><th>内容と原因</th><th>件数</th><th>リンク</th></tr></thead><tbody>${items.map(it=>{
     const s=ST[it.status]||{l:it.status,c:"var(--muted)"};
-    return `<tr><td><span class="st" style="background:${s.c}">${esc(s.l)}</span></td><td>${esc(it.target)}<div class="why">${esc(SRC[it.source]||it.source)}</div></td><td>${esc(it.title)}${it.cause?`<div class="why">原因: ${esc(it.cause)}</div>`:""}${it.action?`<div class="why">対応: ${esc(it.action)}</div>`:""}</td><td class="n">${esc(it.count??"")}</td><td class="lk">${linksOf(it)}</td></tr>`}).join("")}</tbody></table>`;
+    return `<tr><td><span class="st" style="background:${s.c}">${esc(s.l)}</span></td><td>${esc(it.target)}<div class="why">${esc(SRC[it.source]||it.source)}${it.carried_over?'<span class="co">前回分</span>':""}</div></td><td>${esc(it.title)}${it.cause?`<div class="why">原因: ${esc(it.cause)}</div>`:""}${it.action?`<div class="why">対応: ${esc(it.action)}</div>`:""}${drBadge(it)}</td><td class="n">${esc(it.count??"")}</td><td class="lk">${linksOf(it)}</td></tr>`}).join("")}</tbody></table>`;
 }
 
 function renderAll(){renderTop();renderHist();renderFilters();renderTable()}

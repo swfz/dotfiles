@@ -29,6 +29,21 @@
       "action": "IAM 付与が必要。terraform 管理外のため手動対応",
       "pr_url": "",
       "links": [{"label": "ログ", "url": "https://console.cloud.google.com/logs/query;..."}]
+    },
+    {
+      "source": "ci-pr",
+      "target": "swfz/foo",
+      "title": "chore(deps): update dependency vite to v8 — test 失敗",
+      "count": 1,
+      "status": "delegated",
+      "pr_url": "https://github.com/swfz/foo/pull/12",
+      "delegate": {
+        "to": "deps-handler",
+        "result": "in_progress",
+        "note": "CI 失敗中。bot 以外のコミットあり(対応中)",
+        "untouched_days": 0,
+        "checked_at": "2026-12-10T01:05:00Z"
+      }
     }
   ]
 }
@@ -40,6 +55,8 @@
 | `status` | `needs_human`(要判断) / `pr_opened`(今回PR作成) / `pr_exists`(既存PRで対応中) / `delegated`(deps-handler 等に委譲) / `transient`(一過性) |
 | `target` | GCP は `<project> / <resource>`、CI は `swfz/<repo>` |
 | `title` | 失敗の要約1行(CI はワークフロー名 + 失敗ステップ) |
+| `delegate` | `delegated` の item だけ。`to`(委譲先)、`result`(`merged` / `closed` / `ci_green` / `running` / `in_progress` / `untouched` / `unknown`。check_delegated.py の出力)、`note`、`untouched_days`、`checked_at` |
+| `carried_over` | 前回の委譲分で今回は検出されなかったもの(マージ・クローズ等)に `true`。件数の集計からは除く |
 | `links` | `https://` で始まる URL のみ(ページ側で他は表示しない) |
 
 - `raw_count` は GCP の生ログ件数(グルーピング前)。

@@ -17,6 +17,7 @@ allowed-tools:
   - Bash(gh pr checks:*)
   - Bash(gh search prs:*)
   - Bash(python3:*)
+  - Bash(cat:*)
 ---
 
 # alert-triage
@@ -93,6 +94,28 @@ Artifact の headline か Slack のサマリに「対象: N リポジトリ」�
 - 前日以前の Artifact DB を `db_query`(collection `runs`, orderBy `-date`, limit 7)で読み、同じ `fingerprint`(GCP)/ 同じ repo+workflow(CI)が `pr_opened` / `pr_exists` なら、その PR が open か `gh pr view` で確認する。open なら今回は `pr_exists` として記録するだけにする。
 - 対象リポジトリで `gh api 'repos/swfz/<repo>/pulls?state=open&per_page=100' --jq '.[]|[.number,.title,.head.ref]|@tsv'` を見て、`fix/alert-` / `fix/ci-` で始まる、または同じ原因と分かる PR があれば `pr_exists`。
 
+### Step 3.5: 委譲した bot PR の結果確認
+
+委譲を「一覧に並べるだけ」で終わらせないため、委譲先(deps-handler、9:00 実行)のその後を毎回見に行く。
+対象は「今回検出した bot PR」と「前回の run で `delegated` だったのに今回の検出に無い PR」(マージやクローズで消えたもの)の和集合。
+
+```bash
+# 前回の delegate.untouched_days を引き継いで渡す(初回は 0)
+cat > "$TMPDIR/delegated.json" <<'JSON'
+[{"repo": "swfz/<repo>", "number": 12, "untouched_days": 0}]
+JSON
+python3 ~/.claude/skills/alert-triage/scripts/check_delegated.py \
+  --input "$TMPDIR/delegated.json" --output "$TMPDIR/delegated-results.json"
+```
+
+結果は各 item の `delegate` に入れる(スキーマは references/artifact.md)。
+
+- `escalate: true`(CI 失敗のまま bot のコミットしかない状態が 2 日続いた)は委譲先が拾えていない。
+  `status` を `needs_human` にし、action に「deps-handler が未着手。renovate対応 routine の対象リポジトリか確認」と書く。
+- 今回の検出に無い前回分は `carried_over: true` を付けて items に残す(マージ済み・クローズを結果として見せるため)。
+  `merged` / `closed` を表示したら次回以降は追わない(carried_over の item は次回の対象にしない)。
+- `unknown`(cloud で sources 外のリポジトリ)は note のまま記録し、推測で埋めない。
+
 ### Step 4: 調査→修正→PR(並列サブエージェント)
 
 **GCP のグループ 1 つ(同じリソースの複数グループはまとめて 1 つ)につき 1 サブエージェント**、**デフォルトブランチ CI は ci-watch の Step 3 のテンプレートで 1 リポジトリ 1 サブエージェント**を、同一ターンでまとめて起動する。
@@ -140,7 +163,7 @@ GCP プロジェクト <project> で、以下のエラーログが直近 24 時�
 同じ日に再実行した場合は `db_query` で version を取って `ifVersion` 付きで上書きする。スキーマは [references/artifact.md](references/artifact.md)。
 
 - `items` には GCP グループ・デフォルトブランチ CI・PR の CI 失敗をすべて入れる。
-- bot PR の失敗は `status: "delegated"`、人の PR は `needs_human`(作業中なら action に「作業中PR」と書く)。
+- bot PR の失敗は `status: "delegated"` で、Step 3.5 の結果を `delegate` に入れる。人の PR は `needs_human`(作業中なら action に「作業中PR」と書く)。
 - `headline` には結論を1文で書く(例:「GCP 3件中2件に修正PR、Dataform oura は権限エラーで要判断」)。
 
 ### Step 6: 完了報告
