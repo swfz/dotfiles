@@ -8,8 +8,6 @@ description: >
   トリガー例:「アラートをトリアージして」「通知を棚卸しして」「GCPのエラーとCI失敗をまとめて」
   「alert-triage」「失敗通知を追いきれないので拾って直して」、または日次 routine からの起動。
 allowed-tools:
-  - Bash(gh repo list:*)
-  - Bash(gh repo view:*)
   - Bash(gh repo clone:*)
   - Bash(gh api:*)
   - Bash(gh run list:*)
@@ -43,6 +41,12 @@ Slack は通知の写しにすぎず成功通知も混ざるため、**必ず元
   MCP のコマンド実行ツール(`run_gcloud_command` など。名前は環境のツール一覧で確認)に、`gcloud` を除いた引数を渡す。
   MCP が使えないときは GCP 部分をスキップし、Artifact の headline に「GCP 未取得」と残す。**推測で埋めない**。
 - GitHub は `gh` CLI(ci-watch と同じ)。
+- **cloud routine の GitHub 制約**(2026-12-11 の初回実行で確認):
+  - GraphQL は 403 になる。`gh repo list` / `gh repo view --json` / `gh pr create` / `gh pr list` は使えないので REST(`gh api repos/<owner>/<repo>/...`)で代替する。
+  - セッションに設定されたリポジトリ以外は 403(`users/<owner>/repos` や `search/code` も不可)。`search/issues` は通る。
+    未設定のリポジトリが必要になったら `add_repo` ツール(`access: "push"`)で追加する。日常的に使うものは routine の sources に足す。
+  - PR は `gh api repos/swfz/<repo>/pulls -X POST --input <json>` で作る。HTTP 500 が続いたら、ブランチは push したまま
+    `https://github.com/swfz/<repo>/compare/<base>...<branch>?expand=1` を `pr_url` に入れて `needs_human`(action に「PR 作成 API 失敗。compare から作成」)にする。
 - Artifact の DB 書き込みは `db_write` / 読み取りは `db_query`(claude-artifacts の MCP ツール)。
 
 ## ワークフロー
@@ -67,19 +71,27 @@ python3 ~/.claude/skills/alert-triage/scripts/group_gcp_logs.py "$TMPDIR/gcp-log
 ### Step 2: GitHub の失敗収集
 
 ```bash
-# デフォルトブランチ(ci-watch の検出スクリプトを流用)
+# デフォルトブランチ(ci-watch の検出スクリプトを流用。REST だけを使う)
 python3 ~/.claude/skills/ci-watch/scripts/detect_failures.py --output "$TMPDIR/ci-failures.json"
 
-# open PR で checks が落ちているもの(bot と人を分けて記録する)
-gh search prs --owner swfz --state open --checks failure --json repository,number,title,author,url --limit 100
+# cloud routine ではリポジトリ一覧 API が使えないので、クローン済みのリポジトリを --repos で渡す
+python3 claude/skills/ci-watch/scripts/detect_failures.py --output "$TMPDIR/ci-failures.json" \
+  --repos $(for d in /home/user/*/.git; do basename "$(dirname "$d")"; done)
+
+# open PR で checks が落ちているもの(bot と人を分けて記録する。search API は REST なので cloud でも通る)
+gh api -X GET search/issues -f q='org:swfz is:pr is:open status:failure' -f per_page=100 \
+  --jq '.items[]|[.repository_url,.number,.title,.user.login,.html_url]|@tsv'
 ```
+
+cloud routine で `--repos` を使った場合、見られるのは routine の sources に入っているリポジトリだけになる。
+Artifact の headline か Slack のサマリに「対象: N リポジトリ」と書き、全体を巡回していないことが分かるようにする。
 
 ### Step 3: 重複排除
 
 日次で同じ修正PRを量産しないため、調査前に既存の対応を確認する。
 
 - 前日以前の Artifact DB を `db_query`(collection `runs`, orderBy `-date`, limit 7)で読み、同じ `fingerprint`(GCP)/ 同じ repo+workflow(CI)が `pr_opened` / `pr_exists` なら、その PR が open か `gh pr view` で確認する。open なら今回は `pr_exists` として記録するだけにする。
-- 対象リポジトリで `gh pr list --state open --json number,title,headRefName` を見て、`fix/alert-` / `fix/ci-` で始まる、または同じ原因と分かる PR があれば `pr_exists`。
+- 対象リポジトリで `gh api 'repos/swfz/<repo>/pulls?state=open&per_page=100' --jq '.[]|[.number,.title,.head.ref]|@tsv'` を見て、`fix/alert-` / `fix/ci-` で始まる、または同じ原因と分かる PR があれば `pr_exists`。
 
 ### Step 4: 調査→修正→PR(並列サブエージェント)
 
@@ -102,11 +114,12 @@ GCP プロジェクト <project> で、以下のエラーログが直近 24 時�
    エラー行と直前の数行に絞り、全文を貼らない。
 2. このリソースのコードがどの swfz リポジトリにあるか特定する(references/gcp.md の「リソース→リポジトリの特定」)。
    特定できなければ、ここで調査結果だけ報告して終了する。
-3. 既に対応中の PR が無いか確認する(gh pr list -R swfz/<repo> --state open)。あれば報告して終了。
+3. 既に対応中の PR が無いか確認する(gh api 'repos/swfz/<repo>/pulls?state=open')。あれば報告して終了。
 4. リポジトリを用意する(~/ghq/github.com/swfz/<repo> → ~/gh/<repo> → 無ければ gh repo clone swfz/<repo>)。
 5. デフォルトブランチ最新から fix/alert-<簡潔な内容> ブランチを切り、原因に対処する。
    リント・テストがあればローカルで通してからコミットし、該当ケースのリグレッションテストを追加する。
-6. push して PR を作成する(push-pr スキルの流儀)。本文に「どのログが」「なぜ出ていたか」「何を直したか」を書く。
+6. push して PR を作成する(push-pr スキルの流儀。cloud では gh api repos/swfz/<repo>/pulls -X POST)。
+   本文に「どのログが」「なぜ出ていたか」「何を直したか」を書く。PR 作成 API が失敗し続けたら compare URL を pr_url に入れて needs_human。
 7. 次のどれかは PR を作らず理由を報告する:
    - 外部 API の一時障害・クォータなど一過性(transient)
    - IAM / 課金 / 手動のインフラ操作が必要、仕様判断が必要(needs_human)
