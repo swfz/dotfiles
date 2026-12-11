@@ -106,21 +106,33 @@ class LatestFailuresTest(unittest.TestCase):
             self.assertEqual(detect_failures.latest_failures("swfz", "repo", "main", 100), [])
 
 
+def repo(name, branch="main", archived=False, fork=False, owner="swfz"):
+    return {"name": name, "default_branch": branch, "archived": archived, "fork": fork, "owner": {"login": owner}}
+
+
+def repo_lines(*repos):
+    """gh api --paginate --jq '.[]' の出力(1 行 1 リポジトリ)を模す。"""
+    return "\n".join(json.dumps(r) for r in repos) + "\n"
+
+
+USER_REPOS = "user/repos?affiliation=owner&per_page=100"
+OWNER_REPOS = "users/swfz/repos?type=owner&per_page=100"
+
+
 class ListReposTest(unittest.TestCase):
-    REPOS = json.dumps(
-        [
-            {"name": "active", "defaultBranchRef": {"name": "main"}, "isArchived": False, "isFork": False},
-            {"name": "archived", "defaultBranchRef": {"name": "main"}, "isArchived": True, "isFork": False},
-            {"name": "fork", "defaultBranchRef": {"name": "master"}, "isArchived": False, "isFork": True},
-            {"name": "empty", "defaultBranchRef": None, "isArchived": False, "isFork": False},
-        ]
+    REPOS = repo_lines(
+        repo("active"),
+        repo("archived", archived=True),
+        repo("fork", branch="master", fork=True),
+        repo("other-owner", owner="someone"),
     )
 
-    def list_repos(self, include_forks=False, include_archived=False):
-        with mock.patch.object(detect_failures, "run", FakeGh({"list": self.REPOS})):
-            return detect_failures.list_repos("swfz", 500, include_forks, include_archived)
+    def list_repos(self, responses=None, include_forks=False, include_archived=False, limit=500):
+        responses = responses if responses is not None else {USER_REPOS: self.REPOS}
+        with mock.patch.object(detect_failures, "run", FakeGh(responses)):
+            return detect_failures.list_repos("swfz", limit, include_forks, include_archived)
 
-    def test_既定では_archived_と_fork_と空リポジトリを除く(self):
+    def test_既定では_archived_と_fork_と別オーナーを除く(self):
         self.assertEqual(self.list_repos(), [("active", "main")])
 
     def test_オプションで_fork_と_archived_を含める(self):
@@ -128,6 +140,34 @@ class ListReposTest(unittest.TestCase):
             self.list_repos(include_forks=True, include_archived=True),
             [("active", "main"), ("archived", "main"), ("fork", "master")],
         )
+
+    def test_limit_件までに絞る(self):
+        self.assertEqual(self.list_repos(include_forks=True, include_archived=True, limit=2),
+                         [("active", "main"), ("archived", "main")])
+
+    def test_GraphQL_を使わず_REST_で取る(self):
+        calls = []
+
+        def fake(cmd):
+            calls.append(cmd)
+            return self.REPOS
+
+        with mock.patch.object(detect_failures, "run", fake):
+            detect_failures.list_repos("swfz", 500, False, False)
+        self.assertEqual(calls[0][:3], ["gh", "api", "--paginate"])
+        self.assertNotIn("list", calls[0])
+
+    def test_認証ユーザーの一覧に無ければ_users_の公開一覧を使う(self):
+        result = self.list_repos({USER_REPOS: repo_lines(repo("x", owner="someone")),
+                                  OWNER_REPOS: repo_lines(repo("public"))})
+        self.assertEqual(result, [("public", "main")])
+
+    def test_user_repos_が失敗しても_users_の一覧で続ける(self):
+        self.assertEqual(self.list_repos({OWNER_REPOS: repo_lines(repo("public"))}), [("public", "main")])
+
+    def test_default_branch_が無いものは除く(self):
+        self.assertEqual(self.list_repos({USER_REPOS: repo_lines(repo("nobranch", branch=None), repo("ok"))}),
+                         [("ok", "main")])
 
     def test_gh_が失敗したら終了コード_1_で終わる(self):
         with mock.patch.object(detect_failures, "run", FakeGh({})):
@@ -140,8 +180,8 @@ class ResolveReposTest(unittest.TestCase):
     def test_解決できたリポジトリだけを返す(self):
         fake = FakeGh(
             {
-                "swfz/ok": json.dumps({"defaultBranchRef": {"name": "main"}}),
-                "swfz/empty": json.dumps({"defaultBranchRef": None}),
+                "repos/swfz/ok": json.dumps({"default_branch": "main"}),
+                "repos/swfz/empty": json.dumps({"default_branch": None}),
             }
         )
         with mock.patch.object(detect_failures, "run", fake):
@@ -165,8 +205,8 @@ class MainTest(unittest.TestCase):
         result, stderr = self.run_main(
             ["--repos", "red", "green"],
             {
-                "swfz/red": json.dumps({"defaultBranchRef": {"name": "main"}}),
-                "swfz/green": json.dumps({"defaultBranchRef": {"name": "master"}}),
+                "repos/swfz/red": json.dumps({"default_branch": "main"}),
+                "repos/swfz/green": json.dumps({"default_branch": "master"}),
                 "repos/swfz/red/actions/runs?branch=main&per_page=100": runs_response(make_run(1, "failure")),
                 "repos/swfz/green/actions/runs?branch=master&per_page=100": runs_response(make_run(1, "success")),
             },
@@ -180,7 +220,7 @@ class MainTest(unittest.TestCase):
         result, _ = self.run_main(
             ["--repos", "green"],
             {
-                "swfz/green": json.dumps({"defaultBranchRef": {"name": "main"}}),
+                "repos/swfz/green": json.dumps({"default_branch": "main"}),
                 "repos/swfz/green/actions/runs?branch=main&per_page=100": runs_response(make_run(1, "success")),
             },
         )
@@ -190,9 +230,7 @@ class MainTest(unittest.TestCase):
         result, _ = self.run_main(
             [],
             {
-                "list": json.dumps(
-                    [{"name": "red", "defaultBranchRef": {"name": "main"}, "isArchived": False, "isFork": False}]
-                ),
+                USER_REPOS: repo_lines(repo("red")),
                 "repos/swfz/red/actions/runs?branch=main&per_page=100": runs_response(make_run(1, "timed_out")),
             },
         )

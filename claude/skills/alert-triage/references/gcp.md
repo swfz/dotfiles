@@ -35,9 +35,12 @@ gcloud alpha monitoring incidents list --project=memo-398111 --format=json 2>/de
 gcloud logging read 'resource.type="<type>" AND resource.labels.<label>="<name>" AND timestamp>="<first_seen>"' \
   --project=memo-398111 --limit=50 --format='value(timestamp,severity,textPayload,jsonPayload.message)'
 
-# Dataform の実行結果
-gcloud dataform repositories workflow-invocations list --repository=<repo> --region=asia-northeast1 --project=memo-398111 --limit=5
-gcloud dataform repositories workflow-invocations query-actions <invocation_id> --repository=<repo> --region=asia-northeast1 --project=memo-398111
+# Dataform の実行結果(gcloud CLI MCP には dataform サブコマンドが無い。ログと BigQuery から追う)
+gcloud logging read 'logName="projects/memo-398111/logs/dataform.googleapis.com%2Fworkflow_invocation_completion" AND jsonPayload.terminalState="FAILED"' \
+  --project=memo-398111 --freshness=1d --format=json --limit=20
+# 失敗したアクション(アサーション等)は BigQuery の監査ログに出る。エラー文とクエリを読む
+gcloud logging read 'resource.type="bigquery_resource" AND severity>=ERROR AND timestamp>="<first_seen>"' \
+  --project=memo-398111 --limit=20 --format='json(timestamp,protoPayload.status.message,protoPayload.serviceData.jobCompletedEvent.job.jobConfiguration.query.query)'
 
 # Cloud Run
 gcloud run services describe <service> --region=asia-northeast1 --project=memo-398111 --format=json
@@ -46,13 +49,15 @@ gcloud run jobs executions list --job=<job> --region=asia-northeast1 --project=m
 # Workflows
 gcloud workflows executions list <workflow> --location=asia-northeast1 --project=memo-398111 --limit=5
 
-# BigQuery ジョブ失敗(bigquery MCP でも可)
+# BigQuery ジョブ失敗(テーブルの中身は bigquery MCP の execute_sql_readonly で読む。
+# 例: アサーション uniqueKey(date) の失敗なら SELECT date, COUNT(1) c FROM <table> GROUP BY date HAVING c>1)
 gcloud logging read 'resource.type="bigquery_resource" AND severity>=ERROR' --project=memo-398111 --freshness=1d --format=json --limit=50
 ```
 
 ## リソース→リポジトリの特定
 
-1. **Dataform**: `gcloud dataform repositories describe <repo> --region=asia-northeast1 --project=memo-398111 --format='value(gitRemoteSettings.url)'` の Git URL。
+1. **Dataform**: ログの `resource.labels.repository_id` を下表で引く。表に無ければ swfz の `<id>-dataform` / `dataform-<id>` を探す
+   (gcloud CLI MCP では `gcloud dataform repositories describe` が使えない)。
 2. **Cloud Run / Functions**: `describe` の image 名・labels・`run.googleapis.com/source-location` から推定し、`gh search code --owner swfz '<service名>'` で確認。
 3. **Workflows / Scheduler / logging sink**: terraform 管理なら `gh search code --owner swfz 'google_workflows_workflow'` などで定義リポジトリを探す(例: memo-collector)。
 4. 特定できたら下表に追記する PR を dotfiles に出してよい(次回から探索不要にするため)。
@@ -60,3 +65,4 @@ gcloud logging read 'resource.type="bigquery_resource" AND severity>=ERROR' --pr
 | GCP リソース | リポジトリ |
 |---|---|
 | Workflows collect-* / logging sink | swfz/memo-collector |
+| Dataform repository obsidian(dataset obsidian_dataform) | swfz/obsidian-dataform |

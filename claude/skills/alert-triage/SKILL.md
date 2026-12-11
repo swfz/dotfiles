@@ -8,8 +8,6 @@ description: >
   トリガー例:「アラートをトリアージして」「通知を棚卸しして」「GCPのエラーとCI失敗をまとめて」
   「alert-triage」「失敗通知を追いきれないので拾って直して」、または日次 routine からの起動。
 allowed-tools:
-  - Bash(gh repo list:*)
-  - Bash(gh repo view:*)
   - Bash(gh repo clone:*)
   - Bash(gh api:*)
   - Bash(gh run list:*)
@@ -19,6 +17,7 @@ allowed-tools:
   - Bash(gh pr checks:*)
   - Bash(gh search prs:*)
   - Bash(python3:*)
+  - Bash(cat:*)
 ---
 
 # alert-triage
@@ -43,6 +42,12 @@ Slack は通知の写しにすぎず成功通知も混ざるため、**必ず元
   MCP のコマンド実行ツール(`run_gcloud_command` など。名前は環境のツール一覧で確認)に、`gcloud` を除いた引数を渡す。
   MCP が使えないときは GCP 部分をスキップし、Artifact の headline に「GCP 未取得」と残す。**推測で埋めない**。
 - GitHub は `gh` CLI(ci-watch と同じ)。
+- **cloud routine の GitHub 制約**(2026-12-11 の初回実行で確認):
+  - GraphQL は 403 になる。`gh repo list` / `gh repo view --json` / `gh pr create` / `gh pr list` は使えないので REST(`gh api repos/<owner>/<repo>/...`)で代替する。
+  - セッションに設定されたリポジトリ以外は 403(`users/<owner>/repos` や `search/code` も不可)。`search/issues` は通る。
+    未設定のリポジトリが必要になったら `add_repo` ツール(`access: "push"`)で追加する。日常的に使うものは routine の sources に足す。
+  - PR は `gh api repos/swfz/<repo>/pulls -X POST --input <json>` で作る。HTTP 500 が続いたら、ブランチは push したまま
+    `https://github.com/swfz/<repo>/compare/<base>...<branch>?expand=1` を `pr_url` に入れて `needs_human`(action に「PR 作成 API 失敗。compare から作成」)にする。
 - Artifact の DB 書き込みは `db_write` / 読み取りは `db_query`(claude-artifacts の MCP ツール)。
 
 ## ワークフロー
@@ -67,19 +72,49 @@ python3 ~/.claude/skills/alert-triage/scripts/group_gcp_logs.py "$TMPDIR/gcp-log
 ### Step 2: GitHub の失敗収集
 
 ```bash
-# デフォルトブランチ(ci-watch の検出スクリプトを流用)
+# デフォルトブランチ(ci-watch の検出スクリプトを流用。REST だけを使う)
 python3 ~/.claude/skills/ci-watch/scripts/detect_failures.py --output "$TMPDIR/ci-failures.json"
 
-# open PR で checks が落ちているもの(bot と人を分けて記録する)
-gh search prs --owner swfz --state open --checks failure --json repository,number,title,author,url --limit 100
+# cloud routine ではリポジトリ一覧 API が使えないので、クローン済みのリポジトリを --repos で渡す
+python3 claude/skills/ci-watch/scripts/detect_failures.py --output "$TMPDIR/ci-failures.json" \
+  --repos $(for d in /home/user/*/.git; do basename "$(dirname "$d")"; done)
+
+# open PR で checks が落ちているもの(bot と人を分けて記録する。search API は REST なので cloud でも通る)
+gh api -X GET search/issues -f q='org:swfz is:pr is:open status:failure' -f per_page=100 \
+  --jq '.items[]|[.repository_url,.number,.title,.user.login,.html_url]|@tsv'
 ```
+
+cloud routine で `--repos` を使った場合、見られるのは routine の sources に入っているリポジトリだけになる。
+Artifact の headline か Slack のサマリに「対象: N リポジトリ」と書き、全体を巡回していないことが分かるようにする。
 
 ### Step 3: 重複排除
 
 日次で同じ修正PRを量産しないため、調査前に既存の対応を確認する。
 
 - 前日以前の Artifact DB を `db_query`(collection `runs`, orderBy `-date`, limit 7)で読み、同じ `fingerprint`(GCP)/ 同じ repo+workflow(CI)が `pr_opened` / `pr_exists` なら、その PR が open か `gh pr view` で確認する。open なら今回は `pr_exists` として記録するだけにする。
-- 対象リポジトリで `gh pr list --state open --json number,title,headRefName` を見て、`fix/alert-` / `fix/ci-` で始まる、または同じ原因と分かる PR があれば `pr_exists`。
+- 対象リポジトリで `gh api 'repos/swfz/<repo>/pulls?state=open&per_page=100' --jq '.[]|[.number,.title,.head.ref]|@tsv'` を見て、`fix/alert-` / `fix/ci-` で始まる、または同じ原因と分かる PR があれば `pr_exists`。
+
+### Step 3.5: 委譲した bot PR の結果確認
+
+委譲を「一覧に並べるだけ」で終わらせないため、委譲先(deps-handler、9:00 実行)のその後を毎回見に行く。
+対象は「今回検出した bot PR」と「前回の run で `delegated` だったのに今回の検出に無い PR」(マージやクローズで消えたもの)の和集合。
+
+```bash
+# 前回の delegate.untouched_days を引き継いで渡す(初回は 0)
+cat > "$TMPDIR/delegated.json" <<'JSON'
+[{"repo": "swfz/<repo>", "number": 12, "untouched_days": 0}]
+JSON
+python3 ~/.claude/skills/alert-triage/scripts/check_delegated.py \
+  --input "$TMPDIR/delegated.json" --output "$TMPDIR/delegated-results.json"
+```
+
+結果は各 item の `delegate` に入れる(スキーマは references/artifact.md)。
+
+- `escalate: true`(CI 失敗のまま bot のコミットしかない状態が 2 日続いた)は委譲先が拾えていない。
+  `status` を `needs_human` にし、action に「deps-handler が未着手。renovate対応 routine の対象リポジトリか確認」と書く。
+- 今回の検出に無い前回分は `carried_over: true` を付けて items に残す(マージ済み・クローズを結果として見せるため)。
+  `merged` / `closed` を表示したら次回以降は追わない(carried_over の item は次回の対象にしない)。
+- `unknown`(cloud で sources 外のリポジトリ)は note のまま記録し、推測で埋めない。
 
 ### Step 4: 調査→修正→PR(並列サブエージェント)
 
@@ -102,11 +137,12 @@ GCP プロジェクト <project> で、以下のエラーログが直近 24 時�
    エラー行と直前の数行に絞り、全文を貼らない。
 2. このリソースのコードがどの swfz リポジトリにあるか特定する(references/gcp.md の「リソース→リポジトリの特定」)。
    特定できなければ、ここで調査結果だけ報告して終了する。
-3. 既に対応中の PR が無いか確認する(gh pr list -R swfz/<repo> --state open)。あれば報告して終了。
+3. 既に対応中の PR が無いか確認する(gh api 'repos/swfz/<repo>/pulls?state=open')。あれば報告して終了。
 4. リポジトリを用意する(~/ghq/github.com/swfz/<repo> → ~/gh/<repo> → 無ければ gh repo clone swfz/<repo>)。
 5. デフォルトブランチ最新から fix/alert-<簡潔な内容> ブランチを切り、原因に対処する。
    リント・テストがあればローカルで通してからコミットし、該当ケースのリグレッションテストを追加する。
-6. push して PR を作成する(push-pr スキルの流儀)。本文に「どのログが」「なぜ出ていたか」「何を直したか」を書く。
+6. push して PR を作成する(push-pr スキルの流儀。cloud では gh api repos/swfz/<repo>/pulls -X POST)。
+   本文に「どのログが」「なぜ出ていたか」「何を直したか」を書く。PR 作成 API が失敗し続けたら compare URL を pr_url に入れて needs_human。
 7. 次のどれかは PR を作らず理由を報告する:
    - 外部 API の一時障害・クォータなど一過性(transient)
    - IAM / 課金 / 手動のインフラ操作が必要、仕様判断が必要(needs_human)
@@ -127,7 +163,7 @@ GCP プロジェクト <project> で、以下のエラーログが直近 24 時�
 同じ日に再実行した場合は `db_query` で version を取って `ifVersion` 付きで上書きする。スキーマは [references/artifact.md](references/artifact.md)。
 
 - `items` には GCP グループ・デフォルトブランチ CI・PR の CI 失敗をすべて入れる。
-- bot PR の失敗は `status: "delegated"`、人の PR は `needs_human`(作業中なら action に「作業中PR」と書く)。
+- bot PR の失敗は `status: "delegated"` で、Step 3.5 の結果を `delegate` に入れる。人の PR は `needs_human`(作業中なら action に「作業中PR」と書く)。
 - `headline` には結論を1文で書く(例:「GCP 3件中2件に修正PR、Dataform oura は権限エラーで要判断」)。
 
 ### Step 6: 完了報告

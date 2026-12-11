@@ -32,39 +32,56 @@ def run(cmd: list[str]) -> str | None:
     return r.stdout
 
 
-def list_repos(owner: str, limit: int, include_forks: bool, include_archived: bool) -> list[tuple[str, str]]:
-    """owner 配下のリポジトリ(name, default_branch)の一覧を返す。"""
-    out = run([
-        "gh", "repo", "list", owner,
-        "--limit", str(limit),
-        "--json", "name,defaultBranchRef,isArchived,isFork",
-    ])
+def _repo_lines(path: str) -> list[dict[str, object]] | None:
+    """REST のリポジトリ一覧を全ページ取得する。--jq '.[]' で 1 行 1 リポジトリにして読む。"""
+    out = run(["gh", "api", "--paginate", path, "--jq", ".[]"])
     if out is None:
+        return None
+    return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def _owner_login(repo: dict[str, object]) -> object:
+    owner = repo.get("owner")
+    return owner.get("login") if isinstance(owner, dict) else None
+
+
+def list_repos(owner: str, limit: int, include_forks: bool, include_archived: bool) -> list[tuple[str, str]]:
+    """owner 配下のリポジトリ(name, default_branch)の一覧を返す。
+
+    gh repo list は GraphQL を使うが、cloud routine の環境では GraphQL が通らないため REST で取る。
+    認証ユーザー自身なら private も含む user/repos、別オーナーなら公開分だけの users/<owner>/repos。
+    """
+    repos = _repo_lines("user/repos?affiliation=owner&per_page=100")
+    if repos is not None:
+        repos = [r for r in repos if _owner_login(r) == owner]
+    if not repos:
+        repos = _repo_lines(f"users/{owner}/repos?type=owner&per_page=100")
+    if repos is None:
         sys.exit(1)
 
     targets: list[tuple[str, str]] = []
-    for r in json.loads(out):
-        if r.get("isArchived") and not include_archived:
+    for r in repos[:limit]:
+        if r.get("archived") and not include_archived:
             continue
-        if r.get("isFork") and not include_forks:
+        if r.get("fork") and not include_forks:
             continue
-        ref = r.get("defaultBranchRef")
-        if not ref:  # コミットの無い空リポジトリ
+        branch = r.get("default_branch")
+        if not branch:
             continue
-        targets.append((r["name"], ref["name"]))
+        targets.append((str(r["name"]), str(branch)))
     return targets
 
 
 def resolve_repos(owner: str, names: list[str]) -> list[tuple[str, str]]:
-    """明示指定された repo 名について default branch を解決する。"""
+    """明示指定された repo 名について default branch を解決する(REST)。"""
     targets: list[tuple[str, str]] = []
     for name in names:
-        out = run(["gh", "repo", "view", f"{owner}/{name}", "--json", "defaultBranchRef"])
+        out = run(["gh", "api", f"repos/{owner}/{name}"])
         if out is None:
             continue
-        ref = json.loads(out).get("defaultBranchRef")
-        if ref:
-            targets.append((name, ref["name"]))
+        branch = json.loads(out).get("default_branch")
+        if branch:
+            targets.append((name, branch))
     return targets
 
 
