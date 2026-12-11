@@ -440,8 +440,8 @@ dependencies:
 - repo_url: vercel-labs/skills
   name: find-skills
   host: github.com
-  resolved_commit: e7fd0e9e52f029fe87729d8185cb8caf7049f678
-  resolved_ref: e7fd0e9e52f029fe87729d8185cb8caf7049f678
+  resolved_commit: 45961128e9e3ef2e3e7d4214bef9d4a1a3949bd6
+  resolved_ref: 45961128e9e3ef2e3e7d4214bef9d4a1a3949bd6
   version: unknown
   virtual_path: skills/find-skills
   is_virtual: true
