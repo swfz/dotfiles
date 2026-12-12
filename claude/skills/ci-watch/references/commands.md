@@ -9,8 +9,8 @@
 python3 ~/.claude/skills/ci-watch/scripts/detect_failures.py --output /tmp/ci-failures.json
 python3 ~/.claude/skills/ci-watch/scripts/detect_failures.py --repos dotfiles foo   # 特定リポのみ
 
-# リポジトリ一覧(スクリプトを使わない場合)
-gh repo list swfz --limit 500 --json name,defaultBranchRef,isArchived,isFork
+# リポジトリ一覧(スクリプトを使わない場合。GraphQL の gh repo list は cloud routine で使えないので REST)
+gh api --paginate 'user/repos?affiliation=owner&per_page=100' --jq '.[]|[.name,.default_branch,.archived,.fork]|@tsv'
 
 # 単一リポのデフォルトブランチ最新 run をワークフロー別に確認
 gh api "repos/swfz/<repo>/actions/runs?branch=<default>&per_page=100" \

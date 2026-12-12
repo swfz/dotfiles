@@ -1,14 +1,14 @@
 [tools]
-node = '26.13.1'
+node = '26.14.0'
 ruby = '4.0.10'
 go = '1.27.4'
 gcloud = 'latest'
-awscli = '2.42.5'
+awscli = '2.43.3'
 deno = 'latest'
 jq = '1.8.2'
 bat = '0.27.0'
-delta = '0.22.0'
-terraform = '1.17.2'
+delta = '0.23.0'
+terraform = '1.17.3'
 # 3.12.12はgcloudのCLOUDSDK_PYTHON用(gcloudは新しいpythonをサポートしないため別で保持する)
 python = ['3.14.8', '3.12.12']
 pipx = 'latest'
@@ -41,7 +41,7 @@ agy = 'latest'
 "pipx:mkdocs" = 'latest'
 "pipx:jc" = 'latest'
 "pipx:visidata" = 'latest'
-"pipx:cisco-ai-skill-scanner" = '2.3.2'
+"pipx:cisco-ai-skill-scanner" = '2.3.3'
 ollama = 'latest'
 rust = 'latest'
 ghq = "1.12.0"
@@ -54,11 +54,11 @@ sqlite = 'latest'
 "github:k1LoW/mo" = "latest"
 "github:sxyazi/yazi" = "latest"
 ffmpeg = "latest"
-gh = "2.106.0"
+gh = "2.106.1"
 rclone = "latest"
 lefthook = "latest"
 golangci-lint = "2.15.0"
-"gitlab:gitlab-org/cli" = "v1.133.0"
+"gitlab:gitlab-org/cli" = "v1.135.0"
 
 [hooks]
 postinstall = "misecompsync --shell zsh"
