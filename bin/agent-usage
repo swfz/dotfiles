@@ -123,7 +123,7 @@ def collect_claude(claude_file: Path, now: dt.datetime) -> dict[str, Any]:
     base: dict[str, Any] = {
         "id": "claude",
         "title": "Claude Code",
-        "icon": "terminal",
+        "icon": "code",
     }
     if not claude_file.exists():
         return {**base, "detail": "no data", "subtitle": f"{claude_file} not found"}
@@ -299,7 +299,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "unavailable",
             "subtitle": f"{agy_cmd} command not found",
         }]
@@ -316,7 +316,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "timeout",
             "subtitle": f"{agy_cmd} usage timed out after {int(timeout)}s",
         }]
@@ -324,7 +324,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"failed to run {agy_cmd}: {exc}",
         }]
@@ -335,7 +335,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "error",
             "subtitle": msg[:120],
         }]
@@ -346,7 +346,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"invalid JSON from agy usage: {exc}",
         }]
@@ -356,7 +356,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"agy usage status: {status}",
         }]
@@ -368,7 +368,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         return [{
             "id": "agy",
             "title": "Antigravity",
-            "icon": "star",
+            "icon": "code",
             "detail": "no data",
             "subtitle": "no usage groups returned",
         }]
@@ -407,7 +407,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         items.append({
             "id": item_id,
             "title": title,
-            "icon": "star",
+            "icon": "code",
             "detail": " | ".join(detail_parts) if detail_parts else "no data",
             "subtitle": " · ".join(desc_parts),
         })

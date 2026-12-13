@@ -59,7 +59,7 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual(item["id"], "claude")
         self.assertEqual(item["title"], "Claude Code")
-        self.assertEqual(item["icon"], "terminal")
+        self.assertEqual(item["icon"], "code")
         self.assertEqual(item["detail"], "🟢 5h: 30% | 🟡 7d: 70%")
         self.assertIn(f"5h reset {_local_hm(reset_5h)} (2h0m)", item["subtitle"])
         self.assertIn(f"7d reset {_local_hm(reset_7d)} (2d0h)", item["subtitle"])
@@ -158,7 +158,7 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["title"], "Antigravity")
-        self.assertEqual(items[0]["icon"], "star")
+        self.assertEqual(items[0]["icon"], "code")
         self.assertEqual(items[0]["detail"], "🟢 7d: 16%")
         self.assertIn("Gemini 4 Hydrogen", items[0]["subtitle"])
         self.assertIn(f"7d reset {_local_hm(reset_time)} (6d23h)", items[0]["subtitle"])
@@ -176,7 +176,7 @@ class AgentUsageTest(unittest.TestCase):
             multi_items = agent_usage.collect_agy("agy", self.now)
 
         self.assertEqual([i["title"] for i in multi_items], ["Antigravity (Gemini Models)", "Antigravity (Claude Models)"])
-        self.assertEqual([i["icon"] for i in multi_items], ["star", "star"])
+        self.assertEqual([i["icon"] for i in multi_items], ["code", "code"])
         self.assertEqual([i["detail"] for i in multi_items], ["🟢 7d: 16%", "🟡 7d: 50%"])
 
     def test_usage_badge_境界値(self) -> None:
@@ -192,7 +192,7 @@ class AgentUsageTest(unittest.TestCase):
             items = agent_usage.collect_agy("agy", self.now)
         self.assertEqual(items[0]["detail"], "unavailable")
         self.assertEqual(items[0]["title"], "Antigravity")
-        self.assertEqual(items[0]["icon"], "star")
+        self.assertEqual(items[0]["icon"], "code")
 
         with (
             mock.patch.object(agent_usage, "resolve_agy_binary", return_value="/usr/local/bin/agy"),
@@ -243,3 +243,4 @@ class AgentUsageTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         parsed = json.loads(buf.getvalue())
         self.assertEqual([i["id"] for i in parsed["items"]], ["claude", "codex", "agy"])
+        self.assertEqual([i["icon"] for i in parsed["items"]], ["code", "code", "code"])
