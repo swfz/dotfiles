@@ -38,7 +38,7 @@ rex.bind("repeat/ctrl+j", "pane.resize", { amount = 3, direction = "down" })
 rex.bind("repeat/ctrl+k", "pane.resize", { amount = 3, direction = "up" })
 rex.bind("repeat/ctrl+l", "pane.resize", { amount = 3, direction = "right" })
 
--- AI agent usage picker (shift+cmd+u / ctrl+t>u)
+-- AI agent usage picker (shift+cmd+u / mobile Key Bar F12)
 local function agent_usage_cmd()
     local home = os.getenv("HOME")
     if home and home ~= "" then
@@ -97,4 +97,4 @@ rex.action{
 }
 
 rex.bind("shift+cmd+u", "agent_usage")
-rex.bind("ctrl+t>u", "agent_usage")
+rex.bind("f12", "agent_usage")

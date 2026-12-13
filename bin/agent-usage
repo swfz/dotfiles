@@ -122,8 +122,8 @@ def collect_claude(claude_file: Path, now: dt.datetime) -> dict[str, Any]:
     """`~/.claude-bridge/rate-limits.json` から Claude Code の使用率を読み取る。"""
     base: dict[str, Any] = {
         "id": "claude",
-        "title": "✳️ Claude Code",
-        "icon": "terminal",
+        "title": "Claude Code",
+        "icon": "code",
     }
     if not claude_file.exists():
         return {**base, "detail": "no data", "subtitle": f"{claude_file} not found"}
@@ -190,7 +190,7 @@ def collect_codex(codex_dir: Path, now: dt.datetime) -> dict[str, Any]:
     """`~/.codex/sessions` 配下の最新 JSONL から Codex の使用率を読み取る。"""
     base: dict[str, Any] = {
         "id": "codex",
-        "title": "🌀 Codex",
+        "title": "Codex",
         "icon": "code",
     }
     if not codex_dir.exists():
@@ -298,8 +298,8 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
     if binary is None:
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "unavailable",
             "subtitle": f"{agy_cmd} command not found",
         }]
@@ -315,16 +315,16 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
     except subprocess.TimeoutExpired:
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "timeout",
             "subtitle": f"{agy_cmd} usage timed out after {int(timeout)}s",
         }]
     except OSError as exc:
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"failed to run {agy_cmd}: {exc}",
         }]
@@ -334,8 +334,8 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         msg = err[-1] if err else f"exit code {proc.returncode}"
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "error",
             "subtitle": msg[:120],
         }]
@@ -345,8 +345,8 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
     except json.JSONDecodeError as exc:
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"invalid JSON from agy usage: {exc}",
         }]
@@ -355,8 +355,8 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         status = payload.get("status") if isinstance(payload, dict) else "unknown"
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "error",
             "subtitle": f"agy usage status: {status}",
         }]
@@ -367,8 +367,8 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
     if not isinstance(groups, list) or not groups:
         return [{
             "id": "agy",
-            "title": "🚀 Antigravity",
-            "icon": "star",
+            "title": "Antigravity",
+            "icon": "code",
             "detail": "no data",
             "subtitle": "no usage groups returned",
         }]
@@ -379,7 +379,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         if not isinstance(group, dict):
             continue
         group_name = str(group.get("name") or f"Group {idx + 1}")
-        title = f"🚀 Antigravity ({group_name})" if multi else "🚀 Antigravity"
+        title = f"Antigravity ({group_name})" if multi else "Antigravity"
         item_id = f"agy-{idx}" if multi else "agy"
 
         detail_parts: list[str] = []
@@ -407,7 +407,7 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
         items.append({
             "id": item_id,
             "title": title,
-            "icon": "star",
+            "icon": "code",
             "detail": " | ".join(detail_parts) if detail_parts else "no data",
             "subtitle": " · ".join(desc_parts),
         })
