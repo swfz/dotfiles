@@ -361,7 +361,9 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
             "subtitle": f"agy usage status: {status}",
         }]
 
-    groups = payload.get("command", {}).get("data", {}).get("groups", [])
+    command = payload.get("command")
+    data = command.get("data") if isinstance(command, dict) else None
+    groups = data.get("groups") if isinstance(data, dict) else None
     if not isinstance(groups, list) or not groups:
         return [{
             "id": "agy",

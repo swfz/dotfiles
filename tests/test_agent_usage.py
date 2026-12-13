@@ -189,6 +189,27 @@ class AgentUsageTest(unittest.TestCase):
             timeout_items = agent_usage.collect_agy("agy", self.now)
         self.assertEqual(timeout_items[0]["detail"], "timeout")
 
+    def test_agy_成功応答の構造が欠けても他の表示を妨げない(self) -> None:
+        for payload in (
+            {"status": "SUCCESS"},
+            {"status": "SUCCESS", "command": None},
+            {"status": "SUCCESS", "command": {"data": None}},
+            {"status": "SUCCESS", "command": {"data": {"groups": None}}},
+        ):
+            with self.subTest(payload=payload):
+                fake_proc = subprocess.CompletedProcess(
+                    args=["agy", "usage", "--json"],
+                    returncode=0,
+                    stdout=json.dumps(payload),
+                    stderr="",
+                )
+                with (
+                    mock.patch.object(agent_usage, "resolve_agy_binary", return_value="/usr/local/bin/agy"),
+                    mock.patch.object(agent_usage.subprocess, "run", return_value=fake_proc),
+                ):
+                    items = agent_usage.collect_agy("agy", self.now)
+                self.assertEqual(items[0]["detail"], "no data")
+
     def test_main_json出力(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             claude_file = Path(tmp) / "rate-limits.json"
