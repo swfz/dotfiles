@@ -122,6 +122,21 @@
     dest: ~/.config/starship.toml
     state: link
 
+- name: Create rex config directory
+  ansible.builtin.file:
+    path: ~/.config/rex
+    state: directory
+    mode: "0755"
+
+# NOTE: CIではdotfilesをデフォルトブランチからcloneするため、
+# 未マージブランチで追加されたconfig/rex/init.luaがsrcに存在しない。force指定で許容する
+- name: Symlink rex config
+  ansible.builtin.file:
+    src: "{{ dotfiles.dest }}/config/rex/init.lua"
+    dest: ~/.config/rex/init.lua
+    state: link
+    force: true
+
 - name: Store bin path to zshenv
   ansible.builtin.lineinfile:
     dest: ~/.zshenv
