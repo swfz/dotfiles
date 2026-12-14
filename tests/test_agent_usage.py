@@ -29,6 +29,16 @@ def _local_hm(ts: dt.datetime) -> str:
     return ts.astimezone().strftime("%m/%d %H:%M")
 
 
+def _rpc_response(request_id: int, result: dict[str, object] | None = None, error: str | None = None) -> bytes:
+    message: dict[str, object] = {"jsonrpc": "2.0", "id": request_id}
+    if error is None:
+        message["result"] = result or {}
+    else:
+        message["error"] = {"message": error}
+    payload = json.dumps(message).encode()
+    return f"Content-Length: {len(payload)}\r\n\r\n".encode() + payload
+
+
 class AgentUsageTest(unittest.TestCase):
     def setUp(self) -> None:
         self.now = dt.datetime(2026, 12, 13, 9, 0, 0, tzinfo=dt.timezone.utc)
@@ -222,6 +232,90 @@ class AgentUsageTest(unittest.TestCase):
                     items = agent_usage.collect_agy("agy", self.now)
                 self.assertEqual(items[0]["detail"], "no data")
 
+    def test_copilot_rpc_応答を安全に読む(self) -> None:
+        stream = _rpc_response(1, {"ok": True}) + _rpc_response(2, {"quotaSnapshots": {"chat": {}}})
+        self.assertEqual(agent_usage._copilot_rpc_result(stream, 2), {"quotaSnapshots": {"chat": {}}})
+        with self.assertRaisesRegex(ValueError, "not authenticated"):
+            agent_usage._copilot_rpc_result(_rpc_response(2, error="not authenticated"), 2)
+        for invalid in (b"", b"Content-Length: bad\r\n\r\n{}", b"Content-Length: 20\r\n\r\n{}"):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "invalid Copilot quota response"):
+                agent_usage._copilot_rpc_result(invalid, 2)
+
+    def test_copilot_使用率と対象外の枠(self) -> None:
+        quota = {"quotaSnapshots": {
+            "premium_interactions": {"hasQuota": False, "entitlementRequests": 0, "remainingPercentage": 0},
+            "chat": {"hasQuota": True, "entitlementRequests": 200, "usedRequests": 70, "remainingPercentage": 65, "resetDate": "2026-12-14T11:47:18Z"},
+            "completions": {"entitlementRequests": 2000, "usedRequests": 1500, "remainingPercentage": 25},
+        }}
+        auth = subprocess.CompletedProcess(args=["gh", "auth", "token"], returncode=0, stdout="secret-token\n", stderr="")
+        rpc = subprocess.CompletedProcess(
+            args=["copilot", "--headless", "--no-auto-update", "--stdio"],
+            returncode=0,
+            stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, quota),
+            stderr=b"",
+        )
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]) as run,
+        ):
+            item = agent_usage.collect_copilot()
+
+        self.assertEqual(item, {
+            "id": "copilot", "title": "GitHub Copilot", "icon": "code",
+            "detail": "🟢 chat: 35% | 🟡 comp: 75%",
+            "subtitle": "chat 70/200 · comp 1500/2000",
+        })
+        self.assertNotIn("reset", item["subtitle"])
+        self.assertEqual(run.call_args_list[1].kwargs["env"]["COPILOT_GITHUB_TOKEN"], "secret-token")
+
+    def test_copilot_premium枠だけを表示する(self) -> None:
+        auth = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="token", stderr="")
+        quota = {"quotaSnapshots": {
+            "premium_interactions": {"hasQuota": True, "entitlementRequests": 100, "usedRequests": 80, "remainingPercentage": 20},
+            "chat": {"isUnlimitedEntitlement": True, "entitlementRequests": -1, "remainingPercentage": 100},
+            "completions": {"entitlementRequests": 2000, "remainingPercentage": True},
+        }}
+        rpc = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, quota), stderr=b"")
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]),
+        ):
+            item = agent_usage.collect_copilot()
+        self.assertEqual(item["detail"], "🔴 premium: 80%")
+        self.assertEqual(item["subtitle"], "premium 80/100")
+
+    def test_copilot_取得不能でも一覧を返す(self) -> None:
+        with mock.patch.object(agent_usage.shutil, "which", return_value=None):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "unavailable")
+        with mock.patch.object(agent_usage.shutil, "which", side_effect=["/bin/copilot", None]):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
+
+        auth_failure = subprocess.CompletedProcess(args=["gh"], returncode=1, stdout="", stderr="error")
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth_failure),
+        ):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
+
+        auth = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="token", stderr="")
+        empty_quota = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, {"quotaSnapshots": {"premium_interactions": {"hasQuota": False}}}), stderr=b"")
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, empty_quota]),
+        ):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
+        rpc_error = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, error="Not authenticated"), stderr=b"")
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc_error]),
+        ):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "error")
+        with (
+            mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=subprocess.TimeoutExpired("copilot", 6)),
+        ):
+            self.assertEqual(agent_usage.collect_copilot()["detail"], "timeout")
+
     def test_main_json出力(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             claude_file = Path(tmp) / "rate-limits.json"
@@ -229,6 +323,7 @@ class AgentUsageTest(unittest.TestCase):
             buf = io.StringIO()
             with (
                 mock.patch.object(agent_usage, "resolve_agy_binary", return_value=None),
+                mock.patch.object(agent_usage, "collect_copilot", return_value={"id": "copilot", "title": "GitHub Copilot", "icon": "code", "detail": "no data", "subtitle": ""}),
                 redirect_stdout(buf),
             ):
                 rc = agent_usage.main([
@@ -242,5 +337,5 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual(rc, 0)
         parsed = json.loads(buf.getvalue())
-        self.assertEqual([i["id"] for i in parsed["items"]], ["claude", "codex", "agy"])
-        self.assertEqual([i["icon"] for i in parsed["items"]], ["code", "code", "code"])
+        self.assertEqual([i["id"] for i in parsed["items"]], ["claude", "codex", "agy", "copilot"])
+        self.assertEqual([i["icon"] for i in parsed["items"]], ["code", "code", "code", "code"])
