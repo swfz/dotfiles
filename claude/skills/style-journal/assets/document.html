@@ -16,16 +16,19 @@
          3) :root[data-theme=...] = Artifact ビューアの明示切替
        ★ 色を触るときは「ライト / ダーク media / ダーク attr / print」の
          4ブロックすべてを揃えて変えること
-     - 二色構造 (デッキ「紺と躑躅」): 躑躅=シグネチャピンク #ff0087 が唯一の
+     - 色は自作デザインシステム shell にそろえている (背景・ピンク・グラフの系列色)
+     - 二色構造 (デッキ「紺と躑躅」): 躑躅=ピンク #e23f7a が唯一の
        アクセント (小さい文字は --accent-deep でコントラスト確保)、
        紺 --navy は構造の色 (強い罫線 --rule・スラッシュ装飾・ネスト六角形)。
        紺を強調に使わない。ブルー #0087d7 はリンク・コード関数専用 (--link)。
        順調/注意/危険 のセマンティック色は別枠 (--ok/--warn/--risk)。
-       この区別を崩さない (新しい色相を足さない)
+       この区別を崩さない (新しい色相を足さない)。例外はグラフの系列色
+       (--series-1〜6。グラフの中だけで使う)
      ============================================================ */
   :root {
     /* --- 面 --- */
-    --sheet:   #fcfdfe;   /* 紙面 (ページ全体の地。カードは使わずフラット) */
+    --page:    #efece6;   /* 紙面の外側 (生成り) */
+    --sheet:   #ffffff;   /* 紙面 (本文の地) */
     --code-bg: #f3f6f8;   /* コードブロック地 */
     /* --- 文字 --- */
     --ink:     #1f2b36;   /* 主テキスト (青バイアスの墨) */
@@ -37,14 +40,23 @@
        (大きい仕切りほど濃く。--navy 参照なのでテーマに自動追従する) */
     --rule-mid: color-mix(in srgb, var(--navy) 60%, transparent);
     /* --- アクセント (主役はピンク1色。ブルーはリンク・コード関数専用) --- */
-    --accent:      #ff0087;   /* シグネチャピンク (罫・マーカー・番号などグラフィックと大きい文字用) */
-    --accent-deep: #c2006b;   /* 小さい文字用の濃ピンク (白地で 4.5:1 を確保) */
-    --wash:        #fdeef5;   /* アクセントの淡い地 */
+    --accent:      #e23f7a;   /* ピンク (罫・マーカー・番号などグラフィックと大きい文字用) */
+    --accent-deep: #c2255c;   /* 小さい文字用の濃ピンク (白地で 5.7:1) */
+    --wash:        #fcebf1;   /* アクセントの淡い地 */
     --link:        #0087d7;   /* リンク・コード関数のブルー。強調には使わない */
     /* --- セマンティック (ステータス専用。アクセントとは別枠) --- */
     --ok:        #25714a;  --ok-wash:   #e9f4ee;
     --warn:      #96660f;  --warn-wash: #f9f1dd;
     --risk:      #b13226;  --risk-wash: #faeceb;
+    /* --- グラフの系列色 (この順で使う。入れ替えない。色覚多様性への配慮を
+       dataviz の検証スクリプトで確認済み: 隣接の色覚模擬 ΔE≥10、紙面とのコントラスト≥3:1)。
+       グラフの中だけで使い、文字・罫線・強調には使わない --- */
+    --series-1: #e23f7a;
+    --series-2: #4a82cb;
+    --series-3: #b8781a;
+    --series-4: #0e9aa7;
+    --series-5: #7c5cc4;
+    --series-6: #2f8f5b;
     /* --- シンタックス (別名。新しい色相は足さない。参照なので定義は1回でよい) --- */
     --kw:  var(--accent-deep);
     --fn:  var(--link);
@@ -72,49 +84,64 @@
   /* --- ダーク: OS 設定 (明示ライト指定 data-theme="light" が勝つよう guard) --- */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --sheet:   #182129;
-      --code-bg: #121a21;
+      --page:    #12181f;
+      --sheet:   #2b3646;
+      --code-bg: #232e3c;
       --ink:     #d9e3eb;
       --muted:   #93a5b3;
-      --line:    #33424f;
-      --navy:    #005faf;   /* ダークでは深い鮮やかなブルー */
-      --accent:      #ff0087;
-      --accent-deep: #ff77b9;   /* ダークでは逆に明るいピンクで小さい文字のコントラストを確保 */
-      --wash:        #331a28;
+      --line:    #3c4a5a;
+      --navy:    #4a8ae0;   /* 青灰の紙面で罫線が見えるよう明るい青 (3.5:1) */
+      --accent:      #e23f7a;
+      --accent-deep: #f27aa3;   /* ダークでは逆に明るいピンクで小さい文字のコントラストを確保 (4.7:1) */
+      --wash:        #3e3446;
       --link:        #4db2ec;
       --ok:   #66c493;  --ok-wash:   #172e22;
       --warn: #d9b060;  --warn-wash: #2e2715;
       --risk: #e88579;  --risk-wash: #331d1a;
+      --series-1: #f0508a;
+      --series-2: #4f8fdc;
+      --series-3: #c98a3a;
+      --series-4: #2fa8b3;
+      --series-5: #9478e6;
+      --series-6: #4fae63;
     }
   }
   /* --- ダーク: ビューアの明示切替 (上の media ブロックと同値を維持すること) --- */
   :root[data-theme="dark"] {
-    --sheet:   #182129;
-    --code-bg: #121a21;
+    --page:    #12181f;
+    --sheet:   #2b3646;
+    --code-bg: #232e3c;
     --ink:     #d9e3eb;
     --muted:   #93a5b3;
-    --line:    #33424f;
-    --navy:    #005faf;
-    --accent:      #ff0087;
-    --accent-deep: #ff77b9;
-    --wash:        #331a28;
+    --line:    #3c4a5a;
+    --navy:    #4a8ae0;
+    --accent:      #e23f7a;
+    --accent-deep: #f27aa3;
+    --wash:        #3e3446;
     --link:        #4db2ec;
     --ok:   #66c493;  --ok-wash:   #172e22;
     --warn: #d9b060;  --warn-wash: #2e2715;
     --risk: #e88579;  --risk-wash: #331d1a;
+    --series-1: #f0508a;
+    --series-2: #4f8fdc;
+    --series-3: #c98a3a;
+    --series-4: #2fa8b3;
+    --series-5: #9478e6;
+    --series-6: #4fae63;
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--sheet);   /* 透過させない (ホストの地を借りない) */
+    background: var(--page);   /* 透過させない (ホストの地を借りない) */
     color: var(--ink);
     font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* --- ページ全体: カード (紙面の枠) は使わずフラット。中央寄せの1カラム --- */
-  .page  { max-width: 1040px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  /* --- ページ全体: 生成り (--page) の上に紙面 (--sheet) を1枚置く。枠線・影は付けない。中央寄せの1カラム --- */
+  .page  { max-width: 1040px; margin: 2rem auto; padding: 3rem 2.5rem 4rem; background: var(--sheet); }
+  @media (max-width: 720px) { .page { margin: 0 auto; padding: 2rem 1.25rem 3rem; } }
 
   /* --- ジャーナル罫 (太1本 + 細1本の二重罫) --- */
   .rule        { border: 0; border-top: 1px solid var(--rule); margin: 0; }
@@ -445,15 +472,21 @@
   /* ============ 印刷 (ライトの配色で刷る。ダーク閲覧中でも紙は白) ============ */
   @media print {
     :root, :root[data-theme="dark"] {
-      --sheet: #fff; --code-bg: #f3f6f8;
+      --page: #fff; --sheet: #fff; --code-bg: #f3f6f8;
       --ink: #1f2b36; --muted: #5b6b79; --line: #d7dfe6; --navy: #004c8c;
-      --accent: #ff0087; --accent-deep: #c2006b; --wash: #fdeef5; --link: #0087d7;
+      --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1; --link: #0087d7;
       --ok: #25714a; --ok-wash: #e9f4ee;
       --warn: #96660f; --warn-wash: #f9f1dd;
       --risk: #b13226; --risk-wash: #faeceb;
+      --series-1: #e23f7a;
+      --series-2: #4a82cb;
+      --series-3: #b8781a;
+      --series-4: #0e9aa7;
+      --series-5: #7c5cc4;
+      --series-6: #2f8f5b;
     }
     body { background: #fff; }
-    .page { max-width: none; padding: 0; }
+    .page { max-width: none; margin: 0; padding: 0; }
     .summary, .callout, .kv, .tbl-wrap, .code-wrap, .figure, .ba { break-inside: avoid; }
     .theme-toggle { display: none; }
   }
