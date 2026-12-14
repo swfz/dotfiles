@@ -242,6 +242,7 @@ class AgentUsageTest(unittest.TestCase):
                 agent_usage._copilot_rpc_result(invalid, 2)
 
     def test_copilot_使用率と対象外の枠(self) -> None:
+        # 補完 (completions) は使わないため表示しない
         quota = {"quotaSnapshots": {
             "premium_interactions": {"hasQuota": False, "entitlementRequests": 0, "remainingPercentage": 0},
             "chat": {"hasQuota": True, "entitlementRequests": 200, "usedRequests": 70, "remainingPercentage": 65, "resetDate": "2026-12-14T11:47:18Z"},
@@ -263,9 +264,10 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual(item, {
             "id": "copilot", "title": "GitHub Copilot", "icon": "code",
-            "detail": "🟢 chat: 35% | 🟡 comp: 75%",
-            "subtitle": "chat 70/200 · comp 1500/2000",
+            "detail": "🟢 chat: 35%",
+            "subtitle": "chat 70/200",
         })
+        self.assertNotIn("comp", item["detail"])
         self.assertNotIn("reset", item["subtitle"])
         self.assertEqual(run.call_args_list[1].kwargs["env"]["COPILOT_GITHUB_TOKEN"], "secret-token")
 

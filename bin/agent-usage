@@ -566,7 +566,7 @@ def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: f
         return {**base, "detail": "no data", "subtitle": "Copilot quota snapshots unavailable"}
     detail_parts: list[str] = []
     subtitle_parts: list[str] = []
-    for key, label in (("premium_interactions", "premium"), ("chat", "chat"), ("completions", "comp")):
+    for key, label in (("premium_interactions", "premium"), ("chat", "chat")):
         snapshot = snapshots.get(key)
         if not isinstance(snapshot, dict) or snapshot.get("hasQuota") is False or snapshot.get("isUnlimitedEntitlement") is True:
             continue
