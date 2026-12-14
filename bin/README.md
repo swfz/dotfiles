@@ -2,6 +2,10 @@
 
 コマンドラインユーティリティ集。
 
+## agent-usage
+Claude Code / Codex / Antigravity (`agy`) の使用率・リセット時刻を収集して出力する（Rex picker 用 JSON / テキスト）。
+Rex では `Shift+Cmd+U` または `F12` で表示する。モバイルでは Rex の Settings > Keyboard > Key Bar > Shortcut Groups に `F12` を追加すると、1回のタップで開ける。Command Palette から `Show AI Agent Usage` を選ぶこともできる。
+
 ## ansi_colorlist
 ANSIエスケープシーケンスの色一覧を表示する。
 
