@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code / Codex / Antigravity の使用率・リセット時刻を収集して出力する。
+"""Claude Code / Codex / Antigravity / GitHub Copilot の使用率を収集して出力する。
 
 Rex の `rex.ui.pick` 用 JSON 出力 (`--format json`) と、
 ターミナル向けのテキスト一覧 (`--format text`) の両方をサポートする。
@@ -415,10 +415,113 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
     return items
 
 
+def _copilot_rpc_frame(method: str, request_id: int) -> bytes:
+    payload = json.dumps({"jsonrpc": "2.0", "id": request_id, "method": method, "params": {}}, separators=(",", ":")).encode()
+    return f"Content-Length: {len(payload)}\r\n\r\n".encode() + payload
+
+
+def _copilot_rpc_result(output: bytes, request_id: int) -> dict[str, Any]:
+    """Content-Length フレームから指定した JSON-RPC 応答を読む。"""
+    remaining = output
+    while remaining:
+        header, separator, body = remaining.partition(b"\r\n\r\n")
+        if not separator:
+            break
+        lengths = [line.split(b":", 1)[1].strip() for line in header.split(b"\r\n") if line.lower().startswith(b"content-length:")]
+        if len(lengths) != 1:
+            break
+        try:
+            size = int(lengths[0])
+        except ValueError:
+            break
+        if size <= 0 or len(body) < size:
+            break
+        try:
+            message = json.loads(body[:size])
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            break
+        if isinstance(message, dict) and message.get("id") == request_id:
+            if "error" in message:
+                error = message["error"]
+                if isinstance(error, dict):
+                    raise ValueError(str(error.get("message", "Copilot RPC error")))
+                raise ValueError("Copilot RPC error")
+            result = message.get("result")
+            if isinstance(result, dict):
+                return result
+            break
+        remaining = body[size:]
+    raise ValueError("invalid Copilot quota response")
+
+
+def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: float = 6.0) -> dict[str, Any]:
+    """Copilot CLI の account.getQuota RPC からアカウントの枠を読む。"""
+    base: dict[str, Any] = {"id": "copilot", "title": "GitHub Copilot", "icon": "code"}
+    binary = shutil.which(copilot_cmd)
+    if binary is None:
+        return {**base, "detail": "unavailable", "subtitle": f"{copilot_cmd} command not found"}
+    gh_binary = shutil.which(gh_cmd)
+    if gh_binary is None:
+        return {**base, "detail": "no data", "subtitle": f"{gh_cmd} command not found"}
+
+    try:
+        auth = subprocess.run([gh_binary, "auth", "token"], capture_output=True, text=True, timeout=2, check=False)
+        if auth.returncode != 0 or not auth.stdout.strip():
+            return {**base, "detail": "no data", "subtitle": "GitHub authentication unavailable"}
+        env = os.environ.copy()
+        env["COPILOT_GITHUB_TOKEN"] = auth.stdout.strip()
+        requests = _copilot_rpc_frame("connect", 1) + _copilot_rpc_frame("account.getQuota", 2)
+        proc = subprocess.run(
+            [binary, "--headless", "--no-auto-update", "--stdio"],
+            input=requests,
+            capture_output=True,
+            timeout=timeout,
+            env=env,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {**base, "detail": "timeout", "subtitle": "Copilot quota request timed out"}
+    except OSError as exc:
+        return {**base, "detail": "error", "subtitle": f"failed to run Copilot quota request: {exc}"}
+
+    if proc.returncode != 0:
+        return {**base, "detail": "error", "subtitle": f"Copilot quota request exited {proc.returncode}"}
+    try:
+        _copilot_rpc_result(proc.stdout, 1)
+        quota = _copilot_rpc_result(proc.stdout, 2)
+    except ValueError as exc:
+        return {**base, "detail": "error", "subtitle": str(exc)[:120]}
+
+    snapshots = quota.get("quotaSnapshots")
+    if not isinstance(snapshots, dict):
+        return {**base, "detail": "no data", "subtitle": "Copilot quota snapshots unavailable"}
+    detail_parts: list[str] = []
+    subtitle_parts: list[str] = []
+    for key, label in (("premium_interactions", "premium"), ("chat", "chat"), ("completions", "comp")):
+        snapshot = snapshots.get(key)
+        if not isinstance(snapshot, dict) or snapshot.get("hasQuota") is False or snapshot.get("isUnlimitedEntitlement") is True:
+            continue
+        entitlement = snapshot.get("entitlementRequests")
+        remaining = snapshot.get("remainingPercentage")
+        used = snapshot.get("usedRequests")
+        if not isinstance(entitlement, (int, float)) or isinstance(entitlement, bool) or entitlement <= 0:
+            continue
+        if not isinstance(remaining, (int, float)) or isinstance(remaining, bool):
+            continue
+        pct = clamp_pct(100 - float(remaining))
+        detail_parts.append(format_usage_metric(label, pct))
+        if isinstance(used, (int, float)) and not isinstance(used, bool):
+            subtitle_parts.append(f"{label} {used:g}/{entitlement:g}")
+    if not detail_parts:
+        return {**base, "detail": "no data", "subtitle": "No metered Copilot quota available"}
+    return {**base, "detail": " | ".join(detail_parts), "subtitle": " · ".join(subtitle_parts)}
+
+
 def collect_all(
     claude_file: Path,
     codex_dir: Path,
     agy_cmd: str,
+    copilot_cmd: str = "copilot",
     now: dt.datetime | None = None,
 ) -> dict[str, Any]:
     """全対象エージェントの使用率データを収集して返す。"""
@@ -427,6 +530,7 @@ def collect_all(
         collect_claude(claude_file, current),
         collect_codex(codex_dir, current),
         *collect_agy(agy_cmd, current),
+        collect_copilot(copilot_cmd),
     ]
     return {
         "generated_at": current.isoformat(),
@@ -474,6 +578,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="agy",
         help="Antigravity CLI command name or path",
     )
+    parser.add_argument(
+        "--copilot-cmd",
+        default="copilot",
+        help="GitHub Copilot CLI command name or path",
+    )
     return parser
 
 
@@ -483,6 +592,7 @@ def main(argv: list[str] | None = None) -> int:
         claude_file=args.claude_file.expanduser(),
         codex_dir=args.codex_dir.expanduser(),
         agy_cmd=args.agy_cmd,
+        copilot_cmd=args.copilot_cmd,
     )
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=False))

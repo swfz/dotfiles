@@ -71,7 +71,7 @@ rex.action{
     name = "agent_usage",
     title = "Show AI Agent Usage",
     run = function()
-        local r, err = rex.exec({ agent_usage_cmd(), "--format", "json" }, { timeout = 10 })
+        local r, err = rex.exec({ agent_usage_cmd(), "--format", "json" }, { timeout = 18 })
         if not r then
             show_error_picker("AI Agent Usage", err or "failed to execute agent-usage")
             return
