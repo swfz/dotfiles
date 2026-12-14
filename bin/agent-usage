@@ -454,10 +454,29 @@ def _copilot_rpc_result(output: bytes, request_id: int) -> dict[str, Any]:
     raise ValueError("invalid Copilot quota response")
 
 
+def resolve_copilot_binary(copilot_cmd: str) -> str | None:
+    """PATH 上、または mise の標準配置先から Copilot CLI を解決する。"""
+    found = shutil.which(copilot_cmd)
+    if found:
+        return found
+    if os.path.sep in copilot_cmd:
+        return copilot_cmd if os.access(copilot_cmd, os.X_OK) else None
+
+    home = Path.home()
+    candidates = [
+        home / ".local/share/mise/shims" / copilot_cmd,
+        home / ".local/share/mise/installs/npm-github-copilot/latest/bin" / copilot_cmd,
+    ]
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: float = 6.0) -> dict[str, Any]:
     """Copilot CLI の account.getQuota RPC からアカウントの枠を読む。"""
     base: dict[str, Any] = {"id": "copilot", "title": "GitHub Copilot", "icon": "code"}
-    binary = shutil.which(copilot_cmd)
+    binary = resolve_copilot_binary(copilot_cmd)
     if binary is None:
         return {**base, "detail": "unavailable", "subtitle": f"{copilot_cmd} command not found"}
     gh_binary = shutil.which(gh_cmd)

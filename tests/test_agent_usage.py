@@ -255,6 +255,7 @@ class AgentUsageTest(unittest.TestCase):
             stderr=b"",
         )
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]) as run,
         ):
@@ -277,6 +278,7 @@ class AgentUsageTest(unittest.TestCase):
         }}
         rpc = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, quota), stderr=b"")
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]),
         ):
@@ -285,13 +287,17 @@ class AgentUsageTest(unittest.TestCase):
         self.assertEqual(item["subtitle"], "premium 80/100")
 
     def test_copilot_取得不能でも一覧を返す(self) -> None:
-        with mock.patch.object(agent_usage.shutil, "which", return_value=None):
+        with mock.patch.object(agent_usage, "resolve_copilot_binary", return_value=None):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "unavailable")
-        with mock.patch.object(agent_usage.shutil, "which", side_effect=["/bin/copilot", None]):
+        with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
+            mock.patch.object(agent_usage.shutil, "which", return_value=None),
+        ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
 
         auth_failure = subprocess.CompletedProcess(args=["gh"], returncode=1, stdout="", stderr="error")
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", return_value=auth_failure),
         ):
@@ -300,21 +306,36 @@ class AgentUsageTest(unittest.TestCase):
         auth = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="token", stderr="")
         empty_quota = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, {"quotaSnapshots": {"premium_interactions": {"hasQuota": False}}}), stderr=b"")
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, empty_quota]),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
         rpc_error = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, error="Not authenticated"), stderr=b"")
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc_error]),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "error")
         with (
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage.shutil, "which", side_effect=lambda cmd: f"/bin/{cmd}"),
             mock.patch.object(agent_usage.subprocess, "run", side_effect=subprocess.TimeoutExpired("copilot", 6)),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "timeout")
+
+    def test_copilot_mise_installを解決する(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            copilot = Path(tmp) / ".local/share/mise/installs/npm-github-copilot/latest/bin/copilot"
+            copilot.parent.mkdir(parents=True)
+            copilot.touch()
+            copilot.chmod(0o755)
+            with (
+                mock.patch.object(agent_usage.shutil, "which", return_value=None),
+                mock.patch.object(agent_usage.Path, "home", return_value=Path(tmp)),
+            ):
+                self.assertEqual(agent_usage.resolve_copilot_binary("copilot"), str(copilot))
 
     def test_main_json出力(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
