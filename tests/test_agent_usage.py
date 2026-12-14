@@ -65,21 +65,27 @@ class AgentUsageTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            item = agent_usage.collect_claude(claude_file, self.now)
+            items = agent_usage.collect_claude(claude_file, self.now)
 
-        self.assertEqual(item["id"], "claude")
-        self.assertEqual(item["title"], "Claude Code")
-        self.assertEqual(item["icon"], "code")
-        self.assertEqual(item["detail"], "🟢 5h: 30% | 🟡 7d: 70%")
-        self.assertIn(f"5h reset {_local_hm(reset_5h)} (2h0m)", item["subtitle"])
-        self.assertIn(f"7d reset {_local_hm(reset_7d)} (2d0h)", item["subtitle"])
-        self.assertIn("updated 5m ago", item["subtitle"])
+        # Rex の一覧では detail が切れるため、枠ごとに行を分けて残り時間を detail に置く
+        self.assertEqual(items, [
+            {
+                "id": "claude-5h", "title": "Claude Code (5h)", "icon": "code",
+                "detail": "🟢 30% · 2h0m",
+                "subtitle": f"reset {_local_hm(reset_5h)} (2h0m) · updated 5m ago",
+            },
+            {
+                "id": "claude-7d", "title": "Claude Code (7d)", "icon": "code",
+                "detail": "🟡 70% · 2d0h",
+                "subtitle": f"reset {_local_hm(reset_7d)} (2d0h) · updated 5m ago",
+            },
+        ])
 
     def test_claude_ファイルなしとリセット済み(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             missing = Path(tmp) / "missing.json"
-            item_missing = agent_usage.collect_claude(missing, self.now)
-            self.assertEqual(item_missing["detail"], "no data")
+            missing_items = agent_usage.collect_claude(missing, self.now)
+            self.assertEqual([(i["id"], i["detail"]) for i in missing_items], [("claude", "no data")])
 
             passed_file = Path(tmp) / "passed.json"
             passed_reset = self.now - dt.timedelta(minutes=10)
@@ -92,9 +98,9 @@ class AgentUsageTest(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            item_passed = agent_usage.collect_claude(passed_file, self.now)
+            [item_passed] = agent_usage.collect_claude(passed_file, self.now)
 
-        self.assertEqual(item_passed["detail"], "🟢 5h: 45%")
+        self.assertEqual(item_passed["detail"], "🟢 45%")
         self.assertIn("(passed)", item_passed["subtitle"])
         self.assertIn("updated 1h0m ago", item_passed["subtitle"])
 
@@ -124,15 +130,17 @@ class AgentUsageTest(unittest.TestCase):
             session_file = codex_dir / "rollout-2026-12-13.jsonl"
             session_file.write_text(valid_line + "\n" + null_line + "\n", encoding="utf-8")
 
-            item = agent_usage.collect_codex(Path(tmp) / "sessions", self.now)
+            items = agent_usage.collect_codex(Path(tmp) / "sessions", self.now)
 
-        self.assertEqual(item["id"], "codex")
-        self.assertEqual(item["title"], "Codex")
-        self.assertEqual(item["icon"], "code")
-        self.assertEqual(item["detail"], "🟢 5h: 0% | 🟢 7d: 1%")
-        self.assertIn("plan: plus", item["subtitle"])
-        self.assertIn(f"5h reset {_local_hm(reset_5h)} (4h30m)", item["subtitle"])
-        self.assertIn("updated 12m ago", item["subtitle"])
+        self.assertEqual([i["id"] for i in items], ["codex-5h", "codex-7d"])
+        self.assertEqual([i["title"] for i in items], ["Codex (5h)", "Codex (7d)"])
+        self.assertEqual([i["detail"] for i in items], ["🟢 0% · 4h30m", "🟢 1% · 6d0h"])
+        self.assertEqual(items[0]["subtitle"], f"reset {_local_hm(reset_5h)} (4h30m) · plan: plus · updated 12m ago")
+
+    def test_codex_取得できない場合は1行で返す(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            items = agent_usage.collect_codex(Path(tmp) / "missing", self.now)
+        self.assertEqual([(i["id"], i["detail"]) for i in items], [("codex", "no data")])
 
     def test_agy_正常系と複数グループ(self) -> None:
         reset_time = self.now + dt.timedelta(days=6, hours=23)
@@ -169,7 +177,7 @@ class AgentUsageTest(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["title"], "Antigravity")
         self.assertEqual(items[0]["icon"], "code")
-        self.assertEqual(items[0]["detail"], "🟢 7d: 16%")
+        self.assertEqual(items[0]["detail"], "🟢 7d: 16% (6d23h)")
         self.assertIn("Gemini 4 Hydrogen", items[0]["subtitle"])
         self.assertIn(f"7d reset {_local_hm(reset_time)} (6d23h)", items[0]["subtitle"])
 
@@ -187,7 +195,15 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual([i["title"] for i in multi_items], ["Antigravity (Gemini Models)", "Antigravity (Claude Models)"])
         self.assertEqual([i["icon"] for i in multi_items], ["code", "code"])
-        self.assertEqual([i["detail"] for i in multi_items], ["🟢 7d: 16%", "🟡 7d: 50%"])
+        self.assertEqual([i["detail"] for i in multi_items], ["🟢 7d: 16% (6d23h)", "🟡 7d: 50% (6d23h)"])
+
+    def test_format_remaining_リセットまでの残り時間(self) -> None:
+        # Rex の一覧では subtitle が切れてリセット時刻が見えないため、detail に残り時間を添える
+        self.assertEqual(agent_usage.format_remaining(self.now + dt.timedelta(minutes=90), self.now), "1h30m")
+        self.assertEqual(agent_usage.format_remaining(self.now - dt.timedelta(minutes=1), self.now), "")
+        self.assertEqual(agent_usage.format_remaining(None, self.now), "")
+        self.assertEqual(agent_usage.format_usage_metric("5h", 20, "1h30m"), "🟢 5h: 20% (1h30m)")
+        self.assertEqual(agent_usage.format_usage_metric("5h", 20), "🟢 5h: 20%")
 
     def test_usage_badge_境界値(self) -> None:
         self.assertEqual(agent_usage.usage_badge(0), "🟢")
