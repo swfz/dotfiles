@@ -15,6 +15,13 @@ see [ansible](/ansible/README.md) for more information.
 
 use custom configuration to `~/.localrc`
 
+## Rex theme
+
+`config/rex/iterm-default.itermcolors` contains the colors from the local iTerm2
+Default profile, including its dark blue terminal background. To use them in Rex,
+open Settings → Themes → Import Theme and select that file. Rex selects the
+imported theme when the import finishes.
+
 ## Claude Code / Codex asset sync
 
 複数PC間でClaude CodeとCodexのskills・agentsなどをdotfiles経由で共有する仕組み。

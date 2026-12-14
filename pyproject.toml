@@ -21,6 +21,7 @@ strict = true
 scripts_are_modules = true
 # 拡張子なしのスクリプトも対象にするため、ディレクトリではなくファイルを列挙する
 files = [
+    "bin/agent-usage",
     "bin/apm-skill-scan",
     "bin/claude-session-list",
     "bin/claude-session-preview",
