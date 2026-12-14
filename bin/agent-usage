@@ -492,6 +492,30 @@ def resolve_gh_binary(gh_cmd: str) -> str | None:
     return None
 
 
+SYSTEM_PATH_DIRS = ("/usr/bin", "/bin", "/usr/sbin", "/sbin")
+
+
+def tool_env(binary: str | None = None) -> dict[str, str]:
+    """GUI アプリなど PATH や HOME が欠けた環境でも CLI を動かせる環境変数を返す。
+
+    npm 製 CLI のラッパーは sed / dirname / node を PATH から探し、gh は HOME から認証情報を読む。
+    """
+    env = os.environ.copy()
+    if not env.get("HOME"):
+        env["HOME"] = str(Path.home())
+    dirs = [d for d in env.get("PATH", "").split(os.pathsep) if d]
+    extra: list[str] = []
+    if binary and os.path.sep in binary:
+        extra.append(os.path.dirname(binary))
+    extra.append(str(Path(env["HOME"]) / ".local/share/mise/shims"))
+    extra.extend(SYSTEM_PATH_DIRS)
+    for d in extra:
+        if d not in dirs:
+            dirs.append(d)
+    env["PATH"] = os.pathsep.join(dirs)
+    return env
+
+
 def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: float = 6.0) -> dict[str, Any]:
     """Copilot CLI の account.getQuota RPC からアカウントの枠を読む。"""
     base: dict[str, Any] = {"id": "copilot", "title": "GitHub Copilot", "icon": "code"}
@@ -503,10 +527,17 @@ def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: f
         return {**base, "detail": "no data", "subtitle": f"{gh_cmd} command not found"}
 
     try:
-        auth = subprocess.run([gh_binary, "auth", "token"], capture_output=True, text=True, timeout=2, check=False)
+        auth = subprocess.run(
+            [gh_binary, "auth", "token"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            env=tool_env(gh_binary),
+            check=False,
+        )
         if auth.returncode != 0 or not auth.stdout.strip():
             return {**base, "detail": "no data", "subtitle": "GitHub authentication unavailable"}
-        env = os.environ.copy()
+        env = tool_env(binary)
         env["COPILOT_GITHUB_TOKEN"] = auth.stdout.strip()
         requests = _copilot_rpc_frame("connect", 1) + _copilot_rpc_frame("account.getQuota", 2)
         proc = subprocess.run(
