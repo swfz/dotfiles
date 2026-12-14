@@ -89,7 +89,7 @@ bindkey '^gps' peco-ps
 
 # git stのファイルを(複数)選択
 function peco-git-files () {
-  local git_files="$(git status -sb | fzf-popup --multi --bind 'ctrl-s:toggle+down' --preview '[[ {1} == "??" ]] && bat --color=always --style=numbers {2} || git diff {2} | delta -s -w $FZF_PREVIEW_COLUMNS' --preview-window right,65% --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' | awk 'BEGIN {ORS=" "}; {print $2}')"
+  local git_files="$(git status -sb | fzf-popup --multi --bind 'ctrl-s:toggle+down' --preview '[[ {1} == "??" ]] && bat --color=always --decorations=always --style=numbers {2} || git diff {2} | delta -s -w $FZF_PREVIEW_COLUMNS' --preview-window right,65% --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' | awk 'BEGIN {ORS=" "}; {print $2}')"
   peco-p ${git_files}
 }
 zle -N peco-git-files
@@ -159,7 +159,7 @@ function peco-claude-plan () {
     local title="$(head -1 "$f" | sed 's/^# //')"
     local date="$(stat -f '%Sm' -t '%Y-%m-%d' "$f")"
     printf "%s\t%s\t%s\n" "$date" "$title" "$f"
-  done | sort -r | fzf-popup --delimiter='\t' --with-nth=1,2 --preview 'bat --color=always --style=numbers {3}' --preview-window right,65% --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' | awk -F'\t' '{print $3}')"
+  done | sort -r | fzf-popup --delimiter='\t' --with-nth=1,2 --preview 'bat --color=always --decorations=always --style=numbers {3}' --preview-window right,65% --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' | awk -F'\t' '{print $3}')"
   peco-p ${selected}
 }
 zle -N peco-claude-plan
@@ -208,7 +208,7 @@ fzf --ansi --disabled --query "$INITIAL_QUERY" \
     --bind "start:reload:$RG_PREFIX {q} || true" \
     --bind "change:reload:sleep 0.1; $RG_PREFIX {q} || true" \
     --delimiter : \
-    --preview 'bat --color=always {1} --highlight-line {2}' \
+    --preview 'bat --color=always --decorations=always {1} --highlight-line {2}' \
     --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
     --bind 'enter:become(vim {1} +{2})'
 }

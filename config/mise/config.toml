@@ -6,7 +6,7 @@ gcloud = 'latest'
 awscli = '2.43.3'
 deno = 'latest'
 jq = '1.8.2'
-bat = '0.26.1'
+bat = '0.27.0'
 delta = '0.23.0'
 terraform = '1.17.3'
 # 3.12.12はgcloudのCLOUDSDK_PYTHON用(gcloudは新しいpythonをサポートしないため別で保持する)
