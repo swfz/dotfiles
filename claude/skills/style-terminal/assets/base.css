@@ -1,0 +1,76 @@
+/* ============================================================
+   style-terminal / base.css : slide.html と document.html の共通部分
+   - 両テンプレートで値まで同一の変数・ルールだけを置く
+     (寸法が cqw / rem で違うものや、片方にしかないものはテンプレートに残す)
+   - テンプレートの <style> 先頭の目印を assemble.py がこの中身に置き換える。
+     テンプレートは単体では色も書体も付かないので、必ず組み立ててから使う
+   - ダークの配色・--mono・--sans はここが唯一の定義。document.html の
+     ライトテーマの変数は document.html 側にある
+   ============================================================ */
+:root {
+  --deck-bg: #12181f;   /* ページ地 / デッキ外 (レターボックス) */
+  --win:     #2b3646;   /* ウィンドウ本体 (本文・スライドの地) */
+  --bar:     #232d3a;   /* タイトルバー / ステータス地 */
+  --code-bg: #1f2833;   /* コードブロック地 */
+  --term-bg: #1a222c;   /* 端末出力地 */
+  --fg:      #d6dce1;   /* 主テキスト */
+  --muted:   #7c8a99;   /* 副次・結線・パス */
+  --accent:  #e23f7a;   /* ブランドのピンク */
+  --line:    #3c4a5a;   /* 罫線・ツリー結線・枠 */
+  --kw:      #e23f7a;   /* SQLキーワード (SELECT/FROM) */
+  --fn:      #7fb4d8;   /* 関数・キー (read_json / "id") */
+  --str:     #9ece6a;   /* 文字列 */
+  --num:     #e0a06a;   /* 数値 */
+  --com:     #6b7684;   /* コメント */
+  --prompt:  #9ece6a;   /* プロンプト記号 (D / $ / ❯) */
+  --link:    #5fb2c8;
+  /* グラフの系列色 (この順で使う。dataviz の検証済み: 隣接の色覚模擬 ΔE≥10、地とのコントラスト≥3:1) */
+  --series-1: #f0508a;
+  --series-2: #4f8fdc;
+  --series-3: #c98a3a;
+  --series-4: #2fa8b3;
+  --series-5: #9478e6;
+  --series-6: #4fae63;
+
+  --mono: ui-monospace, "SF Mono", "Cica", "HackGen", Menlo, Consolas,
+          "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;   /* コード・端末出力・コマンド行だけ */
+  --sans: system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+          "Noto Sans JP", Meiryo, sans-serif;   /* 本文・見出し・枠。読み慣れたゴシック体 */
+}
+* { box-sizing: border-box; }
+
+/* --- 信号機ドットの色 (大きさはテンプレート側) --- */
+.dot.r { background: #ec6a5e; } .dot.y { background: #f4bf4f; } .dot.g { background: #61c554; }
+
+/* --- 見出しの ❯ --- */
+.head::before { content: "\276F"; color: var(--accent); }  /* ❯ */
+
+.cursor {   /* 点滅ブロックカーソル */
+  display: inline-block; width: .5em; height: 1em;
+  background: var(--accent); margin-left: .1em;
+  transform: translateY(.12em);
+  animation: blink 1.05s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* --- ツリー箇条書き (tree コマンド風の結線)。文字の大きさ・エルボーの高さはテンプレート側 --- */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul { margin-left: 1.1em; }
+.tree li::before {   /* 縦線 │ */
+  content: ""; position: absolute; left: .25em; top: 0; bottom: 0;
+  width: 1px; background: var(--line);
+}
+
+/* --- インライン・シンタックス色 --- */
+.kw{color:var(--kw)} .fn{color:var(--fn)} .str{color:var(--str)}
+.num{color:var(--num);font-variant-numeric:tabular-nums} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
+
+/* --- プロンプト記号 (ブート行・端末出力の D / $ / ❯) --- */
+.boot .p { color: var(--prompt); }
+pre.term .p { color: var(--prompt); }
+
+/* --- コードブロックのファイル名タブ --- */
+.code-tab::before { content: "\25CF "; color: var(--num); }  /* 未保存風ドット ● */
+
+/* --- ステータスラインの伸縮セグメント --- */
+.seg--spring { flex: 1; }

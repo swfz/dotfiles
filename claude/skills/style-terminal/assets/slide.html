@@ -7,38 +7,12 @@
      - Nerd Font 不使用 (powerline 矢印は CSS clip-path で描画)
      - 書体: 本文・見出し・枠は --sans (ゴシック体)。等幅の --mono はコード
        (pre.code / .code-tab)、端末出力 (pre.term)、ブート行 (.boot)、
-       キー表記 (kbd)、ペインの見出し行 (.pane-bar) だけ。document.html と同一値
+       キー表記 (kbd)、ペインの見出し行 (.pane-bar) だけ
+     - 配色変数・--mono・--sans と document.html との共通部品は base.css にある。
+       この下の目印を assets/assemble.py が base.css の中身に置き換える
+       (組み立てずに使うと色も書体も付かない)
      ============================================================ */
-  :root {
-    --deck-bg: #12181f;   /* デッキ外 (レターボックス) */
-    --win:     #2b3646;   /* ウィンドウ本体 (スライド地) */
-    --bar:     #232d3a;   /* タイトルバー / ステータス地 */
-    --fg:      #d6dce1;   /* 主テキスト */
-    --muted:   #7c8a99;   /* 副次・結線・パス */
-    --accent:  #e23f7a;   /* ブランドのピンク */
-    --line:    #3c4a5a;   /* 罫線・ツリー結線・枠 */
-    --kw:      #e23f7a;   /* SQLキーワード (SELECT/FROM) */
-    --fn:      #7fb4d8;   /* 関数・キー (read_json / "id") */
-    --str:     #9ece6a;   /* 文字列 */
-    --num:     #e0a06a;   /* 数値 */
-    --com:     #6b7684;   /* コメント */
-    --prompt:  #9ece6a;   /* プロンプト記号 (D / $ / ❯) */
-    --link:    #5fb2c8;
-    /* グラフの系列色 (この順で使う。dataviz の検証済み: 隣接の色覚模擬 ΔE≥10、地とのコントラスト≥3:1) */
-    --series-1: #f0508a;
-    --series-2: #4f8fdc;
-    --series-3: #c98a3a;
-    --series-4: #2fa8b3;
-    --series-5: #9478e6;
-    --series-6: #4fae63;
-    --code-bg: #1f2833;   /* コードブロック地 */
-    --term-bg: #1a222c;   /* 端末出力地 */
-    --mono: ui-monospace, "SF Mono", "Cica", "HackGen", Menlo, Consolas,
-            "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;   /* コード・端末出力・コマンド行だけ */
-    --sans: system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
-            "Noto Sans JP", Meiryo, sans-serif;   /* 本文・見出し・枠。読み慣れたゴシック体 */
-  }
-  * { box-sizing: border-box; }
+  /* @base.css */
   body {
     margin: 0;
     overflow: hidden;   /* 表示は常に1枚。スクロールバーを出さない */
@@ -83,7 +57,6 @@
     font-size: 1.9cqw; color: var(--muted);
   }
   .dot { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; }
-  .dot.r { background: #ec6a5e; } .dot.y { background: #f4bf4f; } .dot.g { background: #61c554; }
   .win-title { margin-left: 1.6cqw; }
   .win-title b { color: #aeb9c4; font-weight: 600; }
 
@@ -102,27 +75,13 @@
     font-size: 5cqw; font-weight: 700; letter-spacing: .01em;
     margin: 0 0 2.6cqh; line-height: 1.1;
   }
-  .head::before { content: "\276F"; color: var(--accent); }  /* ❯ */
-  .cursor {   /* 点滅ブロックカーソル */
-    display: inline-block; width: .5em; height: 1em;
-    background: var(--accent); margin-left: .1em;
-    transform: translateY(.12em);
-    animation: blink 1.05s steps(1) infinite;
-  }
-  @keyframes blink { 50% { opacity: 0; } }
 
   /* --- ツリー箇条書き (tree コマンド風の結線) --- */
-  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
-  .tree ul { margin-left: 1.1em; }
   .tree li {
     position: relative;
     padding-left: 1.5em;
     margin: .3cqh 0;
     font-size: 2.9cqw; line-height: 1.5;
-  }
-  .tree li::before {   /* 縦線 │ */
-    content: ""; position: absolute; left: .25em; top: 0; bottom: 0;
-    width: 1px; background: var(--line);
   }
   .tree li:last-child::before { bottom: calc(100% - .78em); }  /* └ の脚: ティックまでで止める */
   .tree li::after {    /* 横線 ─ (エルボー) */
@@ -132,13 +91,8 @@
   .tree ul li { font-size: 2.55cqw; color: #c3ccd4; }
   .tree ul ul li { font-size: 2.35cqw; color: var(--muted); }
 
-  /* --- インライン・シンタックス色 --- */
-  .kw{color:var(--kw)} .fn{color:var(--fn)} .str{color:var(--str)}
-  .num{color:var(--num);font-variant-numeric:tabular-nums} .com{color:var(--com);font-style:italic} .dim{color:var(--muted)}
-
   /* --- タイトルスライド (ブート風) --- */
   .boot { font-family: var(--mono); font-size: 2.5cqw; line-height: 1.7; color: var(--muted); }
-  .boot .p { color: var(--prompt); }
   .title-main { font-size: 9cqw; font-weight: 700; letter-spacing: .02em; color: #eef2f5; margin-top: 1.5cqh; }
   .title-sub  { font-size: 2.8cqw; color: var(--muted); margin-top: 1cqh; }
 
@@ -149,7 +103,6 @@
     background: var(--code-bg); border: 1px solid var(--line); border-bottom: none;
     padding: .5cqh 1.6cqw; border-radius: 6px 6px 0 0;
   }
-  .code-tab::before { content: "\25CF "; color: var(--num); }  /* 未保存風ドット ● */
   pre.code, pre.term {
     margin: 0; font-family: var(--mono); white-space: pre; overflow: auto;
     width: fit-content; max-width: 100%;   /* 中身にフィット (余白を作らない) */
@@ -160,7 +113,6 @@
     border-radius: 6px; font-size: 1.5cqw; line-height: 1.35; color: #c3ccd4;
     background: var(--term-bg);
   }
-  pre.term .p { color: var(--prompt); }   /* D / $ プロンプト */
 
   /* --- 2カラム --- */
   .cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; min-height: 0; }
@@ -195,7 +147,6 @@
     clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
   .seg--file   { color: var(--muted); padding-left: calc(1.8cqw + 1.2cqh); }
-  .seg--spring { flex: 1; }
   .seg--info   { background: #38465a; color: #cfd8e0; position: relative; padding-right: calc(1.8cqw + 1.2cqh); }
   .seg--info::before {   /* info 色の左向き矢印 (bar 地に重なる) */
     content: ""; position: absolute; left: -1.2cqh; top: 0; bottom: 0;
