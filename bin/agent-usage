@@ -473,13 +473,32 @@ def resolve_copilot_binary(copilot_cmd: str) -> str | None:
     return None
 
 
+def resolve_gh_binary(gh_cmd: str) -> str | None:
+    """PATH 上、または mise の標準配置先から GitHub CLI を解決する。"""
+    found = shutil.which(gh_cmd)
+    if found:
+        return found
+    if os.path.sep in gh_cmd:
+        return gh_cmd if os.access(gh_cmd, os.X_OK) else None
+
+    home = Path.home()
+    candidates = [
+        home / ".local/share/mise/shims" / gh_cmd,
+        home / ".local/share/mise/installs/gh/latest/bin" / gh_cmd,
+    ]
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: float = 6.0) -> dict[str, Any]:
     """Copilot CLI の account.getQuota RPC からアカウントの枠を読む。"""
     base: dict[str, Any] = {"id": "copilot", "title": "GitHub Copilot", "icon": "code"}
     binary = resolve_copilot_binary(copilot_cmd)
     if binary is None:
         return {**base, "detail": "unavailable", "subtitle": f"{copilot_cmd} command not found"}
-    gh_binary = shutil.which(gh_cmd)
+    gh_binary = resolve_gh_binary(gh_cmd)
     if gh_binary is None:
         return {**base, "detail": "no data", "subtitle": f"{gh_cmd} command not found"}
 
