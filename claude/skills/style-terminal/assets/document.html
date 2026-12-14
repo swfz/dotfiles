@@ -13,9 +13,11 @@
        ナビを廃止し、rem・px ベースの通常の縦スクロールフローにしている
      - 構造: ドキュメント全体で「1つ」のターミナルウィンドウ。
        章は .win-body 内の <section class="sec"> で、破線だけで区切る
-     - ライトテーマ: <div class="doc doc--light"> と class を足すだけで白基調に
-       切り替わる (下部の body:has(.doc--light) ブロックで変数を一括上書き)。
+     - テーマ: 既定は PC (OS) のテーマに従う (ライトなら白基調、ダークならダーク)。
+       class="doc doc--light" / "doc doc--dark" でどちらかに固定できる
+       (下部の body:has(.doc--light) と prefers-color-scheme のブロックで変数を一括上書き)。
        .win-bar 右端の .theme-toggle ボタンで読み手が実行時に切り替えられる
+       (選択は localStorage に保持し、以後は PC のテーマより優先する)
      - 枠なし: <div class="doc doc--plain"> でウィンドウの枠・バー・ステータス
        ラインを外した一般文書向けの見た目になる (下部の .doc--plain ブロック)
      - ヘッダーバー (.win-bar) は position:sticky で画面上部に固定。
@@ -313,7 +315,7 @@
   }
 
   /* ============================================================
-     ライトテーマ: .doc に doc--light を足すだけで切り替わる
+     ライトテーマ: PC (OS) がライトなら自動で、.doc に doc--light を足せば常にこの配色になる
      (フラグメントは利用時に body でラップされる / 直接開いた場合も
       ブラウザが body を補うので :has が効く)
      ============================================================ */
@@ -357,6 +359,50 @@
     --branch-fg: #333d4a;
   }
 
+  /* PC (OS) がライトテーマのときも同じ値を当てる。doc--dark で固定していれば当てない。
+     ★ 上の body:has(.doc--light) ブロックと値を揃えること (CSS で決めるので読み込み直後のちらつきがない) */
+  @media (prefers-color-scheme: light) {
+    body:has(.doc:not(.doc--dark)) {
+      --deck-bg: #efece6;   /* 紙っぽいオフホワイトのページ地 */
+      --bg-glow: #f8f6f2;
+      --scan:    transparent;   /* スキャンラインは消す */
+      --win:     #ffffff;   /* 白のウィンドウ地 */
+      --bar:     #e7e4de;   /* 薄グレーのバー */
+      --code-bg: #f5f3ee;
+      --term-bg: #edeae3;
+      --win-shadow: 0 2px 10px rgba(28,24,18,.08);   /* 影は大幅に弱める */
+      --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
+
+      --fg:      #2b3138;
+      --muted:   #5f666e;
+      --strong:  #333b43;
+      --title-fg:#1a1f25;
+      --tree-2:  #3b434b;
+      --accent:  #e23f7a;   /* アクセントは維持 */
+      --line:    #d4cfc6;
+
+      --kw:      #c2255c;
+      --fn:      #35688f;
+      --str:     #46722f;
+      --num:     #8a4d00;
+      --com:     #6a737d;
+      --prompt:  #46722f;
+      --link:    #0e7490;
+      --good:    #276b2a;
+      --bad:     #b8431a;
+      --series-1: #e23f7a;
+      --series-2: #4a82cb;
+      --series-3: #b8781a;
+      --series-4: #0e9aa7;
+      --series-5: #7c5cc4;
+      --series-6: #2f8f5b;
+
+      --seg-fg:    #0d1116;
+      --branch-bg: #d2d7dd;
+      --branch-fg: #333d4a;
+    }
+  }
+
   /* ============================================================
      枠なし (一般文書向け): .doc に doc--plain を足すだけで、タイトルバーの
      信号機・パス表示、ステータスライン、ウィンドウの枠線・影・角丸、
@@ -392,7 +438,7 @@
   }
 </style>
 
-<!-- ライトテーマにするときは class="doc doc--light" / 幅広にするときは doc--wide / ウィンドウ枠なしにするときは doc--plain を追加 -->
+<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / ウィンドウ枠なしにするときは doc--plain を追加 -->
 <div class="doc">
   <div class="doc-win">
 
@@ -618,20 +664,37 @@
   })();
 
   // テーマ切り替え (dark ⇔ light)。ボタンには「押した先」のテーマ名を出す。
-  // 選択は localStorage に保持 (Artifact サンドボックス等で使えなければ単に保持されないだけ)
+  // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。
+  // ボタンで選ぶと doc--light / doc--dark で固定し、選択を localStorage に保持する
+  // (Artifact サンドボックス等で使えなければ単に保持されないだけ)
   (function () {
     var doc = document.querySelector('.doc');
     var btn = document.querySelector('.theme-toggle');
-    function render() { btn.textContent = doc.classList.contains('doc--light') ? '☾ dark' : '☀ light'; }
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    function isLight() {
+      if (doc.classList.contains('doc--light')) return true;
+      if (doc.classList.contains('doc--dark')) return false;
+      return !!(mq && mq.matches);
+    }
+    function fix(theme) {
+      doc.classList.toggle('doc--light', theme === 'light');
+      doc.classList.toggle('doc--dark', theme === 'dark');
+    }
+    function render() { btn.textContent = isLight() ? '☾ dark' : '☀ light'; }
     try {
       var saved = localStorage.getItem('style-terminal-theme');
-      if (saved) doc.classList.toggle('doc--light', saved === 'light');
+      if (saved === 'light' || saved === 'dark') fix(saved);
     } catch (e) {}
     btn.addEventListener('click', function () {
-      doc.classList.toggle('doc--light');
-      try { localStorage.setItem('style-terminal-theme', doc.classList.contains('doc--light') ? 'light' : 'dark'); } catch (e) {}
+      var next = isLight() ? 'dark' : 'light';
+      fix(next);
+      try { localStorage.setItem('style-terminal-theme', next); } catch (e) {}
       render();
     });
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', render);
+      else if (mq.addListener) mq.addListener(render);
+    }
     render();
   })();
 </script>
