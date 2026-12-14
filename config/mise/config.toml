@@ -60,6 +60,21 @@ lefthook = "latest"
 golangci-lint = "2.15.0"
 "gitlab:gitlab-org/cli" = "v1.135.0"
 
+# terminal-browser(zenbu-labs/terminal-browser)は registry にも GitHub Releases にも無いため、公式インストーラと同じ配布元から http バックエンドで取る。
+# バージョンと checksum は https://terminal-browser.sh/install の PLATFORMS に合わせる(latest は解決できないので固定)。
+# mise の tar 展開は macOS の AppleDouble(._*)を通常ファイルとして書き出し、Electron アプリの署名が壊れて起動時に SIGKILL されるため dot_clean で xattr に戻す。
+# 自己更新の `terminal-browser upgrade` は ~/.local/share/terminal-browser に別途入れてしまうので使わず、ここのバージョンを上げる
+[tools."http:terminal-browser"]
+version = "0.19.0"
+bin_path = "terminal-browser/bin"
+postinstall = "command -v dot_clean >/dev/null && dot_clean -m \"$MISE_TOOL_INSTALL_PATH\" || true"
+
+[tools."http:terminal-browser".platforms]
+macos-arm64 = { url = "https://terminal-browser.sh/install/dl/stable/v{{version}}/terminal-browser-darwin-arm64.tar.gz", checksum = "sha256:ea489bb64aa1b90edbe32b263e8f7ecc9da0e0fda38e200aa7efdb3c436b6e34" }
+macos-x64 = { url = "https://terminal-browser.sh/install/dl/stable/v{{version}}/terminal-browser-darwin-x64.tar.gz", checksum = "sha256:e8fc0d1a0bedfd26ba4d96267eab0c93bdf5436a73803be94551af1bff776c1e" }
+linux-x64 = { url = "https://terminal-browser.sh/install/dl/stable/v{{version}}/terminal-browser-linux-x64.tar.gz", checksum = "sha256:9244661b7905c52df1d54a7b1e8647b316ac81e3173c8b2971b6579772d1da7b" }
+linux-arm64 = { url = "https://terminal-browser.sh/install/dl/stable/v{{version}}/terminal-browser-linux-arm64.tar.gz", checksum = "sha256:3788d15c0c80c9db25e0acc4532a7f250b0c692079a8c9aaa517c4bf2d2d644f" }
+
 [hooks]
 postinstall = "misecompsync --shell zsh"
 
