@@ -2,11 +2,12 @@
 <title>資料タイトル</title>
 <style>
   /* ============================================================
-     style-journal / document : 技術ジャーナル風 提案・状況報告資料
+     style-terminal / proposal : 技術ジャーナル風 提案・状況報告資料
      - Artifact 用フラグメント (doctype/html/head/body は書かない)
      - 外部リソース禁止。画像は data: URI で埋め込むこと
-     - Webフォント不使用。明朝 (見出し) × ゴシック (本文) × 等幅 (番号・ラベル)
-       のシステムフォント3役で組む
+     - 明朝 (見出し) × ゴシック (本文) × 等幅 (番号・ラベル) の3役で組む。
+       Webフォントは外部から読み込まず、公開前に embed_fonts.py でサブセットを
+       data: URI として埋め込む (埋め込む前はシステムフォントで表示される)
      - JS はテーマ切替ボタン (.theme-toggle) のみ。それ以外は CSS だけで動く
        既定は OS テーマ追従 (data-theme 属性なし)。ボタンで明示切替すると
        data-theme を root に立て、localStorage に保存する

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent.parent / "claude/skills/style-terminal/assets/assemble.py"
 _spec = importlib.util.spec_from_file_location("style_terminal_assemble", SCRIPT)
@@ -110,6 +111,77 @@ class RunTest(unittest.TestCase):
     def test_path_does_not_fall_back_to_assets(self):
         with self.assertRaises(assemble.AssembleError):
             assemble.resolve_template(str(self.dir / "slide.html"))
+
+
+class StandaloneTemplateTest(unittest.TestCase):
+    """proposal.html は base.css を差し込まず、そのまま書き出す。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.proposal = assemble.ASSETS_DIR / "proposal.html"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def main(self, *args):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = assemble.main(list(args))
+        return code, err.getvalue()
+
+    def test_bare_name_copies_bytes(self):
+        out = self.dir / "plan.html"
+        code, _ = self.main("proposal.html", str(out))
+        self.assertEqual(code, 0)
+        self.assertEqual(out.read_bytes(), self.proposal.read_bytes())
+        self.assertEqual(list(self.dir.glob(".*.tmp")), [])
+
+    def test_full_path_to_assets_also_copies(self):
+        out = self.dir / "plan.html"
+        self.assertEqual(self.main(str(self.proposal), str(out))[0], 0)
+        self.assertEqual(out.read_bytes(), self.proposal.read_bytes())
+
+    def test_existing_output_is_error_unless_force(self):
+        out = self.dir / "plan.html"
+        out.write_text("old", encoding="utf-8")
+        code, err = self.main("proposal.html", str(out))
+        self.assertEqual(code, 1)
+        self.assertIn("--force", err)
+        self.assertEqual(out.read_text(encoding="utf-8"), "old")
+
+        self.assertEqual(self.main("proposal.html", str(out), "--force")[0], 0)
+        self.assertEqual(out.read_bytes(), self.proposal.read_bytes())
+
+    def test_output_same_as_input_is_error(self):
+        before = self.proposal.read_bytes()
+        code, err = self.main("proposal.html", str(self.proposal), "--force")
+        self.assertEqual(code, 1)
+        self.assertIn("入力と同じ", err)
+        self.assertEqual(self.proposal.read_bytes(), before)
+
+    def test_copied_proposal_outside_assets_is_error(self):
+        # 作業ディレクトリのコピーを渡したら、組み立て済みとして従来どおり止める
+        out = self.dir / "plan.html"
+        self.assertEqual(self.main("proposal.html", str(out))[0], 0)
+        work = self.dir / "proposal.html"
+        work.write_bytes(out.read_bytes())
+        again = self.dir / "again.html"
+        code, err = self.main(str(work), str(again))
+        self.assertEqual(code, 1)
+        self.assertIn("組み立て済み", err)
+        self.assertFalse(again.exists())
+
+    def test_standalone_template_with_marker_is_error(self):
+        broken = self.dir / "proposal.html"
+        broken.write_text("<style>\n  /* @base.css */\n</style>\n", encoding="utf-8")
+        with mock.patch.object(assemble, "ASSETS_DIR", self.dir.resolve()):
+            with self.assertRaises(assemble.AssembleError) as ctx:
+                assemble.build(broken)
+        self.assertIn("STANDALONE_TEMPLATES", str(ctx.exception))
+
+    def test_proposal_does_not_use_base_css(self):
+        self.assertNotIn(assemble.MARKER, self.proposal.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
