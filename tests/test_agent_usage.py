@@ -242,6 +242,7 @@ class AgentUsageTest(unittest.TestCase):
                 agent_usage._copilot_rpc_result(invalid, 2)
 
     def test_copilot_使用率と対象外の枠(self) -> None:
+        # 補完 (completions) は使わないため表示しない
         quota = {"quotaSnapshots": {
             "premium_interactions": {"hasQuota": False, "entitlementRequests": 0, "remainingPercentage": 0},
             "chat": {"hasQuota": True, "entitlementRequests": 200, "usedRequests": 70, "remainingPercentage": 65, "resetDate": "2026-12-14T11:47:18Z"},
@@ -263,9 +264,10 @@ class AgentUsageTest(unittest.TestCase):
 
         self.assertEqual(item, {
             "id": "copilot", "title": "GitHub Copilot", "icon": "code",
-            "detail": "🟢 chat: 35% | 🟡 comp: 75%",
-            "subtitle": "chat 70/200 · comp 1500/2000",
+            "detail": "🟢 chat: 35%",
+            "subtitle": "chat 70/200",
         })
+        self.assertNotIn("comp", item["detail"])
         self.assertNotIn("reset", item["subtitle"])
         self.assertEqual(run.call_args_list[1].kwargs["env"]["COPILOT_GITHUB_TOKEN"], "secret-token")
 
@@ -348,6 +350,43 @@ class AgentUsageTest(unittest.TestCase):
                 mock.patch.object(agent_usage.Path, "home", return_value=Path(tmp)),
             ):
                 self.assertEqual(agent_usage.resolve_gh_binary("gh"), str(gh))
+
+    def test_tool_env_PATHとHOMEが欠けた環境を補う(self) -> None:
+        # Rex などの GUI から PATH / HOME なしで起動されると copilot のラッパーと gh auth が失敗していた
+        with (
+            mock.patch.dict(agent_usage.os.environ, {}, clear=True),
+            mock.patch.object(agent_usage.Path, "home", return_value=Path("/home/me")),
+        ):
+            env = agent_usage.tool_env("/opt/copilot/bin/copilot")
+        self.assertEqual(env["HOME"], "/home/me")
+        self.assertEqual(
+            env["PATH"].split(":"),
+            ["/opt/copilot/bin", "/home/me/.local/share/mise/shims", "/usr/bin", "/bin", "/usr/sbin", "/sbin"],
+        )
+
+    def test_tool_env_既存のPATHを優先し重複させない(self) -> None:
+        with mock.patch.dict(agent_usage.os.environ, {"HOME": "/h", "PATH": "/custom:/usr/bin"}, clear=True):
+            env = agent_usage.tool_env("copilot")
+        self.assertEqual(env["PATH"].split(":"), ["/custom", "/usr/bin", "/h/.local/share/mise/shims", "/bin", "/usr/sbin", "/sbin"])
+
+    def test_copilot_子プロセスに補完した環境を渡す(self) -> None:
+        auth = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="token", stderr="")
+        quota = {"quotaSnapshots": {"chat": {"entitlementRequests": 200, "usedRequests": 6, "remainingPercentage": 97}}}
+        rpc = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, quota), stderr=b"")
+        with (
+            mock.patch.dict(agent_usage.os.environ, {}, clear=True),
+            mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/opt/copilot/bin/copilot"),
+            mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/opt/gh/bin/gh"),
+            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]) as run,
+        ):
+            item = agent_usage.collect_copilot()
+        self.assertEqual(item["detail"], "🟢 chat: 3%")
+        gh_env = run.call_args_list[0].kwargs["env"]
+        copilot_env = run.call_args_list[1].kwargs["env"]
+        self.assertIn("HOME", gh_env)
+        self.assertIn("/usr/bin", copilot_env["PATH"].split(":"))
+        self.assertIn("/opt/copilot/bin", copilot_env["PATH"].split(":"))
+        self.assertEqual(copilot_env["COPILOT_GITHUB_TOKEN"], "token")
 
     def test_main_json出力(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
