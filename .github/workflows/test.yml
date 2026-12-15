@@ -65,6 +65,16 @@ jobs:
       - name: run notify test
         run: bash tests/notify_test.sh
 
+  nrun:
+    runs-on: ubuntu-latest
+    name: 'nrun'
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # notify / tmux / ~/dotfiles/bin/tmux-window-name はテスト内のスタブを使い、実際の通知・tmux 操作はしない
+      - name: run nrun test
+        run: bash tests/nrun_test.sh
+
   tmux-window-name:
     runs-on: ubuntu-latest
     name: 'tmux-window-name'
