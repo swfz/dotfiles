@@ -101,9 +101,51 @@ def usage_badge(pct: int) -> str:
     return "🟢"
 
 
-def format_usage_metric(label: str, pct: int) -> str:
+def format_remaining(resets_at: dt.datetime | None, now: dt.datetime) -> str:
+    """リセットまでの残り時間を返す。不明またはリセット済みなら空文字。"""
+    if resets_at is None:
+        return ""
+    diff = (resets_at - now).total_seconds()
+    if diff <= 0:
+        return ""
+    return format_duration(diff)
+
+
+def format_usage_metric(label: str, pct: int, remaining: str = "") -> str:
     """使用率バッジ付きメトリクス文字列を返す。"""
-    return f"{usage_badge(pct)} {label}: {pct}%"
+    metric = f"{usage_badge(pct)} {label}: {pct}%"
+    return f"{metric} ({remaining})" if remaining else metric
+
+
+def window_item(
+    item_id: str,
+    title: str,
+    pct: int,
+    resets_at: dt.datetime | None,
+    now: dt.datetime,
+    extra: list[str],
+) -> dict[str, Any]:
+    """制限枠 1 つ分の行を返す。
+
+    Rex の一覧は右側の detail も左下の subtitle も幅が狭く切れるため、枠ごとに行を分け、
+    detail には使用率とリセットまでの残り時間だけを置く。
+    """
+    remaining = format_remaining(resets_at, now)
+    detail = f"{usage_badge(pct)} {pct}%"
+    if remaining:
+        detail += f" · {remaining}"
+    subtitle_parts: list[str] = []
+    reset_str = format_reset(resets_at, now)
+    if reset_str:
+        subtitle_parts.append(f"reset {reset_str}")
+    subtitle_parts.extend(extra)
+    return {
+        "id": item_id,
+        "title": title,
+        "icon": "code",
+        "detail": detail,
+        "subtitle": " · ".join(subtitle_parts),
+    }
 
 
 def window_label_from_minutes(minutes: Any) -> str:
@@ -118,57 +160,54 @@ def window_label_from_minutes(minutes: Any) -> str:
     return f"{m}m"
 
 
-def collect_claude(claude_file: Path, now: dt.datetime) -> dict[str, Any]:
-    """`~/.claude-bridge/rate-limits.json` から Claude Code の使用率を読み取る。"""
+def collect_claude(claude_file: Path, now: dt.datetime) -> list[dict[str, Any]]:
+    """`~/.claude-bridge/rate-limits.json` から Claude Code の使用率を 5h / 7d の枠ごとに読み取る。"""
     base: dict[str, Any] = {
         "id": "claude",
         "title": "Claude Code",
         "icon": "code",
     }
     if not claude_file.exists():
-        return {**base, "detail": "no data", "subtitle": f"{claude_file} not found"}
+        return [{**base, "detail": "no data", "subtitle": f"{claude_file} not found"}]
 
     try:
         data = json.loads(claude_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return {**base, "detail": "error", "subtitle": f"failed to read {claude_file}: {exc}"}
+        return [{**base, "detail": "error", "subtitle": f"failed to read {claude_file}: {exc}"}]
 
     if not isinstance(data, dict):
-        return {**base, "detail": "error", "subtitle": f"unexpected JSON root in {claude_file}"}
+        return [{**base, "detail": "error", "subtitle": f"unexpected JSON root in {claude_file}"}]
 
     rate_limits = data.get("rate_limits")
     if not isinstance(rate_limits, dict):
-        return {**base, "detail": "no data", "subtitle": f"rate_limits missing in {claude_file}"}
+        return [{**base, "detail": "no data", "subtitle": f"rate_limits missing in {claude_file}"}]
 
     updated_at = parse_timestamp(data.get("ts"))
     if updated_at is None:
         updated_at = dt.datetime.fromtimestamp(claude_file.stat().st_mtime, tz=dt.timezone.utc)
+    age = format_age(updated_at, now)
+    extra = [f"updated {age}"] if age else []
 
-    detail_parts: list[str] = []
-    desc_parts: list[str] = []
+    items: list[dict[str, Any]] = []
     for key, label in (("five_hour", "5h"), ("seven_day", "7d")):
         bucket = rate_limits.get(key)
         if not isinstance(bucket, dict):
             continue
         pct = bucket.get("used_percentage")
-        if isinstance(pct, (int, float)) and not isinstance(pct, bool):
-            detail_parts.append(format_usage_metric(label, clamp_pct(float(pct))))
-        reset_str = format_reset(parse_timestamp(bucket.get("resets_at")), now)
-        if reset_str:
-            desc_parts.append(f"{label} reset {reset_str}")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool):
+            continue
+        items.append(window_item(
+            f"claude-{label}",
+            f"Claude Code ({label})",
+            clamp_pct(float(pct)),
+            parse_timestamp(bucket.get("resets_at")),
+            now,
+            extra,
+        ))
 
-    if not detail_parts:
-        return {**base, "detail": "no data", "subtitle": f"rate_limits empty in {claude_file}"}
-
-    age = format_age(updated_at, now)
-    if age:
-        desc_parts.append(f"updated {age}")
-
-    return {
-        **base,
-        "detail": " | ".join(detail_parts),
-        "subtitle": " · ".join(desc_parts),
-    }
+    if not items:
+        return [{**base, "detail": "no data", "subtitle": f"rate_limits empty in {claude_file}"}]
+    return items
 
 
 def _find_rate_limits(obj: Any, depth: int = 0) -> dict[str, Any] | None:
@@ -186,15 +225,15 @@ def _find_rate_limits(obj: Any, depth: int = 0) -> dict[str, Any] | None:
     return None
 
 
-def collect_codex(codex_dir: Path, now: dt.datetime) -> dict[str, Any]:
-    """`~/.codex/sessions` 配下の最新 JSONL から Codex の使用率を読み取る。"""
+def collect_codex(codex_dir: Path, now: dt.datetime) -> list[dict[str, Any]]:
+    """`~/.codex/sessions` 配下の最新 JSONL から Codex の使用率を枠ごとに読み取る。"""
     base: dict[str, Any] = {
         "id": "codex",
         "title": "Codex",
         "icon": "code",
     }
     if not codex_dir.exists():
-        return {**base, "detail": "no data", "subtitle": f"{codex_dir} not found"}
+        return [{**base, "detail": "no data", "subtitle": f"{codex_dir} not found"}]
 
     files = sorted(
         codex_dir.rglob("*.jsonl"),
@@ -202,7 +241,7 @@ def collect_codex(codex_dir: Path, now: dt.datetime) -> dict[str, Any]:
         reverse=True,
     )
     if not files:
-        return {**base, "detail": "no data", "subtitle": f"no session logs in {codex_dir}"}
+        return [{**base, "detail": "no data", "subtitle": f"no session logs in {codex_dir}"}]
 
     latest_rl: dict[str, Any] | None = None
     latest_ts: dt.datetime | None = None
@@ -230,39 +269,37 @@ def collect_codex(codex_dir: Path, now: dt.datetime) -> dict[str, Any]:
             break
 
     if latest_rl is None:
-        return {**base, "detail": "no data", "subtitle": "rate_limits not found in recent sessions"}
+        return [{**base, "detail": "no data", "subtitle": "rate_limits not found in recent sessions"}]
 
-    detail_parts: list[str] = []
-    desc_parts: list[str] = []
-
+    extra: list[str] = []
     plan = latest_rl.get("plan_type")
     if isinstance(plan, str) and plan:
-        desc_parts.append(f"plan: {plan}")
+        extra.append(f"plan: {plan}")
+    age = format_age(latest_ts, now)
+    if age:
+        extra.append(f"updated {age}")
 
+    items: list[dict[str, Any]] = []
     for slot in ("primary", "secondary"):
         bucket = latest_rl.get(slot)
         if not isinstance(bucket, dict):
             continue
         label = window_label_from_minutes(bucket.get("window_minutes"))
         pct = bucket.get("used_percent")
-        if isinstance(pct, (int, float)) and not isinstance(pct, bool):
-            detail_parts.append(format_usage_metric(label, clamp_pct(float(pct))))
-        reset_str = format_reset(parse_timestamp(bucket.get("resets_at")), now)
-        if reset_str:
-            desc_parts.append(f"{label} reset {reset_str}")
+        if not isinstance(pct, (int, float)) or isinstance(pct, bool):
+            continue
+        items.append(window_item(
+            f"codex-{label}",
+            f"Codex ({label})",
+            clamp_pct(float(pct)),
+            parse_timestamp(bucket.get("resets_at")),
+            now,
+            extra,
+        ))
 
-    if not detail_parts:
-        return {**base, "detail": "no data", "subtitle": "rate_limits empty in recent session"}
-
-    age = format_age(latest_ts, now)
-    if age:
-        desc_parts.append(f"updated {age}")
-
-    return {
-        **base,
-        "detail": " | ".join(detail_parts),
-        "subtitle": " · ".join(desc_parts),
-    }
+    if not items:
+        return [{**base, "detail": "no data", "subtitle": "rate_limits empty in recent session"}]
+    return items
 
 
 def resolve_agy_binary(agy_cmd: str) -> str | None:
@@ -397,10 +434,11 @@ def collect_agy(agy_cmd: str, now: dt.datetime, timeout: float = 8.0) -> list[di
                     continue
                 label = _agy_window_label(bucket.get("window"))
                 rem = bucket.get("remaining_fraction")
+                resets_at = parse_timestamp(bucket.get("reset_time"))
                 if isinstance(rem, (int, float)) and not isinstance(rem, bool):
                     used_pct = clamp_pct((1.0 - float(rem)) * 100.0)
-                    detail_parts.append(format_usage_metric(label, used_pct))
-                reset_str = format_reset(parse_timestamp(bucket.get("reset_time")), now)
+                    detail_parts.append(format_usage_metric(label, used_pct, format_remaining(resets_at, now)))
+                reset_str = format_reset(resets_at, now)
                 if reset_str:
                     desc_parts.append(f"{label} reset {reset_str}")
 
@@ -596,8 +634,8 @@ def collect_all(
     """全対象エージェントの使用率データを収集して返す。"""
     current = now or dt.datetime.now(tz=dt.timezone.utc)
     items: list[dict[str, Any]] = [
-        collect_claude(claude_file, current),
-        collect_codex(codex_dir, current),
+        *collect_claude(claude_file, current),
+        *collect_codex(codex_dir, current),
         *collect_agy(agy_cmd, current),
         collect_copilot(copilot_cmd),
     ]
