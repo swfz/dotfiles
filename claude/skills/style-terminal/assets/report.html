@@ -1,0 +1,317 @@
+<title>レポートタイトル</title>
+<style>
+  /* ============================================================
+     style-terminal / report : 集計・推移・前回比を見せるデータのレポート
+     - Artifact 用フラグメント (doctype/html/head/body は書かない)
+     - 外部リソース禁止。グラフはライブラリを使わず、インラインの SVG で描く
+     - ドキュメントの枠なし (doc--plain) を既定にした姉妹版。下の 2 つの目印を
+       assets/assemble.py が置き換える
+         1 つ目: base.css の中身 (ダーク配色・--mono・--sans・共通部品)
+         2 つ目: document.html の CSS (ライトテーマ・枠なし・サマリーカード・印刷など)
+       ドキュメントの CSS は複製せずに共有しているので、ライトの色を変えるときは
+       document.html の 2 か所を揃えて変える (ここには書かない)
+     - この <style> の末尾にはレポートだけで使う部品 (数字の表・グラフ・注記) を置く
+     - テーマ: 既定は PC (OS) のテーマに従う。.theme-toggle で読み手が切り替えられる。
+       印刷するときは JS が一時的にライトにする (ダークの文字色のまま紙に出ないように)
+     ============================================================ */
+  /* @base.css */
+  /* @document.css */
+
+  /* --- サマリーカードの前回比: 前回比と前回値を 2 行に分けて高さを固定する。
+     「前回の値なし」のカードも、幅が狭くて折り返すときも、カードの高さが変わらない --- */
+  .summary-delta { flex-direction: column; align-items: flex-end; gap: 0; min-height: 3em; line-height: 1.5; }
+  #top + .summary { margin-top: 1.6rem; }
+
+  /* --- 数字の表 (横罫だけ。数字は右寄せで桁をそろえる。色は本文と同じ) --- */
+  .tbl-wrap { overflow-x: auto; margin: 0 0 1rem; }
+  table.tbl { border-collapse: collapse; min-width: 100%; font-size: .9rem; line-height: 1.6; }
+  .tbl th, .tbl td { padding: .45rem .9rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  .tbl thead th, .tbl thead th.num { font-size: .82rem; font-weight: 600; color: var(--muted); border-bottom-color: var(--muted); }
+  .tbl .num { text-align: right; color: inherit; font-variant-numeric: tabular-nums; }
+  .tbl tfoot td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--muted); }
+  .tbl .em { font-weight: 700; color: var(--title-fg); }   /* 本文で言及した数字だけ */
+
+  /* --- グラフ (インライン SVG)。系列の色は --series-* / 濃淡は --accent、文字は本文の色 --- */
+  .chart { margin: 0 0 1.2rem; min-width: 0; }
+  .chart-title { margin: 0 0 .4rem; font-size: .92rem; font-weight: 600; color: var(--strong); }
+  .chart svg { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; }
+  .chart text { fill: var(--fg); font-family: var(--sans); font-size: 13px; }
+  .chart .tick { fill: var(--tree-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis { stroke: var(--muted); stroke-width: 1; }
+  .chart .line { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .end { fill: var(--c, var(--muted)); stroke: var(--win); stroke-width: 2; }   /* 線の端の点。地の色の輪で線と重なっても読める */
+  .chart .hit { fill: transparent; stroke: none; pointer-events: all; }   /* <title> を出すための当たり判定 (線より先に描く) */
+  .chart text, .chart .grid, .chart .axis, .chart .line, .chart .end { pointer-events: none; }   /* 当たり判定を邪魔しない */
+  .chart .hit:hover { fill: var(--line); fill-opacity: .6; }
+  .chart .cat { text-anchor: end; dominant-baseline: middle; }
+  .chart .val { dominant-baseline: middle; font-variant-numeric: tabular-nums; }
+  .chart .bar--now { fill: var(--accent); }   /* 今回の値は濃いピンク */
+  .chart .bar--prev { fill: var(--accent); fill-opacity: var(--prev-alpha); }   /* 前回の値は淡いピンク */
+  /* 系列の色。.s1〜.s6 は色の変数 --c を決めるだけで、線 (.line の stroke)・点 (.end の fill)・
+     凡例の印 (.key の background) がそれぞれ --c を使う。.s* を付け忘れた要素は灰色 (--muted) になる */
+  .s1 { --c: var(--series-1); } .s2 { --c: var(--series-2); } .s3 { --c: var(--series-3); }
+  .s4 { --c: var(--series-4); } .s5 { --c: var(--series-5); } .s6 { --c: var(--series-6); }
+  /* 凡例 (HTML)。色の付いた印の横に本文の色で名前を書く */
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; list-style: none; margin: 0 0 .5rem; padding: 0; font-size: .85rem; }
+  .legend li { display: flex; align-items: center; gap: .4rem; }
+  .key { display: inline-block; flex: 0 0 auto; background: var(--c, var(--muted)); }
+  .key--line { width: 1.1rem; height: 2px; border-radius: 1px; }
+  .key--bar { width: .8rem; height: .8rem; border-radius: 2px; }
+  .key--now { background: var(--accent); }
+  .key--prev { background: var(--accent); opacity: var(--prev-alpha); }
+  /* 淡いピンクの濃さ。地とのコントラスト 2:1 以上、濃いピンクと見分けられる差を両テーマで保つ値
+     (dataviz の validate_palette.js --ordinal で確認済み。ダーク 70% / ライト 50%)。
+     ライトの判定は document.html の配色と同じ 2 つの条件にそろえる */
+  .doc { --prev-alpha: .7; }
+  body:has(.doc--light) .doc { --prev-alpha: .5; }
+  @media (prefers-color-scheme: light) {
+    body:has(.doc:not(.doc--dark)) .doc { --prev-alpha: .5; }
+  }
+
+  /* --- 注記 (出典・期間・定義)。本文の 9 割程度の大きさで、小さく薄くしすぎない --- */
+  .note { font-size: .86rem; line-height: 1.8; color: var(--muted); }
+  .tree.notes li { font-size: .86rem; color: var(--muted); }   /* 入れ子の項目も同じ大きさ・色にする */
+
+  @media print {
+    .summary, .chart, .tbl-wrap { break-inside: avoid; }
+  }
+</style>
+
+<!-- データのレポートは枠なし (doc--plain) が既定。テーマは PC に従う (固定しない)。幅広にするときは doc--wide を追加 -->
+<div class="doc doc--plain">
+  <div class="doc-win">
+
+    <!-- 枠なしではテーマ切り替えボタンだけが右上に残る -->
+    <div class="win-bar">
+      <button class="theme-toggle" type="button" aria-label="テーマ切り替え"></button>
+    </div>
+
+    <div class="win-body">
+
+      <!-- ============ タイトル + サマリーカード + 目次 ============ -->
+      <div id="top">
+        <div class="title-main">サポート窓口 週次レポート</div>
+        <div class="title-sub">2026 年 12 月 7 日〜13 日 / 架空のサポート窓口のサンプル (数字はすべて架空)</div>
+      </div>
+
+      <!-- サマリーカード: 主要な数字は 3〜4 個。矢印は増減の向き、色は良し悪し -->
+      <div class="summary">
+        <div class="summary-card"><div class="summary-label">解決した問い合わせ</div><div class="summary-value">1,281<small>件</small></div><div class="summary-delta"><span class="delta delta--good">▲ +98 件<span class="pct">(+8%)</span></span><span class="prev">前回 1,183 件</span></div><div class="summary-note">増えて良くなった</div></div>
+        <div class="summary-card"><div class="summary-label">未解決の持ち越し</div><div class="summary-value">56<small>件</small></div><div class="summary-delta"><span class="delta delta--bad">▲ +11 件<span class="pct">(+24%)</span></span><span class="prev">前回 45 件</span></div><div class="summary-note">増えて悪くなった</div></div>
+        <div class="summary-card"><div class="summary-label">満足度</div><div class="summary-value">4.3<small>/ 5</small></div><div class="summary-delta"><span class="delta delta--flat">→ ±0.0<span class="pct">(±0%)</span></span><span class="prev">前回 4.3</span></div><div class="summary-note">横ばい</div></div>
+        <div class="summary-card"><div class="summary-label">初回応答までの時間</div><div class="summary-value">38<small>分</small></div><div class="summary-delta"><span class="prev">前回の値なし</span></div><div class="summary-note">今週から計測 (中央値)</div></div>
+      </div>
+
+      <!-- 目次: tree 風のページ内リンク -->
+      <ul class="tree toc">
+        <li><a href="#sec-1">1. 問い合わせの推移</a> <span class="dim">— 経路別の 8 週間</span></li>
+        <li><a href="#sec-2">2. 今週の内訳</a> <span class="dim">— 種類別と経路別</span></li>
+        <li><a href="#sec-3">3. 注記</a> <span class="dim">— 期間・定義・出典</span></li>
+      </ul>
+
+      <!-- ============ 1. 推移 (折れ線グラフ) ============ -->
+      <section class="sec" id="sec-1">
+        <h2 class="head">問い合わせの推移</h2>
+        <p>
+          今週の問い合わせは 1,292 件で、前週より 28 件増えた。増えたのはチャットだけで、10/19 の週と比べると +182 件。メールと電話はこの 8 週間で少しずつ減っている。
+        </p>
+        <!-- 推移のグラフは単独で置かず、.cols で値を読める表と並べる -->
+        <div class="cols">
+          <figure class="chart" aria-label="経路別の問い合わせ件数の推移 (週次)">
+            <figcaption class="chart-title">経路別の問い合わせ件数 (週次、件)</figcaption>
+            <ul class="legend">
+              <li><span class="key key--line s1"></span>チャット</li>
+              <li><span class="key key--line s2"></span>メール</li>
+              <li><span class="key key--line s3"></span>電話</li>
+            </ul>
+            <svg viewBox="0 0 560 270" role="img" aria-label="チャットは 520 件から 702 件に増え、メールは 430 件から 376 件、電話は 250 件から 214 件に減った">
+              <!-- 週ごとの当たり判定。カーソルを当てると <title> の値が出る (ツールチップの代わり。線より先に描いて、線の下に敷く) -->
+              <rect class="hit" x="32" y="16" width="48" height="226"><title>10/19 の週: チャット 520 件 / メール 430 件 / 電話 250 件</title></rect>
+              <rect class="hit" x="89.1" y="16" width="48" height="226"><title>10/26 の週: チャット 548 件 / メール 418 件 / 電話 244 件</title></rect>
+              <rect class="hit" x="146.3" y="16" width="48" height="226"><title>11/2 の週: チャット 571 件 / メール 425 件 / 電話 238 件</title></rect>
+              <rect class="hit" x="203.4" y="16" width="48" height="226"><title>11/9 の週: チャット 560 件 / メール 410 件 / 電話 241 件</title></rect>
+              <rect class="hit" x="260.6" y="16" width="48" height="226"><title>11/16 の週: チャット 602 件 / メール 402 件 / 電話 230 件</title></rect>
+              <rect class="hit" x="317.7" y="16" width="48" height="226"><title>11/23 の週: チャット 634 件 / メール 395 件 / 電話 226 件</title></rect>
+              <rect class="hit" x="374.9" y="16" width="48" height="226"><title>11/30 の週: チャット 655 件 / メール 388 件 / 電話 221 件</title></rect>
+              <rect class="hit" x="432" y="16" width="48" height="226"><title>12/7 の週: チャット 702 件 / メール 376 件 / 電話 214 件</title></rect>
+              <!-- 目盛り (0〜800 件) -->
+              <line class="grid" x1="56" x2="456" y1="24" y2="24"/>
+              <line class="grid" x1="56" x2="456" y1="77" y2="77"/>
+              <line class="grid" x1="56" x2="456" y1="130" y2="130"/>
+              <line class="grid" x1="56" x2="456" y1="183" y2="183"/>
+              <line class="axis" x1="56" x2="456" y1="236" y2="236"/>
+              <text class="tick" x="46" y="28" text-anchor="end">800</text>
+              <text class="tick" x="46" y="81" text-anchor="end">600</text>
+              <text class="tick" x="46" y="134" text-anchor="end">400</text>
+              <text class="tick" x="46" y="187" text-anchor="end">200</text>
+              <text class="tick" x="46" y="240" text-anchor="end">0</text>
+              <!-- 週 (月曜の日付) -->
+              <text class="tick" x="56" y="258" text-anchor="middle">10/19</text>
+              <text class="tick" x="113.1" y="258" text-anchor="middle">10/26</text>
+              <text class="tick" x="170.3" y="258" text-anchor="middle">11/2</text>
+              <text class="tick" x="227.4" y="258" text-anchor="middle">11/9</text>
+              <text class="tick" x="284.6" y="258" text-anchor="middle">11/16</text>
+              <text class="tick" x="341.7" y="258" text-anchor="middle">11/23</text>
+              <text class="tick" x="398.9" y="258" text-anchor="middle">11/30</text>
+              <text class="tick" x="456" y="258" text-anchor="middle">12/7</text>
+              <!-- 系列: 線 + 端の点 + 端の直接ラベル -->
+              <polyline class="line s1" points="56,98.2 113.1,90.8 170.3,84.7 227.4,87.6 284.6,76.5 341.7,68 398.9,62.4 456,50"/>
+              <polyline class="line s2" points="56,122.1 113.1,125.2 170.3,123.4 227.4,127.4 284.6,129.5 341.7,131.3 398.9,133.2 456,136.4"/>
+              <polyline class="line s3" points="56,169.8 113.1,171.3 170.3,172.9 227.4,172.1 284.6,175.1 341.7,176.1 398.9,177.4 456,179.3"/>
+              <circle class="end s1" cx="456" cy="50" r="4"/>
+              <circle class="end s2" cx="456" cy="136.4" r="4"/>
+              <circle class="end s3" cx="456" cy="179.3" r="4"/>
+              <text x="468" y="54">チャット 702</text>
+              <text x="468" y="140.4">メール 376</text>
+              <text x="468" y="183.3">電話 214</text>
+            </svg>
+          </figure>
+          <div>
+            <h3 class="subhead">最初の週 (10/19 の週) との比較</h3>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>経路</th><th class="num">10/19 の週</th><th class="num">12/7 の週</th><th class="num">差</th><th class="num">増減率</th></tr></thead>
+                <tbody>
+                  <tr><td>チャット</td><td class="num">520</td><td class="num">702</td><td class="num em">+182</td><td class="num">+35.0%</td></tr>
+                  <tr><td>メール</td><td class="num">430</td><td class="num">376</td><td class="num">−54</td><td class="num">−12.6%</td></tr>
+                  <tr><td>電話</td><td class="num">250</td><td class="num">214</td><td class="num">−36</td><td class="num">−14.4%</td></tr>
+                </tbody>
+                <tfoot><tr><td>合計</td><td class="num">1,200</td><td class="num">1,292</td><td class="num">+92</td><td class="num">+7.7%</td></tr></tfoot>
+              </table>
+            </div>
+            <p class="note">差は 12/7 の週から 10/19 の週を引いた値。増減率は小数第 2 位で四捨五入。週ごとの値はグラフにカーソルを当てると出る。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. 内訳 (横棒グラフ + 数字の表) ============ -->
+      <section class="sec" id="sec-2">
+        <h2 class="head">今週の内訳</h2>
+        <p>
+          種類別では「操作方法」が 401 件で最も多く、前週から 29 件増えた。経路別ではチャットが +47 件で、メールと電話の減少 (−19 件) を上回った。
+        </p>
+        <div class="cols">
+          <figure class="chart" aria-label="種類別の問い合わせ件数 (今週と前週)">
+            <figcaption class="chart-title">種類別の問い合わせ件数 (件)</figcaption>
+            <ul class="legend">
+              <li><span class="key key--bar key--now"></span>今週</li>
+              <li><span class="key key--bar key--prev"></span>前週</li>
+            </ul>
+            <svg viewBox="0 0 560 250" role="img" aria-label="今週は操作方法 401 件、アカウント 312 件、請求・支払い 268 件、不具合の報告 187 件、その他 124 件">
+              <g><title>操作方法: 今週 401 件 / 前週 372 件</title>
+                <text class="cat" x="100" y="35">操作方法</text>
+                <path class="bar bar--now" d="M108,20 h376.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-376.9 z"/>
+                <path class="bar bar--prev" d="M108,36 h349.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-349.4 z"/>
+                <text class="val" x="494.9" y="27">401</text>
+              </g>
+              <g><title>アカウント: 今週 312 件 / 前週 298 件</title>
+                <text class="cat" x="100" y="81">アカウント</text>
+                <path class="bar bar--now" d="M108,66 h292.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-292.4 z"/>
+                <path class="bar bar--prev" d="M108,82 h279.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-279.1 z"/>
+                <text class="val" x="410.4" y="73">312</text>
+              </g>
+              <g><title>請求・支払い: 今週 268 件 / 前週 281 件</title>
+                <text class="cat" x="100" y="127">請求・支払い</text>
+                <path class="bar bar--now" d="M108,112 h250.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-250.6 z"/>
+                <path class="bar bar--prev" d="M108,128 h262.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-262.9 z"/>
+                <text class="val" x="368.6" y="119">268</text>
+              </g>
+              <g><title>不具合の報告: 今週 187 件 / 前週 164 件</title>
+                <text class="cat" x="100" y="173">不具合の報告</text>
+                <path class="bar bar--now" d="M108,158 h173.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-173.7 z"/>
+                <path class="bar bar--prev" d="M108,174 h151.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-151.8 z"/>
+                <text class="val" x="291.6" y="165">187</text>
+              </g>
+              <g><title>その他: 今週 124 件 / 前週 149 件</title>
+                <text class="cat" x="100" y="219">その他</text>
+                <path class="bar bar--now" d="M108,204 h113.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-113.8 z"/>
+                <path class="bar bar--prev" d="M108,220 h137.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-137.5 z"/>
+                <text class="val" x="231.8" y="211">124</text>
+              </g>
+              <line class="axis" x1="108" x2="108" y1="10" y2="240"/>
+            </svg>
+          </figure>
+          <div>
+            <h3 class="subhead">経路別の件数</h3>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>経路</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+                <tbody>
+                  <tr><td>チャット</td><td class="num">702</td><td class="num">655</td><td class="num em">+47</td><td class="num">+7.2%</td></tr>
+                  <tr><td>メール</td><td class="num">376</td><td class="num">388</td><td class="num">−12</td><td class="num">−3.1%</td></tr>
+                  <tr><td>電話</td><td class="num">214</td><td class="num">221</td><td class="num">−7</td><td class="num">−3.2%</td></tr>
+                </tbody>
+                <tfoot><tr><td>合計</td><td class="num">1,292</td><td class="num">1,264</td><td class="num">+28</td><td class="num">+2.2%</td></tr></tfoot>
+              </table>
+            </div>
+            <p class="note">差と前週比は今週から前週を引いた値。前週比は小数第 2 位で四捨五入。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. 注記 (出典・期間・定義は最後の章にまとめる) ============ -->
+      <section class="sec" id="sec-3">
+        <h2 class="head">注記</h2>
+        <ul class="tree notes">
+          <li>期間: 2026 年 12 月 7 日 (月) 〜 13 日 (日)。前回は 11 月 30 日 (月) 〜 12 月 6 日 (日)</li>
+          <li>出典: 問い合わせ管理システムの週次エクスポート (架空)。12 月 14 日 9 時時点の値</li>
+          <li>定義
+            <ul>
+              <li>解決した問い合わせ: 期間内に「解決」にした件数。期間より前に受け付けたものも含む</li>
+              <li>未解決の持ち越し: 期間の終わりに「解決」になっていない件数</li>
+              <li>初回応答までの時間: 受け付けから最初の返信までの時間の中央値。今週から計測したので前回の値はない</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // テーマ切り替え (dark ⇔ light)。document.html と同じ動き (同じ localStorage のキーで選択を保持する)。
+  // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。
+  // 印刷するときは一時的にライトにして、終わったら元に戻す (ダークの文字色のまま紙に出ないように)
+  (function () {
+    var doc = document.querySelector('.doc');
+    var btn = document.querySelector('.theme-toggle');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    function isLight() {
+      if (doc.classList.contains('doc--light')) return true;
+      if (doc.classList.contains('doc--dark')) return false;
+      return !!(mq && mq.matches);
+    }
+    function fix(theme) {
+      doc.classList.toggle('doc--light', theme === 'light');
+      doc.classList.toggle('doc--dark', theme === 'dark');
+    }
+    function render() { btn.textContent = isLight() ? '☾ dark' : '☀ light'; }
+    try {
+      var saved = localStorage.getItem('style-terminal-theme');
+      if (saved === 'light' || saved === 'dark') fix(saved);
+    } catch (e) {}
+    btn.addEventListener('click', function () {
+      var next = isLight() ? 'dark' : 'light';
+      fix(next);
+      try { localStorage.setItem('style-terminal-theme', next); } catch (e) {}
+      render();
+    });
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', render);
+      else if (mq.addListener) mq.addListener(render);
+    }
+    var beforePrint = null;
+    addEventListener('beforeprint', function () {
+      if (beforePrint !== null) return;   // 退避済み (afterprint の前にもう一度来た) なら何もしない
+      beforePrint = doc.className;
+      fix('light');
+    });
+    addEventListener('afterprint', function () {
+      if (beforePrint !== null) doc.className = beforePrint;
+      beforePrint = null;
+    });
+    render();
+  })();
+</script>
