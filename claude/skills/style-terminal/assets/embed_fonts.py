@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools>=4.50", "brotli"]
 # ///
-"""style-journal: 公開前にWebフォントをサブセット化してHTMLに埋め込む。
+"""style-terminal (提案・報告): 公開前にWebフォントをサブセット化してHTMLに埋め込む。
 
 Artifact は外部フォントCDNをCSPでブロックするため、文書で実際に使って
 いる文字だけに絞った woff2 を data URI として <style> に埋め込む。
