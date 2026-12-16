@@ -48,6 +48,21 @@ description: 階層的なカテゴリと個別レコードを持つデータ (�
 6. **完成したらユーザーにファイルパスを伝える**
    - WSL なので `file:///...` と `file://wsl.localhost/Ubuntu/...` の両方を返す
 
+## 見た目 (自作デザインシステム「shell」)
+
+見た目は style-terminal スキルのデータのレポート (枠なし `doc--plain`) にそろえている。config に色やテーマの指定は無く、テンプレートが決める。
+
+- **配色**: テンプレート先頭の `:root` (ダーク) と、ライトの 2 か所 (`:root[data-theme="light"]` と `@media (prefers-color-scheme: light)` の中) にある。値は style-terminal の `assets/base.css` / `assets/document.html` の写しで、`tests/test_report_skill_theme.py` が一致を検査する。**色を変えるときは style-terminal 側を先に変えて、ここの 3 か所に写す** (テンプレートだけ変えるとテストが落ちる)
+    - shell に無い役割 (`--hover` / `--selected` / `--row-line` など) は shell の色を `color-mix()` で地に薄く混ぜて作っている。状態色は `--ok` = `--good`、`--danger` = `--bad`、`--warn` = `--num` (琥珀)
+- **テーマ**: 既定は PC のテーマに従う (CSS の `prefers-color-scheme`)。右上の `.theme-toggle` で切り替えると `<html data-theme>` で固定し、localStorage (`drilldown-report-theme`) に保存して以後は PC より優先する。印刷するときは一時的にライトになる。テーマを固定した HTML は作らない
+- **書体**: 本文・見出し・ラベル・数字・日付はゴシック (`--sans`)。数字は `font-variant-numeric: tabular-nums` で桁をそろえ、数値列は右寄せにする。数字のためだけに等幅にしない。等幅 (`--mono`) にするのは、ID やパスのように 1 文字ずつ見比べる列だけで、`columns[].mono: true` で指定する
+- **グラフの色**: style-terminal の SKILL.md の「グラフの色」に従う。テンプレートが次のように当てるので、config に色は書かない
+    - 系列の色は `--series-1`〜`--series-6` をこの順で使い、循環させない
+    - 円・ドーナツの「その他」はクリックしても絞り込まない (複数の項目をまとめたものなので)
+    - 円・ドーナツは項目ごとに色を固定する (元データでの並び順)。項目が 7 つ以上なら、値の大きい 6 項目を残して残りを灰色の「その他」にまとめる
+    - 軸・凡例の文字は本文の色、グリッドは罫線の色。色は CSS 変数から読むので、テーマを切り替えるとグラフは作り直さずに色だけ変わる
+    - failure / warning / success の色 (`render: "level"`) は状態色で、グラフの系列には使わない
+
 ## config の仕様
 
 template.html に埋め込む JSON。Claude が生成するのはこれだけ。
@@ -131,6 +146,7 @@ template.html に埋め込む JSON。Claude が生成するのはこれだけ。
 | `columns[].filterable` | no | デフォルト true |
 | `columns[].render` | no | `link` (urlに飛ぶ) / `level` (failure/warning/success に色付け) / `truncate` (長文を省略表示, hover展開) |
 | `columns[].linkField` | no | render が link のとき URL を取る列名 (デフォルト `url`) |
+| `columns[].mono` | no | true で等幅 (`--mono`) にする。ID・パス・ハッシュなど 1 文字ずつ見比べる列に使う |
 | `rows` | yes | 行データの配列 |
 
 ### charts 各フィールド
@@ -138,7 +154,7 @@ template.html に埋め込む JSON。Claude が生成するのはこれだけ。
 | フィールド | 必須 | 内容 |
 |---|---|---|
 | `id` | yes | チャート識別子 |
-| `type` | no | `bar`/`line`。デフォルト `bar` |
+| `type` | no | `bar` / `line` / `pie` / `doughnut` / `scatter`。デフォルト `bar`。円・ドーナツは 7 項目以上で上位 6 + 「その他」になる |
 | `title` | yes | 見出し |
 | `description` | no | summary 行の補足 |
 | `filterTable` | no | クリック時にフィルタを掛ける対象テーブルID |
