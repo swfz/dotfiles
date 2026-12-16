@@ -57,7 +57,7 @@ ffmpeg = "latest"
 gh = "2.106.1"
 rclone = "latest"
 lefthook = "latest"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 "gitlab:gitlab-org/cli" = "v1.135.0"
 
 # terminal-browser(zenbu-labs/terminal-browser)は registry にも GitHub Releases にも無いため、公式インストーラと同じ配布元から http バックエンドで取る。
