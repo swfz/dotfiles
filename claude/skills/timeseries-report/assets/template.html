@@ -6,40 +6,137 @@
 <title>{{TITLE}}</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
+/* ============================================================
+   見た目は自作デザインシステム「shell」(style-terminal スキル) のデータのレポート
+   (report.html を組み立てたもの。枠なし doc--plain) にそろえている。
+   - 色の値は style-terminal の assets/base.css (ダーク) と assets/document.html
+     (ダーク専用の :root と、ライトの body:has(.doc--light)) の値と揃える。
+     色を変えるときは style-terminal 側を先に変え、ここのダーク (:root) と
+     ライト (2 か所) に写す。tests/test_report_skill_theme.py が一致を検査する
+   - 出力は Claude がデータを埋めた単一 HTML なので、CSS を共有せずに値を写している
+   - テーマ: 既定は PC (OS) のテーマに従う (prefers-color-scheme。CSS で決めるので
+     ちらつかない)。.theme-toggle で切り替えると <html data-theme="light|dark"> で固定し、
+     localStorage に保存して以後は PC より優先する (<head> の script が描画前に当てる)。
+     印刷では JS が一時的にライトにする
+   - グラフの色は CSS 変数 (--series-1〜6 など) を JS が読んで Chart.js に渡す
+   ============================================================ */
 :root {
-  --bg: #fafafa;
-  --fg: #1f2328;
-  --muted: #57606a;
-  --border: #d0d7de;
-  --header-bg: #f6f8fa;
-  --hover: #ddf4ff;
-  --link: #0969da;
-  --danger: #cf222e;
-  --warn: #9a6700;
-  --ok: #1a7f37;
+  color-scheme: dark;
+  /* --- shell のトークン (ダーク) --- */
+  --win:      #2b3646;   /* 地 (枠なしのページ地・カード・セクション) */
+  --code-bg:  #1f2833;   /* 一段沈めた面 (表の見出し行) */
+  --fg:       #d6dce1;   /* 本文 */
+  --muted:    #7c8a99;   /* 淡い文字・補足 */
+  --strong:   #aeb9c4;   /* 強めの文字 (見出し) */
+  --title-fg: #eef2f5;   /* タイトル・サマリーの数字 */
+  --line:     #3c4a5a;   /* 罫線・グリッド */
+  --link:     #5fb2c8;
+  --accent:   #e23f7a;   /* ピンク (選択中の印) */
+  --num:      #e0a06a;   /* 琥珀 (注意の文字) */
+  --good:     #9ece6a;   /* 良し */
+  --bad:      #ff8a5c;   /* 悪し */
+  /* グラフの系列色。この順で固定して使う (循環させない) */
+  --series-1: #f0508a;
+  --series-2: #4f8fdc;
+  --series-3: #c98a3a;
+  --series-4: #2fa8b3;
+  --series-5: #9478e6;
+  --series-6: #4fae63;
+  --mono: ui-monospace, "SF Mono", "Cica", "HackGen", Menlo, Consolas,
+          "Noto Sans Mono CJK JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", monospace;
+  --sans: system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+          "Noto Sans JP", Meiryo, sans-serif;
+
+  /* --- このテンプレートの役割名。shell のトークンから作るので、テーマごとの値は上で決まる --- */
+  --bg:        var(--win);
+  --surface:   var(--win);
+  --border:    var(--line);
+  --header-bg: var(--code-bg);
+  --row-line:  color-mix(in srgb, var(--line) 60%, var(--win));   /* 表の行の区切り (罫線より控えめ) */
+  --hover:     color-mix(in srgb, var(--link) 14%, var(--win));   /* 行のホバー (リンク色を地に薄く) */
+  --selected:  color-mix(in srgb, var(--accent) 16%, var(--win)); /* 選択中の行・絞り込みチップ */
+  --selected-hover: color-mix(in srgb, var(--accent) 26%, var(--win));
+  --danger:    var(--bad);
+  --warn:      var(--num);
+  --ok:        var(--good);
+}
+/* ライト。下の @media の中と値を揃える */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --win:      #ffffff;
+  --code-bg:  #f5f3ee;
+  --fg:       #2b3138;
+  --muted:    #5f666e;
+  --strong:   #333b43;
+  --title-fg: #1a1f25;
+  --line:     #d4cfc6;
+  --link:     #0e7490;
+  --accent:   #e23f7a;
+  --num:      #8a4d00;
+  --good:     #276b2a;
+  --bad:      #b8431a;
+  --series-1: #e23f7a;
+  --series-2: #4a82cb;
+  --series-3: #b8781a;
+  --series-4: #0e9aa7;
+  --series-5: #7c5cc4;
+  --series-6: #2f8f5b;
+}
+/* PC がライトのとき (ボタンでダークに固定していなければ)。上の :root[data-theme="light"] と値を揃える */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --win:      #ffffff;
+    --code-bg:  #f5f3ee;
+    --fg:       #2b3138;
+    --muted:    #5f666e;
+    --strong:   #333b43;
+    --title-fg: #1a1f25;
+    --line:     #d4cfc6;
+    --link:     #0e7490;
+    --accent:   #e23f7a;
+    --num:      #8a4d00;
+    --good:     #276b2a;
+    --bad:      #b8431a;
+    --series-1: #e23f7a;
+    --series-2: #4a82cb;
+    --series-3: #b8781a;
+    --series-4: #0e9aa7;
+    --series-5: #7c5cc4;
+    --series-6: #2f8f5b;
+  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+  font-family: var(--sans);
   font-size: 14px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 header {
+  position: relative;   /* テーマ切り替えボタンの置き場 */
   padding: 20px 24px 12px;
   border-bottom: 1px solid var(--border);
-  background: #fff;
+  background: var(--bg);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
 }
-header h1 { margin: 0 0 4px; font-size: 20px; }
+header h1 { margin: 0 0 4px; font-size: 20px; color: var(--title-fg); }
+/* テーマ切り替えボタン (右上に絶対配置) とタイトルが重ならないように、.controls が下の行に折り返したとき
+   (JS が header に .controls-wrapped を付ける) だけ、タイトルの 1 行目の右端を空ける。
+   同じ行のときはボタンが .controls の上にあり、タイトルとは重ならないので空けない (空けるとタイトルが早く折り返す)。
+   .left は flex-basis 0 なので、この余白で折り返しの判定は変わらない */
+header.controls-wrapped h1::before { content: ''; float: right; width: 96px; height: 1px; }
 header .meta { margin: 0; color: var(--muted); font-size: 13px; }
-header .left { flex: 1; min-width: 200px; }
+/* .left の最小の高さを h1 + 余白 + META 1 行分にして、META が空でも .controls (下寄せ) が
+   右上のテーマ切り替えボタンより下に来るようにする */
+header .left { flex: 1; min-width: 200px; min-height: calc(20px * 1.55 + 4px + 13px * 1.55); }
 header .controls { display: flex; align-items: center; gap: 6px; }
 header .controls label { color: var(--muted); font-size: 12px; }
 header .controls select, header .controls input[type=date] {
@@ -47,9 +144,11 @@ header .controls select, header .controls input[type=date] {
   border: 1px solid var(--border);
   border-radius: 4px;
   font-size: 13px;
-  background: #fff;
+  font-family: inherit;
+  color: var(--fg);
+  background: var(--bg);
 }
-.range-display { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.range-display { color: var(--muted); font-size: 12px; margin-left: 6px; font-variant-numeric: tabular-nums; }
 
 main { padding: 16px 24px 80px; max-width: 1400px; margin: 0 auto; }
 
@@ -60,22 +159,23 @@ main { padding: 16px 24px 80px; max-width: 1400px; margin: 0 auto; }
   margin: 16px 0 24px;
 }
 .summary .item {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 10px 12px;
 }
 .summary .item .label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
-.summary .item .value { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.summary .item .value { font-size: 22px; font-weight: 600; margin-top: 2px; color: var(--title-fg); }
 .summary .item .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
 details.section {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   margin-bottom: 14px;
 }
 details.section > summary {
+  color: var(--strong);
   cursor: pointer;
   padding: 10px 14px;
   list-style: none;
@@ -124,7 +224,9 @@ thead th input.filter {
   border: 1px solid var(--border);
   border-radius: 3px;
   font-size: 12px;
-  background: #fff;
+  font-family: inherit;
+  color: var(--fg);
+  background: var(--bg);
 }
 .resize-handle {
   position: absolute;
@@ -154,11 +256,12 @@ thead th input.filter {
   width: 3px;
   height: 80%;
 }
-.resize-handle:hover { background: rgba(9,105,218,0.08); }
-.resize-handle.dragging { background: rgba(9,105,218,0.15); }
+.resize-handle:hover { background: color-mix(in srgb, var(--link) 10%, transparent); }
+.resize-handle.dragging { background: color-mix(in srgb, var(--link) 18%, transparent); }
 body.col-resizing { cursor: col-resize !important; user-select: none; }
 
-tbody td { border-bottom: 1px solid #eee; padding: 5px 8px; vertical-align: top; }
+tbody td { border-bottom: 1px solid var(--row-line); padding: 5px 8px; vertical-align: top; }
+th.num { text-align: right; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td a { color: var(--link); text-decoration: none; }
 td a:hover { text-decoration: underline; }
@@ -171,7 +274,7 @@ td a:hover { text-decoration: underline; }
   width: 14px; height: 14px;
   border-radius: 50%;
   background: var(--muted);
-  color: #fff;
+  color: var(--bg);
   font-size: 10px;
   font-weight: 700;
   cursor: help;
@@ -181,8 +284,8 @@ td a:hover { text-decoration: underline; }
 .help .tip {
   display: none;
   position: fixed;
-  background: #24292f;
-  color: #fff;
+  background: var(--fg);   /* 地と文字を反転させた吹き出し */
+  color: var(--bg);
   padding: 6px 10px;
   border-radius: 4px;
   font-size: 12px;
@@ -211,10 +314,34 @@ td a:hover { text-decoration: underline; }
 .tag-success { color: var(--ok); font-weight: 600; }
 .truncate { max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .truncate:hover { white-space: normal; word-break: break-word; }
+/* --- 書体: 本文・見出し・ラベル・数字はゴシック (--sans)。数字は等幅にせず tabular-nums で桁をそろえる
+   (表の数字は右寄せ)。等幅 (--mono) は columns[].mono を指定した ID・パスなどの列だけ --- */
+tbody td, .summary .item .value { font-variant-numeric: tabular-nums; }   /* 日付・数値の桁をそろえる (数字以外には効かない) */
+td.mono { font-family: var(--mono); }
+
+/* --- テーマ切り替えボタン (header 右上に重ねる。幅を固定してラベルが変わっても動かない) --- */
+.theme-toggle {
+  position: absolute; top: 14px; right: 24px;
+  width: 5.6em;
+  font-family: inherit; font-size: 12px; line-height: 1;
+  color: var(--muted); background: transparent;
+  border: 1px solid var(--line); border-radius: 5px;
+  padding: 5px 0; cursor: pointer; text-align: center;
+}
+.theme-toggle:hover { color: var(--fg); border-color: var(--muted); }
+@media print { .theme-toggle { display: none; } }
 </style>
+<script>
+// ボタンで選んだテーマ (localStorage) を描画前に当てる。無ければ PC のテーマに従う (CSS)
+try {
+  var savedTheme = localStorage.getItem('timeseries-report-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
+} catch (e) {}
+</script>
 </head>
 <body>
 <header>
+  <button class="theme-toggle" type="button" aria-label="テーマ切り替え"></button>
   <div class="left">
     <h1>{{TITLE}}</h1>
     <p class="meta">{{META}}</p>
@@ -256,6 +383,7 @@ let dateRange = { from: null, to: null };  // null = 制限なし
 
 const tableState = {};
 const chartInstances = {};
+const THEME_KEY = 'timeseries-report-theme';
 if (config.tables) {
   config.tables.forEach(t => {
     tableState[t.id] = { sortBy: null, columnFilters: {}, columnWidths: {} };
@@ -435,7 +563,7 @@ function renderTableBody(table) {
     return `<tbody><tr><td colspan="${table.columns.length}" class="empty">no rows</td></tr></tbody>`;
   }
   const trs = rows.map(row => {
-    const tds = table.columns.map(col => `<td class="${col.type === 'number' ? 'num' : ''}">${renderCell(col, row)}</td>`).join('');
+    const tds = table.columns.map(col => `<td class="${col.type === 'number' ? 'num' : ''}${col.mono ? ' mono' : ''}">${renderCell(col, row)}</td>`).join('');
     return `<tr>${tds}</tr>`;
   }).join('');
   return `<tbody>${trs}</tbody>`;
@@ -555,6 +683,162 @@ function chartFilteredData(c) {
   });
 }
 
+// === グラフの色 ===
+// 系列の色は --series-1〜6 をこの順で固定して使う (循環させない)。範囲外と「その他」は --muted (灰)。
+// 文字 (軸・凡例・ラベル) は本文の色 --fg、グリッドは罫線の色 --line。どれも CSS 変数から読むので、
+// テーマが変わったら paintChart で色だけ塗り直して chart.update する (グラフは作り直さない)
+const OTHER = -1;
+const chartColorSpecs = {};  // chartId -> dataset ごとの色番号 (数値なら dataset 全体、配列なら点ごと)
+const chartConfigs = {};     // chartId -> new Chart に渡した設定 (Chart.js はこのオブジェクトを持ち続ける)
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function chartTheme() {
+  return {
+    fg: cssVar('--fg'),
+    muted: cssVar('--muted'),
+    line: cssVar('--line'),
+    surface: cssVar('--surface'),
+    series: [1, 2, 3, 4, 5, 6].map(i => cssVar(`--series-${i}`)),
+  };
+}
+
+function seriesColor(th, i) {
+  return i >= 0 && i < th.series.length ? th.series[i] : th.muted;
+}
+
+// 円・ドーナツの色を項目 (ラベル) に固定する。全データで項目が 7 つ以上なら、合計の大きい 6 項目に
+// 元の並び順で --series-1〜6 を割り当て、残りは「その他」(灰) にまとめる。
+// 絞り込みで項目が減っても同じ項目は同じ色のまま (順位で色を付け直さない)
+function categoryColors(rows, keyOf, valOf) {
+  const totals = new Map();
+  rows.forEach((r, i) => {
+    const k = String(keyOf(r));
+    totals.set(k, (totals.get(k) || 0) + (Number(valOf(r, i)) || 0));
+  });
+  const keys = [...totals.keys()];
+  const top = keys.length <= 6 ? keys
+    : keys.slice().sort((a, b) => totals.get(b) - totals.get(a) || keys.indexOf(a) - keys.indexOf(b)).slice(0, 6);
+  const map = new Map();
+  let n = 0;
+  keys.forEach(k => map.set(k, top.includes(k) ? n++ : OTHER));
+  return map;
+}
+
+// categoryColors で「その他」になった項目を 1 つの扇に合算する (末尾に置く)。
+// valOfs は dataset ごとの値の取り出し方 (単系列なら 1 つ)。どの dataset も labels と同じ並び (p.ys[j]) になる
+function circularPoints(rows, keyOf, valOfs, colors) {
+  const points = [];
+  let rest = null;
+  rows.forEach((r, i) => {
+    const k = String(keyOf(r));
+    const ci = colors.has(k) ? colors.get(k) : OTHER;
+    const ys = valOfs.map(f => f(r, i));
+    if (ci === OTHER) {
+      rest = rest || valOfs.map(() => 0);
+      ys.forEach((v, j) => { rest[j] += Number(v) || 0; });
+    } else {
+      points.push({ x: keyOf(r), ys, color: ci, other: false });
+    }
+  });
+  if (rest !== null) points.push({ x: 'その他', ys: rest, color: OTHER, other: true });
+  return points;
+}
+
+// cfg は new Chart に渡す設定。chart.options (解決済みのプロキシ) ではなく、元の設定を書き換えて update する
+function paintChart(cfg, spec, th) {
+  cfg.data.datasets.forEach((ds, k) => {
+    const s = spec[k];
+    if (Array.isArray(s)) {
+      ds.backgroundColor = s.map(i => seriesColor(th, i));
+      ds.borderColor = th.surface;   // 扇の境目は地の色
+    } else {
+      const col = seriesColor(th, s);
+      ds.backgroundColor = col;
+      ds.borderColor = col;
+    }
+  });
+  const o = cfg.options;
+  if (cfg.type === 'polarArea' || cfg.type === 'radar') {
+    // r 軸は既定値から作られ config に無いので、ここで用意してから色を当てる
+    o.scales = o.scales || {};
+    o.scales.r = Object.assign(o.scales.r || {}, {
+      pointLabels: Object.assign((o.scales.r || {}).pointLabels || {}, { color: th.fg }),
+      angleLines: Object.assign((o.scales.r || {}).angleLines || {}, { color: th.line }),
+    });
+  }
+  Object.values(o.scales || {}).forEach(sc => {
+    sc.ticks = Object.assign(sc.ticks || {}, { color: th.fg, backdropColor: th.surface });
+    sc.grid = Object.assign(sc.grid || {}, { color: th.line });
+    sc.border = Object.assign(sc.border || {}, { color: th.line });
+    sc.title = Object.assign(sc.title || {}, { color: th.fg });
+    if (sc.pointLabels) sc.pointLabels.color = th.fg;
+    if (sc.angleLines) sc.angleLines.color = th.line;
+  });
+  o.plugins = o.plugins || {};
+  o.plugins.legend = o.plugins.legend || {};
+  o.plugins.legend.labels = Object.assign(o.plugins.legend.labels || {}, { color: th.fg });
+}
+
+function repaintCharts() {
+  const th = chartTheme();
+  Chart.defaults.color = th.fg;          // config で指定していない文字・線もテーマに合わせる
+  Chart.defaults.borderColor = th.line;
+  Object.entries(chartInstances).forEach(([id, ch]) => {
+    paintChart(chartConfigs[id], chartColorSpecs[id], th);
+    ch.update('none');
+  });
+}
+
+// === テーマ ===
+// 既定は PC のテーマ (CSS の prefers-color-scheme)。ボタンで選ぶと <html data-theme> で固定し、
+// localStorage に保存する (<head> の script が次回の描画前に当てる。使えない環境では保存されないだけ)。
+// PC 側の変更・ボタン・印刷 (一時的にライト) のどれでも、グラフは色だけ塗り直す
+function setupTheme() {
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-toggle');
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  const isLight = () => {
+    const t = root.getAttribute('data-theme');
+    if (t === 'light' || t === 'dark') return t === 'light';
+    return !!(mq && mq.matches);
+  };
+  const render = () => { btn.textContent = isLight() ? '☾ dark' : '☀ light'; };
+  const listen = (m, fn) => {
+    if (!m) return;
+    if (m.addEventListener) m.addEventListener('change', fn);
+    else if (m.addListener) m.addListener(fn);
+  };
+  btn.addEventListener('click', () => {
+    const next = isLight() ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    render();
+    repaintCharts();
+  });
+  listen(mq, () => { render(); repaintCharts(); });
+  let beforePrint;  // undefined = 退避していない / null = data-theme なし
+  const toPrint = () => {
+    if (beforePrint !== undefined) return;
+    beforePrint = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+    repaintCharts();
+  };
+  const fromPrint = () => {
+    if (beforePrint === undefined) return;
+    if (beforePrint === null) root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', beforePrint);
+    beforePrint = undefined;
+    repaintCharts();
+  };
+  addEventListener('beforeprint', toPrint);
+  addEventListener('afterprint', fromPrint);
+  listen(window.matchMedia ? window.matchMedia('print') : null, e => (e.matches ? toPrint() : fromPrint()));
+  render();
+}
+
 function renderCharts() {
   const root = document.getElementById('charts');
   if (!config.charts || config.charts.length === 0) { root.style.display = 'none'; return; }
@@ -568,7 +852,10 @@ function renderCharts() {
       <div class="body chart-wrap"><canvas id="canvas-${escapeHtml(c.id)}"></canvas></div>
     </details>
   `).join('');
-  const palette = ['#0969da','#cf222e','#1a7f37','#9a6700','#8250df','#bf3989','#1f6feb','#3192aa','#a371f7','#d4a72c'];
+  const th = chartTheme();
+  Chart.defaults.font.family = cssVar('--sans');
+  Chart.defaults.color = th.fg;
+  Chart.defaults.borderColor = th.line;
   config.charts.forEach(c => {
     const ctx = document.getElementById(`canvas-${c.id}`);
     const type = c.type || 'line';
@@ -577,13 +864,19 @@ function renderCharts() {
     const data = chartFilteredData(c);
     const xField = c.xField || 'x';
     const yField = c.yField || 'y';
-    const labels = isScatter ? [] : data.map(d => d[xField] ?? d.x);
-    const values = isScatter ? [] : data.map(d => d[yField] ?? d.y);
+    const xOf = d => d[xField] ?? d.x;
+    const yOf = d => d[yField] ?? d.y;
+    // 円・ドーナツは項目ごとの色を全期間のデータで決めてから期間で絞る (期間を変えても同じ項目は同じ色)。
+    // 7 項目以上なら上位 6 + 「その他」にまとめる
+    // dataset ごとの値の取り出し方 (行と行番号から)。多系列の円・ドーナツも「その他」へ同じキーで合算する
+    const valOfs = c.datasets ? c.datasets.map(ds => (d, j) => (ds.data ? ds.data[j] : (d[ds.field] ?? d.y))) : [yOf];
+    const totalOf = (d, j) => valOfs.reduce((s, f) => s + (Number(f(d, j)) || 0), 0);
+    const points = isCircular ? circularPoints(data, xOf, valOfs, categoryColors(c.data || [], xOf, totalOf)) : null;
+    const labels = isScatter ? [] : isCircular ? points.map(p => p.x) : data.map(xOf);
+    const values = isScatter ? [] : isCircular ? points.map(p => p.ys[0]) : data.map(yOf);
     const datasets = (c.datasets) ? c.datasets.map((ds, i) => ({
       label: ds.label,
-      data: isScatter ? ds.data.filter(p => inRange(p.x)) : (ds.data || data.map(d => d[ds.field] ?? d.y)).filter((_, j) => true),
-      backgroundColor: ds.color ? ds.color + '88' : palette[i % palette.length] + '88',
-      borderColor: ds.color || palette[i % palette.length],
+      data: isScatter ? ds.data.filter(p => inRange(p.x)) : isCircular ? points.map(p => p.ys[i]) : (ds.data || data.map(d => d[ds.field] ?? d.y)).filter((_, j) => true),
       borderWidth: 1.5,
       tension: 0.2,
       pointRadius: isScatter ? 3 : (data.length > 200 ? 0 : 2),
@@ -591,14 +884,16 @@ function renderCharts() {
     })) : [{
       label: c.yLabel || c.title,
       data: isScatter ? data : values,
-      backgroundColor: isCircular ? data.map((_, i) => palette[i % palette.length] + 'cc') : 'rgba(9,105,218,0.5)',
-      borderColor: isCircular ? data.map((_, i) => palette[i % palette.length]) : 'rgba(9,105,218,1)',
-      borderWidth: 1,
+      borderWidth: isCircular ? 2 : 1,
       tension: 0.2,
       pointRadius: isScatter ? 4 : (type === 'line' && values.length > 200 ? 0 : 2),
       pointHoverRadius: isScatter ? 7 : 5,
     }];
-    const chart = new Chart(ctx, {
+    // 多系列は dataset の順に --series-1〜6 (7 本目以降は灰。7 系列以上は config を作るときに「その他」にまとめる)
+    // 円・ドーナツは多系列でも扇 (項目) ごとの色
+    chartColorSpecs[c.id] = isCircular ? (c.datasets || [0]).map(() => points.map(p => p.color))
+      : c.datasets ? c.datasets.map((_, i) => i) : [0];
+    const chartConfig = {
       type,
       data: isScatter ? { datasets } : { labels, datasets },
       options: {
@@ -617,8 +912,10 @@ function renderCharts() {
           y: { beginAtZero: c.beginAtZero !== false }
         }
       }
-    });
-    chartInstances[c.id] = chart;
+    };
+    paintChart(chartConfig, chartColorSpecs[c.id], th);
+    chartConfigs[c.id] = chartConfig;
+    chartInstances[c.id] = new Chart(ctx, chartConfig);
   });
 }
 
@@ -667,7 +964,20 @@ function setupHelpTooltips() {
   });
 }
 
+// .controls が .left の下に折り返したかを header のクラスに出す (タイトルとボタンの間を空けるため)
+function setupHeaderWrap() {
+  const header = document.querySelector('header');
+  const left = header.querySelector('.left');
+  const controls = header.querySelector('.controls');
+  // 同じ行なら .controls は下寄せで .left の下端より上に始まる。折り返すと .left の下端より下に来る
+  const update = () => header.classList.toggle('controls-wrapped', controls.offsetTop >= left.offsetTop + left.offsetHeight);
+  update();
+  if (window.ResizeObserver) new ResizeObserver(update).observe(header);
+}
+
 function init() {
+  setupHeaderWrap();
+  setupTheme();
   setupRangeControls();
   renderSummary();
   renderCharts();
