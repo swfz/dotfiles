@@ -1,7 +1,7 @@
 [tools]
 node = '26.15.0'
 ruby = '4.0.10'
-go = '1.27.4'
+go = '1.27.5'
 gcloud = 'latest'
 awscli = '2.43.3'
 deno = 'latest'
