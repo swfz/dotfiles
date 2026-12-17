@@ -7,6 +7,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "mypy",
 ]
 
@@ -37,3 +38,19 @@ files = [
 [[tool.mypy.overrides]]
 module = ["fontTools.*"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+# 計測対象は tests/ の unittest で検証している Python スクリプトに限る(拡張子なしのスクリプトもあるのでファイルを列挙する)
+include = [
+    "bin/agent-usage",
+    "bin/apm-skill-scan",
+    "claude/skills/alert-triage/scripts/check_delegated.py",
+    "claude/skills/alert-triage/scripts/group_gcp_logs.py",
+    "claude/skills/ci-watch/scripts/detect_failures.py",
+    "claude/skills/style-terminal/assets/assemble.py",
+]
+
+[tool.coverage.report]
+# 導入時の実測は 83%(1042 行中 868 行)。下回ったら CI(python-unittest)を落とす
+fail_under = 80
+show_missing = true

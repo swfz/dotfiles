@@ -180,12 +180,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # 手元と同じバージョンにするため、ルートの .python-version で固定する(標準ライブラリの unittest のみ)
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      # Python は uv がルートの .python-version を読んで手元と同じバージョンにする
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version-file: .python-version
+          cache-dependency-glob: uv.lock
+      - name: install coverage
+        run: uv sync --locked
       - name: unittest
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+        run: uv run coverage run -m unittest discover -s tests -p 'test_*.py' -v
+      - name: coverage
+        # 対象と閾値(fail_under)は pyproject.toml の [tool.coverage.*]。下回ると失敗する
+        run: uv run coverage report
 
   python-typecheck:
     runs-on: ubuntu-latest

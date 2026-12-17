@@ -38,9 +38,11 @@ bash tests/latest_version_test.sh  # .github/workflows/bin/latest-version-*.sh�
 bash tests/gh_open_prs_test.sh  # bin/gh-open-prs。jq が必要(gh はスタブ)
 (cd src/rdpick && go vet ./... && go test ./...)
 python3 -m unittest discover -s tests -p 'test_*.py'
+# カバレッジ付き(CI と同じ。対象と閾値は pyproject.toml の [tool.coverage.*]。fail_under を下回ると失敗)
+uv sync --locked && uv run coverage run -m unittest discover -s tests -p 'test_*.py' && uv run coverage report
 ```
 
-Python のバージョンはルートの `.python-version`(3.12)で固定している。CI の `claude-session` / `python-unittest` は setup-python で、`python-typecheck` は uv がこのファイルを読んで同じバージョンを使う。`ansible/.python-version` は ansible 用で別管理。
+Python のバージョンはルートの `.python-version`(3.12)で固定している。CI の `claude-session` は setup-python で、`python-unittest` / `python-typecheck` は uv がこのファイルを読んで同じバージョンを使う。`ansible/.python-version` は ansible 用で別管理。
 
 ### lint / フォーマット
 
@@ -104,7 +106,7 @@ ansible-playbook -i localhost, -c local ubuntu.yml --extra-vars "user='$(whoami)
 
 | workflow | トリガー | 検証内容 |
 |---|---|---|
-| `test.yml` | master への push / PR | `ccsync`(tests/ccsync_test.sh)、`ansi-hexlist`(tests/ansi_hexlist_test.sh)、`check-version`(tests/check_version_test.sh)、`statusline`(tests/statusline_test.sh)、`claude-session`(tests/claude_session_test.sh)、`tmux-layout`(tests/tmux_layout_test.sh)、`tmux-window-name`(tests/tmux_window_name_test.sh)、`notify`(tests/notify_test.sh)、`nrun`(tests/nrun_test.sh)、`latest-version`(tests/latest_version_test.sh)、`gh-open-prs`(tests/gh_open_prs_test.sh)、`shfmt`(全シェルスクリプトの差分)、`rdpick`(go vet / go test / golangci-lint)、`python-typecheck`(mypy) |
+| `test.yml` | master への push / PR | `ccsync`(tests/ccsync_test.sh)、`ansi-hexlist`(tests/ansi_hexlist_test.sh)、`check-version`(tests/check_version_test.sh)、`statusline`(tests/statusline_test.sh)、`claude-session`(tests/claude_session_test.sh)、`tmux-layout`(tests/tmux_layout_test.sh)、`tmux-window-name`(tests/tmux_window_name_test.sh)、`notify`(tests/notify_test.sh)、`nrun`(tests/nrun_test.sh)、`latest-version`(tests/latest_version_test.sh)、`gh-open-prs`(tests/gh_open_prs_test.sh)、`shfmt`(全シェルスクリプトの差分)、`python-unittest`(tests/test_*.py をカバレッジ付きで実行し、`fail_under` 未満なら失敗)、`rdpick`(go vet / go test / golangci-lint)、`python-typecheck`(mypy) |
 | `apm-skill-scan.yml` | `config/apm/**` `bin/apm-skill-scan` `config/mise/config.toml` 変更時の PR | apm で入れる第三者スキルを固定 SHA で取得して skill-scanner で検査し、`config/apm/skill-scan-baseline.json` に無い CRITICAL / HIGH の指摘があれば失敗(MEDIUM 以下は表示のみ) |
 | `ci-ansible.yml` | `ansible/**` `config/mise/**` 変更時の push / PR、週次 | yamllint / ansible-lint、ubuntu で tag ごと(deploy / init / tool / mise)と mac で playbook を実際に実行 |
 | `update-versions.yml` | 週次 | jo / zsh の新バージョンを検知して `ansible/versions_vars.yml` 更新の PR を作る |
