@@ -20,6 +20,7 @@ SKILL.md の共通ルールに加えて、ドキュメントモード固有の�
 
 - **章**: `<section class="sec" id="sec-N">` を `.win-body` 直下に並べる (2つ目以降は破線で自動区切り)
 - **目次**: `<ul class="tree toc">` にページ内リンク `<a href="#sec-N">`
+- **ロードマップ帯**: `<ol class="roadmap" role="list">` に `.roadmap-phase--done|--now|--plan` を 3〜6 個 (マークアップと状態は SKILL.md の「ロードマップ帯」)。テンプレートの 3 章に 4 フェーズの例がある。章や小見出しの中に置き、帯の下に `.tree` で各フェーズの作業を 1〜3 行書ける。600px 未満では縦に積み、帯は下向きのシェブロンになる。印刷では PC がダークでもロードマップはライトの配色で刷る
 - **サマリーカード**: `<div class="summary">` に `.summary-card` を並べる。カードは `.summary-label` (タイトル) / `.summary-value` (値。単位は `<small>`) / `.summary-delta` (`.delta.delta--good|--bad|--flat` と `.prev`) / `.summary-note` (補足) の4段
 
 ## 注意

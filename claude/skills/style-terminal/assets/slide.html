@@ -124,6 +124,11 @@
   .figure figcaption { margin-top: 2cqh; font-size: 2.1cqw; }
   a.link { color: var(--link); text-decoration: underline; }
 
+  /* --- ロードマップ帯 (形と状態の色は base.css。ここは大きさだけ。16:9 で縮むので狭い幅でも縦積みにしない) --- */
+  .roadmap { font-size: 2.3cqw; margin-top: 2cqh; }
+  .roadmap .tree li { font-size: 1.95cqw; margin: .2cqh 0; }
+  .roadmap .tree ul li { font-size: 1.8cqw; }
+
   /* --- ステータスライン (powerline / lightline 風) --- */
   .status {
     flex: 0 0 auto;
@@ -440,6 +445,44 @@
         <span class="seg seg--spring"></span>
         <span class="seg seg--info">sh &nbsp; duckdb</span>
         <span class="seg seg--count"><span class="pageno">5</span>/12</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ロードマップ帯 (フェーズ 3〜6 個。名称・時期は架空のサンプル) ============ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="win-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="win-title">swfz@mac: <b>~/talks/duckdb</b> — zsh</span>
+      </div>
+      <div class="win-body">
+        <h2 class="head">導入ロードマップ</h2>
+        <ol class="roadmap" role="list">
+          <li class="roadmap-phase roadmap-phase--done">
+            <div class="roadmap-band"><span class="roadmap-name">手元で試す</span><span class="roadmap-when">2027 Q1</span></div>
+            <ul class="tree"><li>CSV の集計</li><li>速度の計測</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--now" aria-current="step">
+            <div class="roadmap-band"><span class="roadmap-name">手順書</span><span class="roadmap-when">2027 Q2</span></div>
+            <ul class="tree"><li>インストール</li><li>クエリ集</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">定例の集計</span><span class="roadmap-when">2027 Q3</span></div>
+            <ul class="tree"><li>週次レポート</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">振り返り</span><span class="roadmap-when">2027 Q4</span></div>
+          </li>
+        </ol>
+      </div>
+      <div class="status">
+        <span class="seg seg--mode">NORMAL</span>
+        <span class="seg seg--branch">git:main</span>
+        <span class="seg seg--file">roadmap.md</span>
+        <span class="seg seg--spring"></span>
+        <span class="seg seg--info">markdown &nbsp; duckdb</span>
+        <span class="seg seg--count"><span class="pageno">6</span>/12</span>
       </div>
     </div>
   </section>
