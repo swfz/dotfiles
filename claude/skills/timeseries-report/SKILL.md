@@ -18,7 +18,8 @@ description: 1行=1日 (もしくは時刻) のような時系列+数値中心�
    - 副指標または別軸: 月別合計の `bar`、 2変数の関係なら `scatter`、 構成比の `doughnut`
    - 「とりあえず」のグラフは載せない
 6. **生データテーブル**: 1個。 列ソート / フィルタ / 列幅可変対応。 大量行なら `open: false` 推奨
-7. **`assets/template.html` の `{{TITLE}}` `{{META}}` `{{CONFIG_JSON}}` を置換して出力**
+7. **`assets/template.html` の `{{TITLE}}` `{{META}}` `{{CONFIG_JSON}}` `{{CHARTJS}}` を置換して出力**
+   - `{{CHARTJS}}` には `assets/vendor/chart.umd.js` (Chart.js v4.4.4) の中身をそのまま入れ、**最初に 1 回だけ**置換する (`t.replace("{{CHARTJS}}", js, 1)`。後にするとデータ内の `{{CHARTJS}}` まで置き換わる)。`re.sub` ではなく `str.replace` を使う。CDN からは読まない (配信元の改ざんがそのままレポートに入るのを避ける。Artifact の CSP でも拒否される)。Chart.js を上げるときは drilldown-report の vendor と同じファイルにそろえる
    - CONFIG_JSON は `<` を `<` にエスケープしてから埋め込む (Python なら `json.dumps(cfg, ensure_ascii=False).replace('<', '\\u003c')`)
    - 出力ファイル名は **入力ファイル名から派生** (例: `povo.json` → `povo-report.html`)。 入力と同じディレクトリへ
 8. **完了報告**: `file:///` と `file://wsl.localhost/Ubuntu/...` の両方を出す
