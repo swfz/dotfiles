@@ -389,6 +389,89 @@
     .ba-chevrons { justify-content: center; transform: rotate(90deg); }
   }
 
+  /* ============ ロードマップ帯 (横一列のフェーズのシェブロン。マークアップとクラス名はスライド・ドキュメントと共通) ============
+     <ol class="roadmap" role="list"> に <li class="roadmap-phase roadmap-phase--done|--now|--plan"> を 3〜6 個。帯の下の箇条書きは ul.list。
+     clip-path は border を切り落とすので、輪郭は「輪郭色の層 (::before)」の少し内側に「面の層 (::after)」を重ねて出す。
+     状態は色だけで区別しない (完了は ✓、進行中は濃ピンクの地 + 上の「今ここ」の札、予定は輪郭だけ) */
+  .roadmap {
+    --rm-tip: .9em; --rm-gap: .3em; --rm-edge: 1.5px;
+    --rm-pin: .76;   /* 「今ここ」の札の文字の大きさ (帯の文字に対する倍率) */
+    list-style: none; margin: 1.4rem 0 1.2rem; padding: 1.9em 0 0;   /* 上の余白は「今ここ」の札の置き場 */
+    font-size: .92rem;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto;
+  }
+  .roadmap-phase { position: relative; min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .roadmap-band {
+    position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; gap: .2em;
+    min-height: 3.5em; min-width: 0;
+    margin-right: calc(var(--rm-gap) - var(--rm-tip));   /* 矢尻を次のフェーズの凹みに差し込む */
+    padding: .5em calc(var(--rm-tip) + .45em) .5em calc(var(--rm-tip) + .6em);
+    line-height: 1.35; overflow-wrap: anywhere; color: var(--ink);
+  }
+  .roadmap-band::before, .roadmap-band::after {
+    content: ""; position: absolute; z-index: -1;
+    clip-path: polygon(0 0, calc(100% - var(--rm-tip)) 0, 100% 50%, calc(100% - var(--rm-tip)) 100%, 0 100%, var(--rm-tip) 50%);
+  }
+  .roadmap-band::before { inset: 0; background: var(--muted); }                 /* 輪郭 */
+  .roadmap-band::after  { inset: var(--rm-edge); background: var(--sheet); }    /* 面 (予定は紙面と同じ = 輪郭だけ) */
+  .roadmap-phase:first-child .roadmap-band { padding-left: .8em; }
+  .roadmap-phase:first-child .roadmap-band::before,
+  .roadmap-phase:first-child .roadmap-band::after {   /* 先頭は左端が平ら */
+    clip-path: polygon(0 0, calc(100% - var(--rm-tip)) 0, 100% 50%, calc(100% - var(--rm-tip)) 100%, 0 100%);
+  }
+  .roadmap-phase:last-child .roadmap-band { margin-right: 0; }
+  .roadmap-name { font-weight: 700; font-size: 1.05em; }
+  .roadmap-when { font-family: var(--mono); font-size: .76em; letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .roadmap-phase--done .roadmap-band::after { background: var(--code-bg); }
+  .roadmap-phase--done .roadmap-name::before { content: "\2713\00a0"; }   /* ✓ */
+  .roadmap-phase--now .roadmap-band { color: var(--sheet); }   /* 推奨バッジ (.rec-badge) と同じ「濃ピンクの地に紙面色の文字」 */
+  .roadmap-phase--now .roadmap-when { color: inherit; font-weight: 700; }
+  .roadmap-phase--now .roadmap-band::before,
+  .roadmap-phase--now .roadmap-band::after { background: var(--accent-deep); }
+  .roadmap-phase--now::before {   /* 「今ここ」の札 */
+    /* 札の文字は小さく (--rm-pin 倍) するので、em で書く left は札の文字の大きさで割り戻して ▼・名前の左端にそろえる */
+    content: "今ここ"; position: absolute; z-index: 1; bottom: 100%; left: calc((var(--rm-tip) + .6em) / var(--rm-pin));
+    margin-bottom: .75em; font-size: calc(var(--rm-pin) * 1em); font-weight: 700; line-height: 1.2; letter-spacing: .08em;
+    color: var(--accent-deep); white-space: nowrap;
+  }
+  .roadmap-phase--now::after {   /* 札から帯へ向かう ▼ */
+    content: ""; position: absolute; bottom: 100%; left: calc(var(--rm-tip) + .6em);
+    width: .7em; height: .45em; margin-bottom: .15em;
+    background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .roadmap-phase--now:first-child::before { left: calc(.8em / var(--rm-pin)); }
+  .roadmap-phase--now:first-child::after { left: .8em; }
+  .roadmap ul.list { margin: .7em 0 0; padding: 0 .3em 0 calc(var(--rm-tip) + .2em); }
+  .roadmap-phase:first-child ul.list { padding-left: .2em; }
+  .roadmap ul.list li { font-size: .84rem; line-height: 1.7; margin: .2rem 0; }
+  .roadmap ul.list ul li { font-size: .8rem; }
+  @media (max-width: 599px) {   /* 狭い幅: 縦に積み、帯は下向きのシェブロンにする */
+    .roadmap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: none; row-gap: .5em; padding-top: 0; }
+    .roadmap-phase { display: block; grid-row: auto; }
+    .roadmap-band,
+    .roadmap-phase:first-child .roadmap-band {
+      min-height: 0; margin-right: 0;
+      padding: calc(var(--rm-tip) + .35em) 1em calc(var(--rm-tip) + .35em);
+    }
+    .roadmap-phase:first-child .roadmap-band { padding-top: .55em; }
+    .roadmap-band::before, .roadmap-band::after {
+      clip-path: polygon(0 0, 50% var(--rm-tip), 100% 0, 100% calc(100% - var(--rm-tip)), 50% 100%, 0 calc(100% - var(--rm-tip)));
+    }
+    .roadmap-phase:first-child .roadmap-band::before,
+    .roadmap-phase:first-child .roadmap-band::after {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rm-tip)), 50% 100%, 0 calc(100% - var(--rm-tip)));
+    }
+    .roadmap-phase--now .roadmap-band { padding-right: 5.5em; }   /* 右端の「今ここ」の札の分 */
+    .roadmap-phase--now::before,
+    .roadmap-phase--now:first-child::before {   /* 札は帯の中の右端、名前の行の高さに置く */
+      bottom: auto; left: auto; top: calc(var(--rm-tip) + .6em); right: 1.2em; margin: 0; color: var(--sheet);
+    }
+    .roadmap-phase--now:first-child::before { top: .7em; }
+    .roadmap-phase--now::after { display: none; }
+    .roadmap ul.list, .roadmap-phase:first-child ul.list { margin-top: .5em; padding: 0 .3em .3em 1em; }
+  }
+
   /* ============ テーブル (天地の強罫 + 横罫のみ。縦罫は引かない) ============ */
   .tbl-wrap { overflow-x: auto; margin: 1.3rem 0; }
   table.tbl { border-collapse: collapse; width: 100%; font-size: .88rem; }
@@ -488,7 +571,19 @@
     }
     body { background: #fff; }
     .page { max-width: none; margin: 0; padding: 0; }
-    .summary, .callout, .kv, .tbl-wrap, .code-wrap, .figure, .ba { break-inside: avoid; }
+    .summary, .callout, .kv, .tbl-wrap, .code-wrap, .figure, .ba, .roadmap-phase { break-inside: avoid; }
+    /* ロードマップ: 帯の色を落とさない。落とされても読めるよう、進行中は淡い地 + ピンクの輪郭 + 本文色の文字にする */
+    .roadmap {   /* PC がダークでも紙向けのライトの配色で刷る (上の :root の上書きは、ダークの media ブロックに詳細度で負けるので、ここで直接持つ) */
+      --ink: #1f2b36; --muted: #5b6b79; --sheet: #fff; --code-bg: #f3f6f8; --line: #d7dfe6;
+      --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1;
+      color: var(--ink);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .roadmap-phase--now .roadmap-band { color: var(--ink); }
+    .roadmap-phase--now .roadmap-band::before { background: var(--accent); }
+    .roadmap-phase--now .roadmap-band::after { inset: 2px; background: var(--wash); }
+    .roadmap-phase--now::before,
+    .roadmap-phase--now:first-child::before { color: var(--accent-deep); }   /* 狭い幅の first-child のルール (白文字) に詳細度で負けないよう並べる */
     .theme-toggle { display: none; }
   }
 </style>
@@ -706,6 +801,26 @@
             懸念点があればこのドキュメントへのコメント、または #data-platform まで。
           </p>
         </div>
+
+        <h3 class="subhead">移行のロードマップ</h3>
+        <!-- ロードマップ帯: フェーズは 3〜6 個。状態は --done (✓) / --now (今ここ) / --plan。帯の下の ul.list は任意 -->
+        <ol class="roadmap" role="list">
+          <li class="roadmap-phase roadmap-phase--done">
+            <div class="roadmap-band"><span class="roadmap-name">検証</span><span class="roadmap-when">8月前半</span></div>
+            <ul class="list"><li>効果測定</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--now" aria-current="step">
+            <div class="roadmap-band"><span class="roadmap-name">承認・負荷試験</span><span class="roadmap-when">8月後半</span></div>
+            <ul class="list"><li>負荷試験</li><li>本提案の承認</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">並行稼働</span><span class="roadmap-when">9月</span></div>
+            <ul class="list"><li><code>events_v2</code> 作成</li><li>参照先の切り替え</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">旧テーブル廃止</span><span class="roadmap-when">10月</span></div>
+          </li>
+        </ol>
 
         <div class="tbl-wrap">
           <table class="tbl">

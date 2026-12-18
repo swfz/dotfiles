@@ -222,6 +222,37 @@
   .delta--good { color: var(--good); } .delta--bad { color: var(--bad); } .delta--flat { color: var(--muted); }
   .summary-note { margin-top: auto; font-size: .82rem; line-height: 1.6; color: var(--tree-2); }
 
+  /* --- ロードマップ帯 (形と状態の色は base.css。ここは大きさと狭い幅での縦積み) --- */
+  .roadmap { font-size: .95rem; margin: 0 0 1rem; }
+  .roadmap .tree li { font-size: .85rem; line-height: 1.6; }
+  .roadmap .tree ul li { font-size: .8rem; }
+  @media (max-width: 599px) {   /* 狭い幅: 縦に積み、帯は下向きのシェブロンにする */
+    .roadmap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: none; row-gap: .5em; padding-top: 0; }
+    .roadmap-phase { display: block; grid-row: auto; }
+    .roadmap-band,
+    .roadmap-phase:first-child .roadmap-band {
+      min-height: 0; margin-right: 0;
+      padding: calc(var(--rm-tip) + .35em) 1em calc(var(--rm-tip) + .35em);
+    }
+    .roadmap-phase:first-child .roadmap-band { padding-top: .55em; }
+    .roadmap-band::before, .roadmap-band::after {
+      clip-path: polygon(0 0, 50% var(--rm-tip), 100% 0, 100% calc(100% - var(--rm-tip)), 50% 100%, 0 calc(100% - var(--rm-tip)));
+    }
+    .roadmap-phase:first-child .roadmap-band::before,
+    .roadmap-phase:first-child .roadmap-band::after {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rm-tip)), 50% 100%, 0 calc(100% - var(--rm-tip)));
+    }
+    .roadmap-phase--now .roadmap-band { padding-right: 5.5em; }   /* 右端の「今ここ」の札の分 */
+    .roadmap-phase--now::before,
+    .roadmap-phase--now:first-child::before {   /* 札は帯の中の右端、名前の行の高さに置く (上に置くと前のフェーズに重なる) */
+      bottom: auto; left: auto; top: calc(var(--rm-tip) + .6em); right: 1.2em; margin: 0;
+      color: var(--rm-on-accent);
+    }
+    .roadmap-phase--now:first-child::before { top: .7em; }
+    .roadmap-phase--now::after { display: none; }
+    .roadmap .tree, .roadmap-phase:first-child .tree { margin-top: .5em; padding: 0 .3em .3em 1em; }
+  }
+
   /* --- ステータスライン (powerline / lightline 風。スクロール中も画面下に固定) --- */
   .status {
     flex: 0 0 auto;
@@ -384,6 +415,11 @@
     .head, .subhead, .title-main { break-after: avoid; }
     .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
     pre.code, pre.term { white-space: pre-wrap; width: auto; }
+    .roadmap {   /* ロードマップは PC がダークでも紙向けのライトの配色で刷る */
+      --fg: #2b3138; --muted: #5f666e; --win: #ffffff; --bar: #e7e4de; --line: #d4cfc6;
+      --tree-2: #3b434b; --accent: #e23f7a;
+      color: var(--fg);   /* 帯の下の .tree は本文の色を継ぐので、文字色もここで紙向けにする */
+    }
   }
 </style>
 
@@ -521,6 +557,26 @@
           <div class="summary-card"><div class="summary-label">読み飛ばした行</div><div class="summary-value">3<small>行</small></div><div class="summary-delta"><span class="delta delta--bad">▲ +2 行<span class="pct">(+200%)</span></span><span class="prev">前回 1 行</span></div><div class="summary-note">増えて悪くなった: bad</div></div>
           <div class="summary-card"><div class="summary-label">メモリ使用量</div><div class="summary-value">48<small>MB</small></div><div class="summary-delta"><span class="prev">前回の値なし</span></div><div class="summary-note">前回値がなくても行は空けておく</div></div>
         </div>
+
+        <h3 class="subhead">チームへの導入ロードマップ</h3>
+        <!-- ロードマップ帯: フェーズは 3〜6 個。状態は --done (✓) / --now (今ここ) / --plan。帯の下の .tree は任意。名称・時期は架空のサンプル -->
+        <ol class="roadmap" role="list">
+          <li class="roadmap-phase roadmap-phase--done">
+            <div class="roadmap-band"><span class="roadmap-name">手元で試す</span><span class="roadmap-when">2027 Q1</span></div>
+            <ul class="tree"><li>CSV の集計を置き換え</li><li>速度を計測</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--now" aria-current="step">
+            <div class="roadmap-band"><span class="roadmap-name">共有の手順書</span><span class="roadmap-when">2027 Q2</span></div>
+            <ul class="tree"><li>インストール手順</li><li>よく使うクエリ集</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">定例の集計に</span><span class="roadmap-when">2027 Q3</span></div>
+            <ul class="tree"><li>週次レポートを移行</li></ul>
+          </li>
+          <li class="roadmap-phase roadmap-phase--plan">
+            <div class="roadmap-band"><span class="roadmap-name">振り返り</span><span class="roadmap-when">2027 Q4</span></div>
+          </li>
+        </ol>
 
         <h3 class="subhead">参考</h3>
         <figure class="figure">

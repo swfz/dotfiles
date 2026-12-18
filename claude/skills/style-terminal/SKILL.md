@@ -62,7 +62,7 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
     - (スライド・ドキュメント・データのレポート) `--good` / `--bad` は前回比の良し悪し専用で、系列の色に流用しない。3 色目の琥珀と `--bad` は色相が近いので、前回比には必ず ▲▼ と符号を付ける (提案・報告の状態色 `--ok` / `--warn` / `--risk` の扱いは `references/proposal.md` の「グラフ」)
     - 軸は 1 本だけ。単位の違う 2 つの量を左右の軸で重ねず、グラフを分ける
     - SVG での描き方 (クラスでの色の当て方・凡例・`<title>`) は `references/report.md` の「グラフの組み方」
-    - スライド・ドキュメント・データのレポートでは、`--accent` のピンクは見出しの ❯・カーソル・主ボタンにだけ使うが、グラフの 1 系列目 (`--series-1`) とピンクの濃淡は例外として認める。提案・報告のアクセントの使い方は `references/proposal.md` の「注意」
+    - スライド・ドキュメント・データのレポートでは、`--accent` のピンクは見出しの ❯・カーソル・主ボタン・ロードマップ帯の進行中のフェーズにだけ使うが、グラフの 1 系列目 (`--series-1`) とピンクの濃淡は例外として認める。提案・報告のアクセントの使い方は `references/proposal.md` の「注意」
 - **章番号**: 章番号を書くなら「1.」「4 章」の形にし、「§」は使わない。提案・報告は CSS カウンタで自動で付くので手書きしない
 - **印刷**: スライド・ドキュメント・データのレポートは、枠あり・枠なしとも `@media print` で枠・バー・ステータスラインを外し、見出しが次の段落と別ページに分かれないようにしている。提案・報告は印刷すると常にライトの配色になり、テーマ切り替えボタンは出ない。ブロックの途中で改ページしないようにしているだけで、見出しが次の段落と別ページに分かれることはあるので、印刷する資料は印刷プレビューで改ページを確かめる
 
@@ -110,8 +110,39 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
 - **2カラム**: `<div class="cols">` に子2つ
 - **画像**: `<figure class="figure">` → `<img>` + `<figcaption>` (出典は `<a class="link">`)
 - **ステータスライン**: `.status` に `.seg--mode` / `.seg--branch` / `.seg--file` / `.seg--spring`(伸縮) / `.seg--info` / `.seg--count`。ページ番号は JS が自動採番するので書かない
+- **ロードマップ帯**: `<ol class="roadmap" role="list">` に `<li class="roadmap-phase roadmap-phase--done|--now|--plan">` を並べる。各フェーズは `.roadmap-band` (`.roadmap-name` + `.roadmap-when`) と、任意で帯の下の `<ul class="tree">`。詳しくは下の「ロードマップ帯」
 
 スライドだけ・ドキュメントだけの部品 (発表者ツール / 章・目次・サマリーカード) は各 references にある。データのレポートはドキュメントの部品に、数字の表・グラフ・注記を足している (`references/report.md` の「部品」)。
+
+### ロードマップ帯
+
+フェーズ (調査 → 移行 → 定着 など) の並びと今どこにいるかを、横一列の太いシェブロン (右向きの矢羽根) で見せる部品。スライド・ドキュメント・データのレポートは base.css の同じ CSS を使い、提案・報告 (`proposal.html`) にも同じクラス名・同じマークアップで使える部品がある (色は提案・報告のトークン)。JS は使わない。
+
+```html
+<ol class="roadmap" role="list">
+  <li class="roadmap-phase roadmap-phase--done">
+    <div class="roadmap-band"><span class="roadmap-name">手元で試す</span><span class="roadmap-when">2027 Q1</span></div>
+    <ul class="tree"><li>CSV の集計を置き換え</li><li>速度を計測</li></ul>   <!-- 任意 -->
+  </li>
+  <li class="roadmap-phase roadmap-phase--now" aria-current="step">
+    <div class="roadmap-band"><span class="roadmap-name">共有の手順書</span><span class="roadmap-when">2027 Q2</span></div>
+  </li>
+  <li class="roadmap-phase roadmap-phase--plan">
+    <div class="roadmap-band"><span class="roadmap-name">定例の集計に</span><span class="roadmap-when">2027 Q3</span></div>
+  </li>
+</ol>
+```
+
+- **状態** は 3 つ。色だけで区別せず、印が CSS で自動で付く
+    - `--done` (完了): 控えめな面 (`--bar`) + 輪郭。名前の頭に ✓
+    - `--now` (進行中): `--accent` の地に暗い文字の太字 (文字は `--rm-on-accent` = `#0d1116`。ダークの `--seg-fg` `#17202a` だと 4.1:1 で小さい期間の文字に足りないため、ライトの `--seg-fg` と同じ値を両テーマで使う)。帯の上に「今ここ」の札と ▼。1 つだけにし、`aria-current="step"` を付ける
+    - `--plan` (予定): 輪郭だけ (面は地の色)
+- **フェーズ数** は 3〜6。幅は均等に割る。名前は短く、長いと帯の中で折り返す。1 行に入る字数は、ドキュメント・提案・報告の幅 (1000px 前後) なら 4 個で 12 字前後、6 個で 7〜8 字。スライドは 6 個だと 3〜4 字しか入らない (`references/slide.md`)。帯の高さは全フェーズでそろう
+- **帯の下の箇条書き** は任意。`.tree` をそのまま置くと、帯の凹みの内側に縦に揃う。1 フェーズ 1〜3 行にする (提案・報告では `ul.list`)
+- **中身は span で組む**。`.roadmap-band` の中に `<p>` を置かない (本文の段落の余白が付く)
+- **狭い幅** (600px 未満。ドキュメント・データのレポート・提案・報告) では縦に積み、帯は下向きのシェブロンになる。「今ここ」の札は帯の中の右端に移る。スライドは 16:9 のまま縮むので縦積みにしない
+- **印刷** では帯の色を落とさないようにしている (`print-color-adjust: exact`)。落とされても ✓ と「今ここ」の文字で状態が分かる。ドキュメントと提案・報告では、PC がダークでもロードマップだけはライトの配色で刷る
+- **大きさ** は `.roadmap` の `font-size` で決まる (寸法はすべて em)。スライドは `2.3cqw`、ドキュメントは `.95rem`
 
 ## 注意
 
@@ -126,7 +157,7 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
 ## スキル自体のメンテナンス (色の調整など)
 
 色・レイアウトの実体は `assets/base.css` (スライド・ドキュメント・データのレポート共通の `:root` 変数と共通部品) と各テンプレート HTML の CSS にある。色を調整するなどスキル自体を直すときは、**まず該当モードのテンプレートと base.css を読むこと。**
-ダークの配色変数は base.css にだけ置き、slide.html と document.html で共有する (document.html はライトテーマ用とドキュメントだけで使う変数を自分の `:root` に持つ)。**ダークの色を調整するときは base.css を変える。** ライトの色は document.html の 2 か所を揃えて変える。
+ダークの配色変数は base.css にだけ置き、slide.html と document.html で共有する (document.html はライトテーマ用とドキュメントだけで使う変数を自分の `:root` に持つ)。**ダークの色を調整するときは base.css を変える。** ライトの色は document.html の 2 か所を揃えて変える。ロードマップ帯は印刷用にライトの値を document.html の `@media print` の `.roadmap` にも持っているので、ライトの色を変えたらそこも揃える (提案・報告も同様に `@media print` の `.roadmap` に持つ)。
 
 データのレポートの `assets/report.html` は、ドキュメントの CSS を複製せずに共有している。assemble.py が `document.html` の `<style>` のうち目印 `/* @base.css */` より後ろを、report.html の目印 `/* @document.css */` に差し込む。**document.html の CSS を変えると、データのレポートの見た目も変わる**ので、変えたら両方を組み立てて確かめる。report.html の `<style>` にはレポートだけで使う部品 (前回比の 2 行化・数字の表・グラフ・注記) だけを置く。
 

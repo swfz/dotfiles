@@ -74,3 +74,71 @@ pre.term .p { color: var(--prompt); }
 
 /* --- ステータスラインの伸縮セグメント --- */
 .seg--spring { flex: 1; }
+
+/* --- ロードマップ帯 (横一列のフェーズのシェブロン) ---
+   <ol class="roadmap" role="list"> に <li class="roadmap-phase roadmap-phase--done|--now|--plan"> を 3〜6 個。
+   寸法はすべて em なので、大きさはテンプレート側で .roadmap の font-size を決める。
+   狭い幅での縦積みもテンプレート側 (スライドは 16:9 で縮むだけなので縦積みにしない)。
+   帯は clip-path で描き、clip-path は border を切り落とすので、輪郭は「輪郭色の層 (::before)」の
+   少し内側に「面の層 (::after)」を同じ多角形で重ねて出す (面と地のコントラストが低くても境界が見える) */
+.roadmap {
+  --rm-tip: .9em;      /* 矢尻・凹みの深さ */
+  --rm-gap: .3em;      /* 隣のフェーズとの隙間 (地の色) */
+  --rm-edge: 1.5px;    /* 完了・予定の輪郭の太さ */
+  --rm-pin: .78;       /* 「今ここ」の札の文字の大きさ (帯の文字に対する倍率) */
+  --rm-on-accent: #0d1116;   /* 進行中の文字。ダークの --seg-fg (#17202a) は accent 地で 4.1:1 なので、ライトの --seg-fg と同じ値で 4.7:1 にする */
+  list-style: none; margin: 0; padding: 1.9em 0 0;   /* 上の余白は「今ここ」の札の置き場 (札が無くても空けておく) */
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);   /* フェーズは均等幅 */
+  grid-template-rows: auto auto;   /* 1 段目 = 帯、2 段目 = 帯の下の箇条書き (subgrid で全フェーズの帯の高さを揃える) */
+}
+.roadmap-phase { position: relative; min-width: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.roadmap-band {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: center; gap: .15em;
+  min-height: 3.4em; min-width: 0;
+  margin-right: calc(var(--rm-gap) - var(--rm-tip));   /* 矢尻を次のフェーズの凹みに差し込む */
+  padding: .45em calc(var(--rm-tip) + .45em) .45em calc(var(--rm-tip) + .6em);
+  line-height: 1.3; overflow-wrap: anywhere; color: var(--fg);
+}
+.roadmap-band::before, .roadmap-band::after {
+  content: ""; position: absolute; z-index: -1;
+  clip-path: polygon(0 0, calc(100% - var(--rm-tip)) 0, 100% 50%, calc(100% - var(--rm-tip)) 100%, 0 100%, var(--rm-tip) 50%);
+}
+.roadmap-band::before { inset: 0; background: var(--muted); }                 /* 輪郭 */
+.roadmap-band::after  { inset: var(--rm-edge); background: var(--win); }      /* 面 (予定は地と同じ = 輪郭だけ) */
+.roadmap-phase:first-child .roadmap-band { padding-left: .8em; }
+.roadmap-phase:first-child .roadmap-band::before,
+.roadmap-phase:first-child .roadmap-band::after {   /* 先頭は左端が平ら */
+  clip-path: polygon(0 0, calc(100% - var(--rm-tip)) 0, 100% 50%, calc(100% - var(--rm-tip)) 100%, 0 100%);
+}
+.roadmap-phase:last-child .roadmap-band { margin-right: 0; }
+.roadmap-name { font-weight: 700; font-size: 1.08em; }
+.roadmap-when { font-size: .82em; font-variant-numeric: tabular-nums; }
+
+/* 状態: 色だけで区別しない (完了は ✓、進行中は accent の地 + 上の「今ここ」の札、予定は輪郭だけ) */
+.roadmap-phase--done .roadmap-band::after { background: var(--bar); }
+.roadmap-phase--done .roadmap-name::before { content: "\2713\00a0"; }   /* ✓ */
+.roadmap-phase--now .roadmap-band { color: var(--rm-on-accent); font-weight: 700; }
+.roadmap-phase--now .roadmap-band::before,
+.roadmap-phase--now .roadmap-band::after { background: var(--accent); }
+.roadmap-phase--now::before {   /* 「今ここ」の札 (.roadmap の上の余白に置く) */
+  /* 札の文字は小さく (--rm-pin 倍) するので、em で書く left は札の文字の大きさで割り戻して ▼・名前の左端にそろえる */
+  content: "今ここ"; position: absolute; z-index: 1; bottom: 100%; left: calc((var(--rm-tip) + .6em) / var(--rm-pin));
+  margin-bottom: .75em; font-size: calc(var(--rm-pin) * 1em); font-weight: 700; line-height: 1.2; color: var(--fg); white-space: nowrap;
+}
+.roadmap-phase--now::after {   /* 札から帯へ向かう accent の ▼ */
+  content: ""; position: absolute; bottom: 100%; left: calc(var(--rm-tip) + .6em);
+  width: .7em; height: .45em; margin-bottom: .15em;
+  background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.roadmap-phase--now:first-child::before { left: calc(.8em / var(--rm-pin)); }
+.roadmap-phase--now:first-child::after { left: .8em; }
+
+/* 帯の下の箇条書き (任意。.tree をそのまま置く)。帯の凹みの内側に揃える */
+.roadmap .tree { margin: .7em 0 0; padding: 0 .3em 0 calc(var(--rm-tip) + .2em); }
+.roadmap-phase:first-child .tree { padding-left: .2em; }
+
+@media print {   /* 帯の色を落とさない (落とされても ✓ と「今ここ」の文字で状態は分かる) */
+  .roadmap { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .roadmap-phase { break-inside: avoid; }
+}

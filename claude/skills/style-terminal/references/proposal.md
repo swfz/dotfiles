@@ -55,6 +55,7 @@ SKILL.md の共通ルールに加えて、提案・報告モード固有の組�
 - **キー数値**: `.kv` > `.kv-item` (`.kv-lab` / `.kv-num` (+`<small>`単位) / `.kv-delta--bad|--good`)
 - **callout**: `.callout` + `.callout-lab` (枠上に乗るラベル。提案/依頼/決定など)。危険系は `.callout--risk`
 - **テーブル**: `.tbl-wrap` > `table.tbl`。数値セルは `td.num`。比較表の推奨列は `th/td` に `.rec` + `.rec-badge`
+- **ロードマップ帯**: `<ol class="roadmap" role="list">` > `<li class="roadmap-phase roadmap-phase--done|--now|--plan">` > `.roadmap-band` (`.roadmap-name` + `.roadmap-when`)。クラス名とマークアップはスライド・ドキュメントと共通 (SKILL.md の「ロードマップ帯」)。帯の下の箇条書きは `.tree` ではなく `ul.list`。テンプレートの 4 章 (進め方と依頼事項) に例がある。見た目は提案・報告のトーン: 完了=`--code-bg` の面 + ✓、進行中=`--accent-deep` の地に紙面色の文字 (`.rec-badge` と同じ組み合わせ) + 上に濃ピンクの「今ここ」、予定=輪郭だけ。期間は等幅の小さい文字。フェーズは 3〜6 個で均等幅、600px 未満では縦に積んで下向きのシェブロンになる。印刷では PC がダークでもライトの配色で刷り、進行中は淡いピンクの地 + ピンクの輪郭 + 本文色の文字に変わる (帯の色を落とされても読める)。提案ならスケジュールの章、報告なら進捗の章に置き、担当と期限はアクション表に書く (帯は流れと現在地を見せるだけ)
 - **差分**: `ul.diff` > `.diff--add` (+) / `--del` (−) / `--keep` (＝)。右端に `.dim` で日付
 - **箇条書き**: `ul.list` (六角形マーカー。ネスト可)
 - **Before/After**: `.ba` > `.ba-panel` (BEFORE) + `.ba-chevrons` (`<i>`×3 のシェブロン) + `.ba-panel--after` (AFTER。アクセント枠+淡地)。パネル内 `.lab` にラベル。提案の「現状→改善後」に。モバイルでは縦積みになる

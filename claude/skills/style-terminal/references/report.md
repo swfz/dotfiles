@@ -67,6 +67,7 @@ SKILL.md の共通ルールに加えて、データのレポート固有の組�
 - **数字の表**: `.tbl-wrap` > `table.tbl`。数字のセルは `td.num` / `th.num`、強調は `.em`
 - **グラフ**: `<div class="cols">` の中に `<figure class="chart">` > `<figcaption class="chart-title">` + `ul.legend` + `<svg>` を置き、隣に表を置く。凡例の印は `.key.key--line.s1` (折れ線) / `.key.key--bar.key--now` (棒)
 - **注記**: `<p class="note">` / `<ul class="tree notes">`
+- **ロードマップ帯**: ドキュメントと同じ `<ol class="roadmap" role="list">` がそのまま使える (SKILL.md の「ロードマップ帯」)。データのレポートは数字を見せる資料なので、テンプレートには例を入れていない。施策の予定を添えるときだけ最後の章の手前などに置く
 
 ## 注意
 
