@@ -34,4 +34,5 @@ git_hooks:
   dest: ~/git-hooks
 
 command_dir: ~/bin
-execute: "$(command -v zsh) -lc"
+# ansible.builtin.command でも使えるようにシェル展開($(...))に頼らない。zsh は PATH から解決される
+execute: "zsh -lc"

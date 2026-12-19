@@ -1,6 +1,6 @@
 ---
-- name: Exist agg  # noqa command-instead-of-shell
-  ansible.builtin.shell: command -v agg
+- name: Exist agg
+  ansible.builtin.command: which agg
   environment:
     PATH: /usr/local/bin:{{ ansible_env.PATH }}
   register: agg_exist

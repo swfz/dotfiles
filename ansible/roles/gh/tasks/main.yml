@@ -7,7 +7,7 @@
   changed_when: false
   ignore_errors: true
 
-- name: Get gh version  # noqa command-instead-of-shell
+- name: Get gh version
   ansible.builtin.shell: gh --version | tail -n 1 | awk -F"/" '{print $NF}'
   environment:
     PATH: /usr/local/bin:{{ ansible_env.PATH }}

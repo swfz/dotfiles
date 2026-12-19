@@ -1,6 +1,6 @@
 ---
-- name: Exist actionlint  # noqa command-instead-of-shell
-  ansible.builtin.shell: command -v actionlint
+- name: Exist actionlint
+  ansible.builtin.command: which actionlint
   environment:
     PATH: /usr/local/bin:{{ ansible_env.PATH }}
   register: actionlint_exist
