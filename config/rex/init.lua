@@ -15,10 +15,6 @@ rex.bind("ctrl+alt+h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+alt+j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+alt+k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+alt+l", "pane.focus", { direction = "right" })
-rex.bind("ctrl+t>ctrl+h", "pane.resize", { amount = 3, direction = "left" })
-rex.bind("ctrl+t>ctrl+j", "pane.resize", { amount = 3, direction = "down" })
-rex.bind("ctrl+t>ctrl+k", "pane.resize", { amount = 3, direction = "up" })
-rex.bind("ctrl+t>ctrl+l", "pane.resize", { amount = 3, direction = "right" })
 rex.bind("ctrl+t>shift+a", "client.tab.rename")
 rex.bind("ctrl+t>p", "client.tab.previous")
 rex.bind("ctrl+t>n", "client.tab.next")
@@ -37,6 +33,22 @@ rex.bind("repeat/ctrl+h", "pane.resize", { amount = 3, direction = "left" })
 rex.bind("repeat/ctrl+j", "pane.resize", { amount = 3, direction = "down" })
 rex.bind("repeat/ctrl+k", "pane.resize", { amount = 3, direction = "up" })
 rex.bind("repeat/ctrl+l", "pane.resize", { amount = 3, direction = "right" })
+
+-- tmux `bind -r`: ctrl+t>ctrl+{h,j,k,l} resizes once, then stays in repeat mode
+-- so ctrl+{h,j,k,l} keeps resizing without the prefix (enter/escape leaves).
+-- Rex modes have no timeout, so unlike tmux's repeat-time it never leaves on its own.
+for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+    local name = "resize_repeat_" .. direction
+    rex.action{
+        name = name,
+        title = "Resize Pane " .. direction .. " (repeat)",
+        run = function()
+            rex.client.queue("pane.resize", { amount = 3, direction = direction })
+            rex.client.queue("client.mode.enter", { name = "repeat" })
+        end,
+    }
+    rex.bind("ctrl+t>ctrl+" .. key, name)
+end
 
 -- AI agent usage picker (shift+cmd+u / mobile Key Bar F12)
 local function agent_usage_cmd()
