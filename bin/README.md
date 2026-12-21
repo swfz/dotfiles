@@ -76,8 +76,11 @@ Lambda関数のコード（解凍済み）を`diff-sofancy`で比較する。
 ## mbsplit
 マルチバイト文字を考慮してバイトサイズで分割する。
 
+## mic-in-use.ps1
+Core Audio API でマイクの録音セッションが Active なプロセス名を出力する。`monitor-mtg.sh` から呼ばれる。
+
 ## monitor-mtg.sh
-カメラ/マイクの利用を監視し、Switchbotデバイスをトリガーする。
+カメラ/マイクの利用を監視し、Switchbotデバイスをトリガーする。カメラはレジストリ（ConsentStore）、マイクは `mic-in-use.ps1` で判定する。マイク判定から外すプロセス名は環境変数 `EXCLUDE_MIC_PROCS`（grep -E の正規表現）で指定する。
 
 ## nrun
 コマンドの終了コードに応じて、デスクトップ通知とtmux通知を送るラッパー。
