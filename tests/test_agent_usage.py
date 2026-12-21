@@ -10,7 +10,9 @@ import importlib.util
 import io
 import json
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -274,7 +276,8 @@ class AgentUsageTest(unittest.TestCase):
         with (
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]) as run,
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth),
+            mock.patch.object(agent_usage, "_copilot_exchange", return_value=rpc) as exchange,
         ):
             item = agent_usage.collect_copilot()
 
@@ -285,7 +288,7 @@ class AgentUsageTest(unittest.TestCase):
         })
         self.assertNotIn("comp", item["detail"])
         self.assertNotIn("reset", item["subtitle"])
-        self.assertEqual(run.call_args_list[1].kwargs["env"]["COPILOT_GITHUB_TOKEN"], "secret-token")
+        self.assertEqual(exchange.call_args.args[2]["COPILOT_GITHUB_TOKEN"], "secret-token")
 
     def test_copilot_premium枠だけを表示する(self) -> None:
         auth = subprocess.CompletedProcess(args=["gh"], returncode=0, stdout="token", stderr="")
@@ -298,7 +301,8 @@ class AgentUsageTest(unittest.TestCase):
         with (
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]),
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth),
+            mock.patch.object(agent_usage, "_copilot_exchange", return_value=rpc),
         ):
             item = agent_usage.collect_copilot()
         self.assertEqual(item["detail"], "🔴 premium: 80%")
@@ -326,20 +330,23 @@ class AgentUsageTest(unittest.TestCase):
         with (
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, empty_quota]),
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth),
+            mock.patch.object(agent_usage, "_copilot_exchange", return_value=empty_quota),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "no data")
         rpc_error = subprocess.CompletedProcess(args=["copilot"], returncode=0, stdout=_rpc_response(1, {"ok": True}) + _rpc_response(2, error="Not authenticated"), stderr=b"")
         with (
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc_error]),
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth),
+            mock.patch.object(agent_usage, "_copilot_exchange", return_value=rpc_error),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "error")
         with (
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=subprocess.TimeoutExpired("copilot", 6)),
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth),
+            mock.patch.object(agent_usage, "_copilot_exchange", side_effect=subprocess.TimeoutExpired("copilot", 6)),
         ):
             self.assertEqual(agent_usage.collect_copilot()["detail"], "timeout")
 
@@ -393,12 +400,13 @@ class AgentUsageTest(unittest.TestCase):
             mock.patch.dict(agent_usage.os.environ, {}, clear=True),
             mock.patch.object(agent_usage, "resolve_copilot_binary", return_value="/opt/copilot/bin/copilot"),
             mock.patch.object(agent_usage, "resolve_gh_binary", return_value="/opt/gh/bin/gh"),
-            mock.patch.object(agent_usage.subprocess, "run", side_effect=[auth, rpc]) as run,
+            mock.patch.object(agent_usage.subprocess, "run", return_value=auth) as run,
+            mock.patch.object(agent_usage, "_copilot_exchange", return_value=rpc) as exchange,
         ):
             item = agent_usage.collect_copilot()
         self.assertEqual(item["detail"], "🟢 chat: 3%")
-        gh_env = run.call_args_list[0].kwargs["env"]
-        copilot_env = run.call_args_list[1].kwargs["env"]
+        gh_env = run.call_args.kwargs["env"]
+        copilot_env = exchange.call_args.args[2]
         self.assertIn("HOME", gh_env)
         self.assertIn("/usr/bin", copilot_env["PATH"].split(":"))
         self.assertIn("/opt/copilot/bin", copilot_env["PATH"].split(":"))
@@ -421,9 +429,113 @@ class AgentUsageTest(unittest.TestCase):
                     str(claude_file),
                     "--codex-dir",
                     str(codex_dir),
+                    "--cache-dir",
+                    str(Path(tmp) / "cache"),
                 ])
 
         self.assertEqual(rc, 0)
         parsed = json.loads(buf.getvalue())
         self.assertEqual([i["id"] for i in parsed["items"]], ["claude", "codex", "agy", "copilot"])
         self.assertEqual([i["icon"] for i in parsed["items"]], ["code", "code", "code", "code"])
+
+# stdin が閉じられると応答せずに終了する Copilot CLI の代役。実際の CLI もこの挙動で失敗していた
+FAKE_COPILOT = r"""
+import os, select, sys, time
+data = b""
+while data.count(b"Content-Length") < 2 or not data.endswith(b"}"):
+    chunk = os.read(0, 65536)
+    if not chunk:
+        sys.exit(1)
+    data += chunk
+if sys.argv[1] == "hang":
+    time.sleep(30)
+ready, _, _ = select.select([0], [], [], 0.2)
+if ready and os.read(0, 1) == b"":
+    sys.exit(1)
+for rid in (1, 2):
+    body = ('{"jsonrpc":"2.0","id":%d,"result":{"quotaSnapshots":{}}}' % rid).encode()
+    os.write(1, b"Content-Length: %d\r\n\r\n" % len(body) + body)
+while os.read(0, 65536):
+    pass
+"""
+
+
+class CopilotExchangeTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.requests = agent_usage._copilot_rpc_frame("connect", 1) + agent_usage._copilot_rpc_frame("account.getQuota", 2)
+
+    def test_応答が届くまでstdinを開けておく(self) -> None:
+        proc = agent_usage._copilot_exchange(
+            [sys.executable, "-c", FAKE_COPILOT, "ok"], self.requests, {}, 5, 2,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(agent_usage._copilot_rpc_result(proc.stdout, 2), {"quotaSnapshots": {}})
+
+    def test_応答がなければタイムアウトする(self) -> None:
+        started = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            agent_usage._copilot_exchange([sys.executable, "-c", FAKE_COPILOT, "hang"], self.requests, {}, 0.5, 2)
+        self.assertLess(time.monotonic() - started, 5)
+
+    def test_エラー応答も受信完了とみなす(self) -> None:
+        self.assertTrue(agent_usage._copilot_has_response(_rpc_response(2, error="boom"), 2))
+        self.assertTrue(agent_usage._copilot_has_response(_rpc_response(2, {"ok": True}), 2))
+        self.assertFalse(agent_usage._copilot_has_response(_rpc_response(1, {"ok": True}), 2))
+
+
+class CacheTest(unittest.TestCase):
+    ok_items = [{"id": "agy", "detail": "🟢 7d: 2%"}]
+
+    def test_新しいキャッシュはfetchせずに返す(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            first = agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items)
+            fetch = mock.Mock(return_value=[{"id": "agy", "detail": "🔴 7d: 99%"}])
+            second = agent_usage.cached_items("agy", cache_dir, 300, fetch)
+        self.assertEqual(first, self.ok_items)
+        self.assertEqual(second, self.ok_items)
+        fetch.assert_not_called()
+
+    def test_期限切れやrefreshなら取り直す(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            (cache_dir / "agy.json").write_text(json.dumps({"ts": time.time() - 301, "items": [{"id": "old"}]}), encoding="utf-8")
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items), self.ok_items)
+            fresh = [{"id": "agy", "detail": "🟢 7d: 3%"}]
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 0, lambda: fresh), fresh)
+            self.assertEqual(json.loads((cache_dir / "agy.json").read_text(encoding="utf-8"))["items"], fresh)
+
+    def test_失敗した結果はキャッシュしない(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            for detail in ("error", "timeout", "unavailable", "no data"):
+                with self.subTest(detail=detail):
+                    agent_usage.cached_items("copilot", cache_dir, 300, lambda d=detail: [{"id": "copilot", "detail": d}])
+                    self.assertFalse((cache_dir / "copilot.json").exists())
+
+    def test_壊れたキャッシュは無視する(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            (cache_dir / "agy.json").write_text("{broken", encoding="utf-8")
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items), self.ok_items)
+
+    def test_agyとcopilotを並行して取得する(self) -> None:
+        def slow_agy(*_args: object) -> list[dict[str, object]]:
+            time.sleep(0.4)
+            return [{"id": "agy", "detail": "🟢 7d: 2%"}]
+
+        def slow_copilot(*_args: object) -> dict[str, object]:
+            time.sleep(0.4)
+            return {"id": "copilot", "detail": "🟢 chat: 3%"}
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(agent_usage, "collect_agy", side_effect=slow_agy),
+            mock.patch.object(agent_usage, "collect_copilot", side_effect=slow_copilot),
+        ):
+            started = time.monotonic()
+            result = agent_usage.collect_all(Path(tmp) / "none.json", Path(tmp) / "none", "agy", cache_dir=None)
+            elapsed = time.monotonic() - started
+        self.assertLess(elapsed, 0.75)
+        self.assertEqual([i["id"] for i in result["items"]], ["claude", "codex", "agy", "copilot"])
+

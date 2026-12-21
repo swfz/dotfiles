@@ -7,14 +7,17 @@ Rex の `rex.ui.pick` 用 JSON 出力 (`--format json`) と、
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import sys
-from typing import Any
+import time
+from typing import Any, Callable
 
 
 def parse_timestamp(value: Any) -> dt.datetime | None:
@@ -492,6 +495,55 @@ def _copilot_rpc_result(output: bytes, request_id: int) -> dict[str, Any]:
     raise ValueError("invalid Copilot quota response")
 
 
+def _copilot_has_response(output: bytes, request_id: int) -> bool:
+    """指定した id の応答(成功・エラーどちらでも)を受け取り終えたか。"""
+    try:
+        _copilot_rpc_result(output, request_id)
+    except ValueError as exc:
+        return str(exc) != "invalid Copilot quota response"
+    return True
+
+
+def _copilot_exchange(
+    command: list[str],
+    requests: bytes,
+    env: dict[str, str],
+    timeout: float,
+    request_id: int,
+) -> subprocess.CompletedProcess[bytes]:
+    """Copilot CLI に JSON-RPC を送り、指定した id の応答が届くまで stdin を開けたまま待つ。
+
+    書き込み直後に stdin を閉じると、CLI が応答前に終了して
+    `SDK connection is no longer active` で失敗することがあるため。
+    """
+    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+    assert proc.stdin is not None and proc.stdout is not None
+    output = b""
+    deadline = time.monotonic() + timeout
+    try:
+        proc.stdin.write(requests)
+        proc.stdin.flush()
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, timeout)
+            ready, _, _ = select.select([proc.stdout], [], [], remaining)
+            if not ready:
+                continue
+            chunk = os.read(proc.stdout.fileno(), 65536)
+            if not chunk:
+                return subprocess.CompletedProcess(command, proc.wait(timeout=1), output, b"")
+            output += chunk
+            if _copilot_has_response(output, request_id):
+                return subprocess.CompletedProcess(command, 0, output, b"")
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        proc.stdin.close()
+        proc.stdout.close()
+
+
 def resolve_copilot_binary(copilot_cmd: str) -> str | None:
     """PATH 上、または mise の標準配置先から Copilot CLI を解決する。"""
     found = shutil.which(copilot_cmd)
@@ -578,14 +630,7 @@ def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: f
         env = tool_env(binary)
         env["COPILOT_GITHUB_TOKEN"] = auth.stdout.strip()
         requests = _copilot_rpc_frame("connect", 1) + _copilot_rpc_frame("account.getQuota", 2)
-        proc = subprocess.run(
-            [binary, "--headless", "--no-auto-update", "--stdio"],
-            input=requests,
-            capture_output=True,
-            timeout=timeout,
-            env=env,
-            check=False,
-        )
+        proc = _copilot_exchange([binary, "--headless", "--no-auto-update", "--stdio"], requests, env, timeout, 2)
     except subprocess.TimeoutExpired:
         return {**base, "detail": "timeout", "subtitle": "Copilot quota request timed out"}
     except OSError as exc:
@@ -624,21 +669,64 @@ def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: f
     return {**base, "detail": " | ".join(detail_parts), "subtitle": " · ".join(subtitle_parts)}
 
 
+# agy usage は 1 回 4 秒前後かかるため、成功した結果はしばらく使い回す
+CACHE_TTL_SECONDS = 300
+FAILED_DETAILS = {"error", "timeout", "unavailable", "no data"}
+
+
+def cached_items(
+    name: str,
+    cache_dir: Path | None,
+    ttl: float,
+    fetch: Callable[[], list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """キャッシュが新しければそれを返し、なければ fetch して成功時だけ保存する。"""
+    if cache_dir is None:
+        return fetch()
+    path = cache_dir / f"{name}.json"
+    if ttl > 0:
+        try:
+            cache = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cache = None
+        if isinstance(cache, dict) and isinstance(cache.get("ts"), (int, float)) and 0 <= time.time() - cache["ts"] < ttl:
+            cached = cache.get("items")
+            if isinstance(cached, list) and all(isinstance(item, dict) for item in cached):
+                return [dict(item) for item in cached]
+
+    items = fetch()
+    if items and all(item.get("detail") not in FAILED_DETAILS for item in items):
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"ts": time.time(), "items": items}, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+    return items
+
+
 def collect_all(
     claude_file: Path,
     codex_dir: Path,
     agy_cmd: str,
     copilot_cmd: str = "copilot",
     now: dt.datetime | None = None,
+    cache_dir: Path | None = None,
+    cache_ttl: float = CACHE_TTL_SECONDS,
 ) -> dict[str, Any]:
-    """全対象エージェントの使用率データを収集して返す。"""
+    """全対象エージェントの使用率データを収集して返す。
+
+    時間のかかる Antigravity と Copilot は並行して取得する。
+    """
     current = now or dt.datetime.now(tz=dt.timezone.utc)
-    items: list[dict[str, Any]] = [
-        *collect_claude(claude_file, current),
-        *collect_codex(codex_dir, current),
-        *collect_agy(agy_cmd, current),
-        collect_copilot(copilot_cmd),
-    ]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        agy_future = pool.submit(cached_items, "agy", cache_dir, cache_ttl, lambda: collect_agy(agy_cmd, current))
+        copilot_future = pool.submit(cached_items, "copilot", cache_dir, cache_ttl, lambda: [collect_copilot(copilot_cmd)])
+        items: list[dict[str, Any]] = [
+            *collect_claude(claude_file, current),
+            *collect_codex(codex_dir, current),
+            *agy_future.result(),
+            *copilot_future.result(),
+        ]
     return {
         "generated_at": current.isoformat(),
         "items": items,
@@ -690,6 +778,17 @@ def build_parser() -> argparse.ArgumentParser:
         default="copilot",
         help="GitHub Copilot CLI command name or path",
     )
+    parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path.home() / ".cache/agent-usage",
+        help="Directory to cache Antigravity / Copilot results",
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help=f"Ignore cached results (cached for {CACHE_TTL_SECONDS}s by default)",
+    )
     return parser
 
 
@@ -700,6 +799,8 @@ def main(argv: list[str] | None = None) -> int:
         codex_dir=args.codex_dir.expanduser(),
         agy_cmd=args.agy_cmd,
         copilot_cmd=args.copilot_cmd,
+        cache_dir=args.cache_dir.expanduser(),
+        cache_ttl=0 if args.refresh else CACHE_TTL_SECONDS,
     )
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=False))
