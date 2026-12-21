@@ -5,6 +5,7 @@
 ## agent-usage
 Claude Code / Codex / Antigravity (`agy`) / GitHub Copilot の使用率を収集して出力する（Rex picker 用 JSON / テキスト）。Copilot は `gh auth token` と Copilot CLI の `account.getQuota` を使う。枠がない項目は表示せず、Copilot CLI が返す `resetDate` は実際のリセット日と一致しない場合があるため表示しない。
 Rex の一覧は表示幅が狭いため、Claude Code と Codex は 5h / 7d の枠ごとに行を分け、右側に使用率とリセットまでの残り時間を出す。
+時間のかかる Antigravity(`agy usage` は 1 回 4 秒前後)と Copilot は並行して取得し、成功した結果を `~/.cache/agent-usage/` に 5 分間キャッシュする。最新の値が必要なときは `--refresh` を付ける。
 Rex では `Shift+Cmd+U` または `F12` で表示する。モバイルでは Rex の Settings > Keyboard > Key Bar > Shortcut Groups に `F12` を追加すると、1回のタップで開ける。Command Palette から `Show AI Agent Usage` を選ぶこともできる。
 
 ## ansi_colorlist

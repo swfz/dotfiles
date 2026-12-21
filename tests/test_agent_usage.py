@@ -429,6 +429,8 @@ class AgentUsageTest(unittest.TestCase):
                     str(claude_file),
                     "--codex-dir",
                     str(codex_dir),
+                    "--cache-dir",
+                    str(Path(tmp) / "cache"),
                 ])
 
         self.assertEqual(rc, 0)
@@ -480,4 +482,60 @@ class CopilotExchangeTest(unittest.TestCase):
         self.assertTrue(agent_usage._copilot_has_response(_rpc_response(2, {"ok": True}), 2))
         self.assertFalse(agent_usage._copilot_has_response(_rpc_response(1, {"ok": True}), 2))
 
+
+class CacheTest(unittest.TestCase):
+    ok_items = [{"id": "agy", "detail": "🟢 7d: 2%"}]
+
+    def test_新しいキャッシュはfetchせずに返す(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            first = agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items)
+            fetch = mock.Mock(return_value=[{"id": "agy", "detail": "🔴 7d: 99%"}])
+            second = agent_usage.cached_items("agy", cache_dir, 300, fetch)
+        self.assertEqual(first, self.ok_items)
+        self.assertEqual(second, self.ok_items)
+        fetch.assert_not_called()
+
+    def test_期限切れやrefreshなら取り直す(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            (cache_dir / "agy.json").write_text(json.dumps({"ts": time.time() - 301, "items": [{"id": "old"}]}), encoding="utf-8")
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items), self.ok_items)
+            fresh = [{"id": "agy", "detail": "🟢 7d: 3%"}]
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 0, lambda: fresh), fresh)
+            self.assertEqual(json.loads((cache_dir / "agy.json").read_text(encoding="utf-8"))["items"], fresh)
+
+    def test_失敗した結果はキャッシュしない(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            for detail in ("error", "timeout", "unavailable", "no data"):
+                with self.subTest(detail=detail):
+                    agent_usage.cached_items("copilot", cache_dir, 300, lambda d=detail: [{"id": "copilot", "detail": d}])
+                    self.assertFalse((cache_dir / "copilot.json").exists())
+
+    def test_壊れたキャッシュは無視する(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            (cache_dir / "agy.json").write_text("{broken", encoding="utf-8")
+            self.assertEqual(agent_usage.cached_items("agy", cache_dir, 300, lambda: self.ok_items), self.ok_items)
+
+    def test_agyとcopilotを並行して取得する(self) -> None:
+        def slow_agy(*_args: object) -> list[dict[str, object]]:
+            time.sleep(0.4)
+            return [{"id": "agy", "detail": "🟢 7d: 2%"}]
+
+        def slow_copilot(*_args: object) -> dict[str, object]:
+            time.sleep(0.4)
+            return {"id": "copilot", "detail": "🟢 chat: 3%"}
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(agent_usage, "collect_agy", side_effect=slow_agy),
+            mock.patch.object(agent_usage, "collect_copilot", side_effect=slow_copilot),
+        ):
+            started = time.monotonic()
+            result = agent_usage.collect_all(Path(tmp) / "none.json", Path(tmp) / "none", "agy", cache_dir=None)
+            elapsed = time.monotonic() - started
+        self.assertLess(elapsed, 0.75)
+        self.assertEqual([i["id"] for i in result["items"]], ["claude", "codex", "agy", "copilot"])
 
