@@ -6,6 +6,8 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 REG_EXE="/mnt/c/Windows/System32/reg.exe"
 ARP_EXE="/mnt/c/Windows/System32/arp.exe"
 ROUTE_EXE="/mnt/c/Windows/System32/route.exe"
+POWERSHELL_EXE="/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+MIC_SCRIPT="$(wslpath -w "$(dirname "$(readlink -f "$0")")/mic-in-use.ps1")"
 BASE_KEY="HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore"
 
 INTERVAL=5
@@ -13,6 +15,8 @@ LAST_STATE=""
 
 # 除外するアプリのパターン（Windows音声入力など）
 EXCLUDE_APPS="MicrosoftWindows.Client.CBS"
+# マイク判定で除外するプロセス名（grep -E の正規表現）。TextInputHost は Windows 音声入力（Win+H）
+EXCLUDE_MIC_PROCS="${EXCLUDE_MIC_PROCS:-^(TextInputHost)?$}"
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"
@@ -47,6 +51,15 @@ check_device() {
     ' | grep -v "$EXCLUDE_APPS"
 }
 
+# 2026-12 の Windows Update 以降、マイクは ConsentStore に使用中の記録が書かれなくなったため、
+# Core Audio API で録音中のセッションを持つプロセスを取る
+check_mic() {
+  # 失敗を黙って「マイク未使用」扱いにしないよう、stderr は journal に流す
+  # powershell.exe が固まってループごと止まらないよう、タイムアウトを付ける
+  timeout 15 "$POWERSHELL_EXE" -NoProfile -ExecutionPolicy Bypass -File "$MIC_SCRIPT" \
+    | tr -d '\r' | grep -Ev "$EXCLUDE_MIC_PROCS" | paste -sd, -
+}
+
 echo "Monitoring started..."
 
 while true; do
@@ -61,7 +74,7 @@ while true; do
   fi
 
   CAM_APP=$(check_device "webcam")
-  MIC_APP=$(check_device "microphone")
+  MIC_APP=$(check_mic)
 
   if [ -n "$CAM_APP" ] || [ -n "$MIC_APP" ]; then
     TARGET_STATE="on"
