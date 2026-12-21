@@ -12,7 +12,7 @@ targets:
 dependencies:
   apm:
     - mattpocock/skills/skills/productivity/grilling#d1478fcb140db0b93c0c8df17bcfd311844749d0 # v1.3.2
-    - vercel-labs/skills/skills/find-skills#71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862 # v1.10.1
+    - vercel-labs/skills/skills/find-skills#5a6667828c196eb777dd1dc55189464b6f08a333 # v1.11.0
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
     - cloudflare/security-audit-skill/skills/security-audit#c1c8a8c1471069fb0e188eeaff69b8e8db6564a8 # main
     - hirokita117/yaml-to-html-skill/skills/generate-explainer-yaml#98667e80b260855af15d1cdc2c8e8395dbb3dd33 # v0.3.0
