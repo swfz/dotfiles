@@ -11,9 +11,11 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import sys
+import time
 from typing import Any
 
 
@@ -492,6 +494,55 @@ def _copilot_rpc_result(output: bytes, request_id: int) -> dict[str, Any]:
     raise ValueError("invalid Copilot quota response")
 
 
+def _copilot_has_response(output: bytes, request_id: int) -> bool:
+    """指定した id の応答(成功・エラーどちらでも)を受け取り終えたか。"""
+    try:
+        _copilot_rpc_result(output, request_id)
+    except ValueError as exc:
+        return str(exc) != "invalid Copilot quota response"
+    return True
+
+
+def _copilot_exchange(
+    command: list[str],
+    requests: bytes,
+    env: dict[str, str],
+    timeout: float,
+    request_id: int,
+) -> subprocess.CompletedProcess[bytes]:
+    """Copilot CLI に JSON-RPC を送り、指定した id の応答が届くまで stdin を開けたまま待つ。
+
+    書き込み直後に stdin を閉じると、CLI が応答前に終了して
+    `SDK connection is no longer active` で失敗することがあるため。
+    """
+    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+    assert proc.stdin is not None and proc.stdout is not None
+    output = b""
+    deadline = time.monotonic() + timeout
+    try:
+        proc.stdin.write(requests)
+        proc.stdin.flush()
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, timeout)
+            ready, _, _ = select.select([proc.stdout], [], [], remaining)
+            if not ready:
+                continue
+            chunk = os.read(proc.stdout.fileno(), 65536)
+            if not chunk:
+                return subprocess.CompletedProcess(command, proc.wait(timeout=1), output, b"")
+            output += chunk
+            if _copilot_has_response(output, request_id):
+                return subprocess.CompletedProcess(command, 0, output, b"")
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        proc.stdin.close()
+        proc.stdout.close()
+
+
 def resolve_copilot_binary(copilot_cmd: str) -> str | None:
     """PATH 上、または mise の標準配置先から Copilot CLI を解決する。"""
     found = shutil.which(copilot_cmd)
@@ -578,14 +629,7 @@ def collect_copilot(copilot_cmd: str = "copilot", gh_cmd: str = "gh", timeout: f
         env = tool_env(binary)
         env["COPILOT_GITHUB_TOKEN"] = auth.stdout.strip()
         requests = _copilot_rpc_frame("connect", 1) + _copilot_rpc_frame("account.getQuota", 2)
-        proc = subprocess.run(
-            [binary, "--headless", "--no-auto-update", "--stdio"],
-            input=requests,
-            capture_output=True,
-            timeout=timeout,
-            env=env,
-            check=False,
-        )
+        proc = _copilot_exchange([binary, "--headless", "--no-auto-update", "--stdio"], requests, env, timeout, 2)
     except subprocess.TimeoutExpired:
         return {**base, "detail": "timeout", "subtitle": "Copilot quota request timed out"}
     except OSError as exc:
