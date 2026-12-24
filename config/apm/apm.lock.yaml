@@ -4,8 +4,8 @@ dependencies:
 - repo_url: cloudflare/security-audit-skill
   name: security-audit
   host: github.com
-  resolved_commit: c1c8a8c1471069fb0e188eeaff69b8e8db6564a8
-  resolved_ref: c1c8a8c1471069fb0e188eeaff69b8e8db6564a8
+  resolved_commit: ff8913ca900023b4b50b7d0db54fb9c321d7d29f
+  resolved_ref: ff8913ca900023b4b50b7d0db54fb9c321d7d29f
   version: unknown
   virtual_path: skills/security-audit
   is_virtual: true
@@ -17,17 +17,82 @@ dependencies:
   - .agents/skills/security-audit/CLIENT-SIDE.md
   - .agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md
   - .agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md
+  - .agents/skills/security-audit/DELEGATION.md
   - .agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
+  - .agents/skills/security-audit/DIFF-REVIEW.md
+  - .agents/skills/security-audit/FRAMEWORK-DEFAULTS.md
   - .agents/skills/security-audit/HUNTING.md
   - .agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md
+  - .agents/skills/security-audit/ORG-CONTEXT-TEMPLATE.md
   - .agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md
   - .agents/skills/security-audit/RECONNAISSANCE.md
   - .agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md
   - .agents/skills/security-audit/SKILL.md
   - .agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md
+  - .agents/skills/security-audit/THREAT-MODEL.md
+  - .agents/skills/security-audit/UNIT-REVIEW.md
   - .agents/skills/security-audit/VALIDATION-AND-REPORTING.md
   - .agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md
+  - .agents/skills/security-audit/advise.cjs
+  - .agents/skills/security-audit/advise.test.cjs
+  - .agents/skills/security-audit/attack-classes.cjs
+  - .agents/skills/security-audit/attack-classes.test.cjs
+  - .agents/skills/security-audit/delegate/omp-audit-reader.md
+  - .agents/skills/security-audit/delegate/omp-source.py
+  - .agents/skills/security-audit/delegate/omp-source.test.py
+  - .agents/skills/security-audit/delegate/run-agents.cjs
+  - .agents/skills/security-audit/delegate/run-agents.test.cjs
+  - .agents/skills/security-audit/deps/parsers.cjs
+  - .agents/skills/security-audit/deps/scan-deps.cjs
+  - .agents/skills/security-audit/deps/scan-deps.test.cjs
+  - .agents/skills/security-audit/diff-review/build-packet.cjs
+  - .agents/skills/security-audit/diff-review/build-packet.test.cjs
+  - .agents/skills/security-audit/diff-review/examples/github-actions.yml
+  - .agents/skills/security-audit/diff-review/examples/gitlab-ci.yml
+  - .agents/skills/security-audit/diff-review/gate.cjs
+  - .agents/skills/security-audit/diff-review/gate.test.cjs
+  - .agents/skills/security-audit/diff-review/host-contract.test.cjs
+  - .agents/skills/security-audit/diff-review/instructions.host.md
+  - .agents/skills/security-audit/diff-review/instructions.md
+  - .agents/skills/security-audit/diff-review/review-schema.json
+  - .agents/skills/security-audit/diff-review/verify.md
+  - .agents/skills/security-audit/examples/sparse-checkout/README.md
+  - .agents/skills/security-audit/examples/sparse-checkout/coverage-ledger.json
+  - .agents/skills/security-audit/examples/sparse-checkout/create-fixture.sh
+  - .agents/skills/security-audit/framework-defaults.cjs
+  - .agents/skills/security-audit/framework-defaults.test.cjs
+  - .agents/skills/security-audit/org-context.cjs
+  - .agents/skills/security-audit/org-context.test.cjs
+  - .agents/skills/security-audit/prompt-parts.md
   - .agents/skills/security-audit/report-schema.json
+  - .agents/skills/security-audit/safe-git.cjs
+  - .agents/skills/security-audit/safe-git.test.cjs
+  - .agents/skills/security-audit/safe-open.cjs
+  - .agents/skills/security-audit/safe-open.test.cjs
+  - .agents/skills/security-audit/scan-deps-zip.test.cjs
+  - .agents/skills/security-audit/target-files.cjs
+  - .agents/skills/security-audit/target-files.test.cjs
+  - .agents/skills/security-audit/unit-review/candidate-rules.md
+  - .agents/skills/security-audit/unit-review/chain.md
+  - .agents/skills/security-audit/unit-review/cross-unit.cjs
+  - .agents/skills/security-audit/unit-review/cross-unit.md
+  - .agents/skills/security-audit/unit-review/cross-unit.test.cjs
+  - .agents/skills/security-audit/unit-review/dep-parser.md
+  - .agents/skills/security-audit/unit-review/entry-group.md
+  - .agents/skills/security-audit/unit-review/entry-inventory.md
+  - .agents/skills/security-audit/unit-review/examples/github-actions.yml
+  - .agents/skills/security-audit/unit-review/examples/gitlab-ci.yml
+  - .agents/skills/security-audit/unit-review/final-report.cjs
+  - .agents/skills/security-audit/unit-review/final-report.test.cjs
+  - .agents/skills/security-audit/unit-review/instructions.md
+  - .agents/skills/security-audit/unit-review/lifecycle-flow.md
+  - .agents/skills/security-audit/unit-review/lifecycle-inventory.md
+  - .agents/skills/security-audit/unit-review/merge-units.cjs
+  - .agents/skills/security-audit/unit-review/merge-units.test.cjs
+  - .agents/skills/security-audit/unit-review/plan-units.cjs
+  - .agents/skills/security-audit/unit-review/plan-units.test.cjs
+  - .agents/skills/security-audit/unit-review/variant.md
+  - .agents/skills/security-audit/unit-review/verify.md
   - .agents/skills/security-audit/validate-coverage-ledger.cjs
   - .agents/skills/security-audit/validate-coverage-ledger.test.cjs
   - .agents/skills/security-audit/validate-findings.cjs
@@ -38,63 +103,258 @@ dependencies:
   - .claude/skills/security-audit/CLIENT-SIDE.md
   - .claude/skills/security-audit/CLOUD-AND-DEPLOYMENT.md
   - .claude/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md
+  - .claude/skills/security-audit/DELEGATION.md
   - .claude/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
+  - .claude/skills/security-audit/DIFF-REVIEW.md
+  - .claude/skills/security-audit/FRAMEWORK-DEFAULTS.md
   - .claude/skills/security-audit/HUNTING.md
   - .claude/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md
+  - .claude/skills/security-audit/ORG-CONTEXT-TEMPLATE.md
   - .claude/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md
   - .claude/skills/security-audit/RECONNAISSANCE.md
   - .claude/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md
   - .claude/skills/security-audit/SKILL.md
   - .claude/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md
+  - .claude/skills/security-audit/THREAT-MODEL.md
+  - .claude/skills/security-audit/UNIT-REVIEW.md
   - .claude/skills/security-audit/VALIDATION-AND-REPORTING.md
   - .claude/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md
+  - .claude/skills/security-audit/advise.cjs
+  - .claude/skills/security-audit/advise.test.cjs
+  - .claude/skills/security-audit/attack-classes.cjs
+  - .claude/skills/security-audit/attack-classes.test.cjs
+  - .claude/skills/security-audit/delegate/omp-audit-reader.md
+  - .claude/skills/security-audit/delegate/omp-source.py
+  - .claude/skills/security-audit/delegate/omp-source.test.py
+  - .claude/skills/security-audit/delegate/run-agents.cjs
+  - .claude/skills/security-audit/delegate/run-agents.test.cjs
+  - .claude/skills/security-audit/deps/parsers.cjs
+  - .claude/skills/security-audit/deps/scan-deps.cjs
+  - .claude/skills/security-audit/deps/scan-deps.test.cjs
+  - .claude/skills/security-audit/diff-review/build-packet.cjs
+  - .claude/skills/security-audit/diff-review/build-packet.test.cjs
+  - .claude/skills/security-audit/diff-review/examples/github-actions.yml
+  - .claude/skills/security-audit/diff-review/examples/gitlab-ci.yml
+  - .claude/skills/security-audit/diff-review/gate.cjs
+  - .claude/skills/security-audit/diff-review/gate.test.cjs
+  - .claude/skills/security-audit/diff-review/host-contract.test.cjs
+  - .claude/skills/security-audit/diff-review/instructions.host.md
+  - .claude/skills/security-audit/diff-review/instructions.md
+  - .claude/skills/security-audit/diff-review/review-schema.json
+  - .claude/skills/security-audit/diff-review/verify.md
+  - .claude/skills/security-audit/examples/sparse-checkout/README.md
+  - .claude/skills/security-audit/examples/sparse-checkout/coverage-ledger.json
+  - .claude/skills/security-audit/examples/sparse-checkout/create-fixture.sh
+  - .claude/skills/security-audit/framework-defaults.cjs
+  - .claude/skills/security-audit/framework-defaults.test.cjs
+  - .claude/skills/security-audit/org-context.cjs
+  - .claude/skills/security-audit/org-context.test.cjs
+  - .claude/skills/security-audit/prompt-parts.md
   - .claude/skills/security-audit/report-schema.json
+  - .claude/skills/security-audit/safe-git.cjs
+  - .claude/skills/security-audit/safe-git.test.cjs
+  - .claude/skills/security-audit/safe-open.cjs
+  - .claude/skills/security-audit/safe-open.test.cjs
+  - .claude/skills/security-audit/scan-deps-zip.test.cjs
+  - .claude/skills/security-audit/target-files.cjs
+  - .claude/skills/security-audit/target-files.test.cjs
+  - .claude/skills/security-audit/unit-review/candidate-rules.md
+  - .claude/skills/security-audit/unit-review/chain.md
+  - .claude/skills/security-audit/unit-review/cross-unit.cjs
+  - .claude/skills/security-audit/unit-review/cross-unit.md
+  - .claude/skills/security-audit/unit-review/cross-unit.test.cjs
+  - .claude/skills/security-audit/unit-review/dep-parser.md
+  - .claude/skills/security-audit/unit-review/entry-group.md
+  - .claude/skills/security-audit/unit-review/entry-inventory.md
+  - .claude/skills/security-audit/unit-review/examples/github-actions.yml
+  - .claude/skills/security-audit/unit-review/examples/gitlab-ci.yml
+  - .claude/skills/security-audit/unit-review/final-report.cjs
+  - .claude/skills/security-audit/unit-review/final-report.test.cjs
+  - .claude/skills/security-audit/unit-review/instructions.md
+  - .claude/skills/security-audit/unit-review/lifecycle-flow.md
+  - .claude/skills/security-audit/unit-review/lifecycle-inventory.md
+  - .claude/skills/security-audit/unit-review/merge-units.cjs
+  - .claude/skills/security-audit/unit-review/merge-units.test.cjs
+  - .claude/skills/security-audit/unit-review/plan-units.cjs
+  - .claude/skills/security-audit/unit-review/plan-units.test.cjs
+  - .claude/skills/security-audit/unit-review/variant.md
+  - .claude/skills/security-audit/unit-review/verify.md
   - .claude/skills/security-audit/validate-coverage-ledger.cjs
   - .claude/skills/security-audit/validate-coverage-ledger.test.cjs
   - .claude/skills/security-audit/validate-findings.cjs
   - .claude/skills/security-audit/validate-findings.test.cjs
   deployed_file_hashes:
-    .agents/skills/security-audit/AI-AND-LLM.md: sha256:7335a95c43554eadefcf03ece639291bb0e038c398a179299e3887ffe06bd2ef
-    .agents/skills/security-audit/ATTACK-CLASSES.md: sha256:3ee4f00c6e8c9dcf6dd02dd5ac2a4ceb322e2085f3e9fbe79cf0c6330bc7ef83
-    .agents/skills/security-audit/CLIENT-SIDE.md: sha256:613f6b98f86083e045525c5b60154ffdab122bac35f1e05eb17488e6e453370c
-    .agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md: sha256:3c80f3088be22345e07b057c056d6ed99fe2b0304f794398964f7ccd5a496ca3
-    .agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md: sha256:307dcb3e24d292715c4a041190e7bb135646a37eb6187619ae01d000a634a4ad
-    .agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md: sha256:58eae8ee0ca6a46611c501ec5a3ab47fdff88dd7db0d8d74789bbf8bb19d8cb2
-    .agents/skills/security-audit/HUNTING.md: sha256:71c121decea1322c47c718f6e110f1a892980bb4266bd7ac55ef043a213ade09
-    .agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md: sha256:7c8b0dccfb35315cca2455509674d49632b2fe37e1f3aac16c1a496a7e9924a7
-    .agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md: sha256:8b73816fa5b3697c9c40977f0c836b40f01d6e81929ff2720fe83ce089e9a619
-    .agents/skills/security-audit/RECONNAISSANCE.md: sha256:02ca887aca84de8ae137f1891bd2f0a54f28d3fa6da92a27f54734382b3381a2
-    .agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md: sha256:4326fab5c92a0b4c420a70196254040105cd794026562130b59bf1a6db3e4baa
-    .agents/skills/security-audit/SKILL.md: sha256:5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85
-    .agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md: sha256:f372e919940e335468ba1ae09f99026c3986a345f7fe26f8068f132e199f52a5
-    .agents/skills/security-audit/VALIDATION-AND-REPORTING.md: sha256:b892470cb89bb31f33403e050d4bdfbe2cdaef940ade1496fa65e32b2e129449
-    .agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md: sha256:4f3066dffa23c5635859187be9b96c32f2aff29a688186b91ff0c63e47d62b5c
+    .agents/skills/security-audit/AI-AND-LLM.md: sha256:0e70f2a50c43e995def852bec686f101104599644d8f9930743eecebfed31545
+    .agents/skills/security-audit/ATTACK-CLASSES.md: sha256:b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e
+    .agents/skills/security-audit/CLIENT-SIDE.md: sha256:7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a
+    .agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md: sha256:31a451fda67223aa246357dfa9d956095e9d996e0533cad33332a3db213ec4cb
+    .agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md: sha256:b738277d8e6916ef29f01fec895639c8e77e3357c2d03d4a739c30bba20fe3cc
+    .agents/skills/security-audit/DELEGATION.md: sha256:b2cbd1149a3ac6390f97fdd7846aa866d64ce2b4b5a5a40a2ce08bd43c0d384c
+    .agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md: sha256:2b2c2e34d4030b8029878c09745a204ced38f25dbc38037626ec5fad77d5fcc8
+    .agents/skills/security-audit/DIFF-REVIEW.md: sha256:72111ee3209136701da3af574419f1fbec03dcbc2bdfee6a306744b86cd5d00a
+    .agents/skills/security-audit/FRAMEWORK-DEFAULTS.md: sha256:f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667
+    .agents/skills/security-audit/HUNTING.md: sha256:bdb224331a0a28e5679b1b6f7452e86cb6858a5b66b6125dd4a03e95b2a5097d
+    .agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md: sha256:152ebc802fb7b8cf907a924e57e9d4eca71523a1c9ae920fab51137113e6f2a1
+    .agents/skills/security-audit/ORG-CONTEXT-TEMPLATE.md: sha256:009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e
+    .agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md: sha256:58473f98f70b6de1ae09d4b5f720bccd4ee96b5a0ffe795818d90cf335cdb961
+    .agents/skills/security-audit/RECONNAISSANCE.md: sha256:4ce32a57c992780aad9d31485e20566949b97921a7da64e7d35a55de18a74a12
+    .agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md: sha256:70eecfd82e8226d63405c6e69bff9aaba2b37069761caf0b9d94027858c89095
+    .agents/skills/security-audit/SKILL.md: sha256:aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165
+    .agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md: sha256:81a9548ba685b0393ecb3aadfb9a50160c6e17ed39eefb1098d252f42a99d0a7
+    .agents/skills/security-audit/THREAT-MODEL.md: sha256:a917b91fbc19a1e9cbdf2594fe26bb5c2bfda55e6240963880bbea1ed8a59ed0
+    .agents/skills/security-audit/UNIT-REVIEW.md: sha256:8d898b0a97ceb4f7ba19acd86ff47ce3184c42dfe7736f4c51e29915ff991fa8
+    .agents/skills/security-audit/VALIDATION-AND-REPORTING.md: sha256:5908818a9f7d4cf7519860a23fce6f0cc66712f98fd531ae8322e30bf38fcc07
+    .agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md: sha256:59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a
+    .agents/skills/security-audit/advise.cjs: sha256:b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f
+    .agents/skills/security-audit/advise.test.cjs: sha256:bab99c624b9aca4f46e28eee42b036acbbf4a53ede38dfc0f4b236e3da47c527
+    .agents/skills/security-audit/attack-classes.cjs: sha256:554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a
+    .agents/skills/security-audit/attack-classes.test.cjs: sha256:f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358
+    .agents/skills/security-audit/delegate/omp-audit-reader.md: sha256:9da7ba8b5df559508aac5af578a0a1055ea424f0c67e2f2026ab9417d3e9d117
+    .agents/skills/security-audit/delegate/omp-source.py: sha256:22d28a8cda08923a4abdeffaa9508079a053159913c6ed02c446ceb82f5804e3
+    .agents/skills/security-audit/delegate/omp-source.test.py: sha256:2554142cb5697d4d49949ffa16b27009de8872aac04c7b1583d2a2ee7c6a5085
+    .agents/skills/security-audit/delegate/run-agents.cjs: sha256:19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890
+    .agents/skills/security-audit/delegate/run-agents.test.cjs: sha256:3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758
+    .agents/skills/security-audit/deps/parsers.cjs: sha256:b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983
+    .agents/skills/security-audit/deps/scan-deps.cjs: sha256:ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35
+    .agents/skills/security-audit/deps/scan-deps.test.cjs: sha256:5037e9d4d429d4ae3a851cc8cef505123292a038ab0cb5bd6035a72416ae1442
+    .agents/skills/security-audit/diff-review/build-packet.cjs: sha256:9745989e535194a0bfcd0c3d4d92db37d46b92f29bfa12384f1337b2d7f1f1d6
+    .agents/skills/security-audit/diff-review/build-packet.test.cjs: sha256:eae65f01f05e510e9d31f4179d70a525c9acbb69b72ed2615719f6f63e5fef4b
+    .agents/skills/security-audit/diff-review/examples/github-actions.yml: sha256:d9a769f553e7bbb269ba45df34e69ca77710849ed2c5de799b7d8c9b8363037d
+    .agents/skills/security-audit/diff-review/examples/gitlab-ci.yml: sha256:f0233d5b5ba6cf7dc43a7d03097345fd718b3d1cd6a7da479af3d438a553b2ba
+    .agents/skills/security-audit/diff-review/gate.cjs: sha256:6ca9707fcf5697306c42d745af07df9b4d3622ca35e177119624b6b414251283
+    .agents/skills/security-audit/diff-review/gate.test.cjs: sha256:e42a26d6569845777868d1112fd43f363c4f38ed4c3ba041b38327e6809590aa
+    .agents/skills/security-audit/diff-review/host-contract.test.cjs: sha256:73e2ff8801d022d23040b9401d43443b4d1ceb7caf7d92d27ab3f3288c7bb224
+    .agents/skills/security-audit/diff-review/instructions.host.md: sha256:78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e
+    .agents/skills/security-audit/diff-review/instructions.md: sha256:8d9ead7b0f567ab43fe884403373b25ef6bbc102e21fc8598b6106a853c0ee5e
+    .agents/skills/security-audit/diff-review/review-schema.json: sha256:b150090710035ffd5783b436ef6b8555bc06fa1e5563e9be1cfccdb7298b6975
+    .agents/skills/security-audit/diff-review/verify.md: sha256:b58c748055c701ef046e7be920f2ca615d66b2e001c8a9e4b33f11d03ad809b9
+    .agents/skills/security-audit/examples/sparse-checkout/README.md: sha256:b01c151ba8c7e0efaaaaa35dfe1c2eb7be40a5d1d24143f3cd023970b1532912
+    .agents/skills/security-audit/examples/sparse-checkout/coverage-ledger.json: sha256:a21baea9d93b69f5b67cdd5c02d98a632aea9fcdbecfdaeb8d1b7c0f35e7c049
+    .agents/skills/security-audit/examples/sparse-checkout/create-fixture.sh: sha256:09b1940463bfff8d3e95ab47ea7ae085cac571dcb465756f7cea2e4f738aa219
+    .agents/skills/security-audit/framework-defaults.cjs: sha256:ddcf71422005095c78761b6c0cecf99d1817856775db467760d79d4189de35af
+    .agents/skills/security-audit/framework-defaults.test.cjs: sha256:b95cb48edd7b1be3a070ee40bd38b057ac69aed3337aafe45fedb9ac5a0b2b6d
+    .agents/skills/security-audit/org-context.cjs: sha256:f5d7e9a6d574ab8cfa25c38dbbfbb514f5b0fde1175842644e361e12b6f23e90
+    .agents/skills/security-audit/org-context.test.cjs: sha256:25bf6ad93944c573a2482d28896d36ddb79686eae26e90280a8dce2a10a99f58
+    .agents/skills/security-audit/prompt-parts.md: sha256:662ef53ca93fc540c87404a5cb7b622529195cd58a25dc58141e43de7c83a8b8
     .agents/skills/security-audit/report-schema.json: sha256:6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519
-    .agents/skills/security-audit/validate-coverage-ledger.cjs: sha256:2eb280bd2e33c002916f86db9b29f9edfedb6454e5db973c766290465b868ac8
-    .agents/skills/security-audit/validate-coverage-ledger.test.cjs: sha256:cfb9df26b03469a4279a70e7664a2a5434dd6f8c2c204e91f9b0aeb9dd71e648
-    .agents/skills/security-audit/validate-findings.cjs: sha256:e85f232e36bfac0f866f244da50376692d6b45c690beadcb00608b0e6c8b5283
-    .agents/skills/security-audit/validate-findings.test.cjs: sha256:b92001117a92c4161d43777a0ba2fa182a8a4d97f2304cc8c0cee5331497b73b
-    .claude/skills/security-audit/AI-AND-LLM.md: sha256:7335a95c43554eadefcf03ece639291bb0e038c398a179299e3887ffe06bd2ef
-    .claude/skills/security-audit/ATTACK-CLASSES.md: sha256:3ee4f00c6e8c9dcf6dd02dd5ac2a4ceb322e2085f3e9fbe79cf0c6330bc7ef83
-    .claude/skills/security-audit/CLIENT-SIDE.md: sha256:613f6b98f86083e045525c5b60154ffdab122bac35f1e05eb17488e6e453370c
-    .claude/skills/security-audit/CLOUD-AND-DEPLOYMENT.md: sha256:3c80f3088be22345e07b057c056d6ed99fe2b0304f794398964f7ccd5a496ca3
-    .claude/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md: sha256:307dcb3e24d292715c4a041190e7bb135646a37eb6187619ae01d000a634a4ad
-    .claude/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md: sha256:58eae8ee0ca6a46611c501ec5a3ab47fdff88dd7db0d8d74789bbf8bb19d8cb2
-    .claude/skills/security-audit/HUNTING.md: sha256:71c121decea1322c47c718f6e110f1a892980bb4266bd7ac55ef043a213ade09
-    .claude/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md: sha256:7c8b0dccfb35315cca2455509674d49632b2fe37e1f3aac16c1a496a7e9924a7
-    .claude/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md: sha256:8b73816fa5b3697c9c40977f0c836b40f01d6e81929ff2720fe83ce089e9a619
-    .claude/skills/security-audit/RECONNAISSANCE.md: sha256:02ca887aca84de8ae137f1891bd2f0a54f28d3fa6da92a27f54734382b3381a2
-    .claude/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md: sha256:4326fab5c92a0b4c420a70196254040105cd794026562130b59bf1a6db3e4baa
-    .claude/skills/security-audit/SKILL.md: sha256:5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85
-    .claude/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md: sha256:f372e919940e335468ba1ae09f99026c3986a345f7fe26f8068f132e199f52a5
-    .claude/skills/security-audit/VALIDATION-AND-REPORTING.md: sha256:b892470cb89bb31f33403e050d4bdfbe2cdaef940ade1496fa65e32b2e129449
-    .claude/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md: sha256:4f3066dffa23c5635859187be9b96c32f2aff29a688186b91ff0c63e47d62b5c
+    .agents/skills/security-audit/safe-git.cjs: sha256:4ce6fc80548450a47278d2d2b10ac796894830566e29754fee2a50b4b06e6953
+    .agents/skills/security-audit/safe-git.test.cjs: sha256:2d0b5cefbbe5ada4ece79de21ef0e884de7af81f0a7d3744d3c8128412ccc997
+    .agents/skills/security-audit/safe-open.cjs: sha256:96b5efcd4e8335f9662a086b494c895f21dcc00b2570e79042abae7fdb4e57f7
+    .agents/skills/security-audit/safe-open.test.cjs: sha256:2ee8ae62452fd3fbf7bf4df45b41f89878eea20fa4d2ff80c8f6c37f6d6f5187
+    .agents/skills/security-audit/scan-deps-zip.test.cjs: sha256:5a6a44048372de84365e79b4468a463c213c0136702f9e5ab6ca4448f8b7774d
+    .agents/skills/security-audit/target-files.cjs: sha256:0dc8f4b12379546389524e9404b201d0426fe44ed6e85dca563b84885af323f3
+    .agents/skills/security-audit/target-files.test.cjs: sha256:6ad5c01920fe5b6c666709f1b5b510e446e07f0710af0949f3707cbbd023a8a9
+    .agents/skills/security-audit/unit-review/candidate-rules.md: sha256:581ee6fe6c12d8a638ae218b290f97b7cab6a46b47c0b868d2cc6b1ea12f816e
+    .agents/skills/security-audit/unit-review/chain.md: sha256:56775dda67a513bc6d609f108d3f0ef1201f57c7a4b62274b0af1f6777c5c574
+    .agents/skills/security-audit/unit-review/cross-unit.cjs: sha256:bab206e5b11cb99f5f6cb69d14182be0101a61a2593369bb74bff6c1c0630302
+    .agents/skills/security-audit/unit-review/cross-unit.md: sha256:baf941b9f079a79408f2320e8487969c27011d41f152df987475e31200625e5f
+    .agents/skills/security-audit/unit-review/cross-unit.test.cjs: sha256:36900ee872948403ef6e114eb551b2408a79f80d263637a331860a948bc96ee0
+    .agents/skills/security-audit/unit-review/dep-parser.md: sha256:0fe70bb461fb95ec2f34f13e625db4085d6b4af153d4d93fc649dd0f0fd41c02
+    .agents/skills/security-audit/unit-review/entry-group.md: sha256:0041401522764a93c19f369cea00540829df946fec38a50f21263b22c26e9c83
+    .agents/skills/security-audit/unit-review/entry-inventory.md: sha256:3701c74d9263304e0497e51ca14bd534adc0fd26b8cbfce419f509fc57759ce9
+    .agents/skills/security-audit/unit-review/examples/github-actions.yml: sha256:ed284d0b5799194ff2fa9e022d64b1231b84454226852e11f16b63c4a1015f64
+    .agents/skills/security-audit/unit-review/examples/gitlab-ci.yml: sha256:e2e865a9c5ac4199b0d1d6ce35c77b3f0ceb92c94c85185e771b5644d00897ab
+    .agents/skills/security-audit/unit-review/final-report.cjs: sha256:edcd87e44d6fd3509b64083e37789233f1279596586b58436906ddc8aedb2eb5
+    .agents/skills/security-audit/unit-review/final-report.test.cjs: sha256:09576a95e7daae16d39045db2d6491db74529bd121a50931689bfbd4b01fccd6
+    .agents/skills/security-audit/unit-review/instructions.md: sha256:394f9c4828d6c7f1b074663b58ec6bb1c9d05df274c9efa5f78dc116aaadfa7c
+    .agents/skills/security-audit/unit-review/lifecycle-flow.md: sha256:44303b65acc666fe09d0a1eb3259dd38f068e869646177041c5a4bd166b3947a
+    .agents/skills/security-audit/unit-review/lifecycle-inventory.md: sha256:7e5297a99f96313dd31e1cb47d3b5b31ae48ed69ca0a1d893bdc18ba8cff4183
+    .agents/skills/security-audit/unit-review/merge-units.cjs: sha256:89c7427e581bea1172b0d2cbe3d5c50145c3880457b7ff40c08405d40feda3be
+    .agents/skills/security-audit/unit-review/merge-units.test.cjs: sha256:942c66500fc09216d55e5f0f702a193e06a096a16d0cb4637e772cd3e12c4d86
+    .agents/skills/security-audit/unit-review/plan-units.cjs: sha256:0d9a123bd663868516a1fff27f804f16b4e1fc670592c58097c9641f647781dc
+    .agents/skills/security-audit/unit-review/plan-units.test.cjs: sha256:db6625492168b52b8ee7aef93643101a805ab893853034d656b93612f83eaafb
+    .agents/skills/security-audit/unit-review/variant.md: sha256:4810f5d45e6168dc23dea54c41e3c9ce8b5acd3ca1d7f87d3fac233a0e0a73b6
+    .agents/skills/security-audit/unit-review/verify.md: sha256:fb91b12e88b35866f1b6d55fb25f3c30a2e178f1599d2187776515798d5f1897
+    .agents/skills/security-audit/validate-coverage-ledger.cjs: sha256:3e7a1e27eb92dd3ae8dda796f4959e4ed907dff6ed403def7a364d972bfb8bb5
+    .agents/skills/security-audit/validate-coverage-ledger.test.cjs: sha256:d2aa108318fbdd5aac9cc836451f0a771b4c6771a14c2f365edb192dba4115a5
+    .agents/skills/security-audit/validate-findings.cjs: sha256:f66b37915410d2aa5c6106a87ef68ab7acd2dbf1177b4bd29abb10cb22eb4acf
+    .agents/skills/security-audit/validate-findings.test.cjs: sha256:61767b469ccf8cd6933d0a791f49a33d86ba079b17dce99df1355c4507a6aaac
+    .claude/skills/security-audit/AI-AND-LLM.md: sha256:0e70f2a50c43e995def852bec686f101104599644d8f9930743eecebfed31545
+    .claude/skills/security-audit/ATTACK-CLASSES.md: sha256:b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e
+    .claude/skills/security-audit/CLIENT-SIDE.md: sha256:7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a
+    .claude/skills/security-audit/CLOUD-AND-DEPLOYMENT.md: sha256:31a451fda67223aa246357dfa9d956095e9d996e0533cad33332a3db213ec4cb
+    .claude/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md: sha256:b738277d8e6916ef29f01fec895639c8e77e3357c2d03d4a739c30bba20fe3cc
+    .claude/skills/security-audit/DELEGATION.md: sha256:b2cbd1149a3ac6390f97fdd7846aa866d64ce2b4b5a5a40a2ce08bd43c0d384c
+    .claude/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md: sha256:2b2c2e34d4030b8029878c09745a204ced38f25dbc38037626ec5fad77d5fcc8
+    .claude/skills/security-audit/DIFF-REVIEW.md: sha256:72111ee3209136701da3af574419f1fbec03dcbc2bdfee6a306744b86cd5d00a
+    .claude/skills/security-audit/FRAMEWORK-DEFAULTS.md: sha256:f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667
+    .claude/skills/security-audit/HUNTING.md: sha256:bdb224331a0a28e5679b1b6f7452e86cb6858a5b66b6125dd4a03e95b2a5097d
+    .claude/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md: sha256:152ebc802fb7b8cf907a924e57e9d4eca71523a1c9ae920fab51137113e6f2a1
+    .claude/skills/security-audit/ORG-CONTEXT-TEMPLATE.md: sha256:009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e
+    .claude/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md: sha256:58473f98f70b6de1ae09d4b5f720bccd4ee96b5a0ffe795818d90cf335cdb961
+    .claude/skills/security-audit/RECONNAISSANCE.md: sha256:4ce32a57c992780aad9d31485e20566949b97921a7da64e7d35a55de18a74a12
+    .claude/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md: sha256:70eecfd82e8226d63405c6e69bff9aaba2b37069761caf0b9d94027858c89095
+    .claude/skills/security-audit/SKILL.md: sha256:aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165
+    .claude/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md: sha256:81a9548ba685b0393ecb3aadfb9a50160c6e17ed39eefb1098d252f42a99d0a7
+    .claude/skills/security-audit/THREAT-MODEL.md: sha256:a917b91fbc19a1e9cbdf2594fe26bb5c2bfda55e6240963880bbea1ed8a59ed0
+    .claude/skills/security-audit/UNIT-REVIEW.md: sha256:8d898b0a97ceb4f7ba19acd86ff47ce3184c42dfe7736f4c51e29915ff991fa8
+    .claude/skills/security-audit/VALIDATION-AND-REPORTING.md: sha256:5908818a9f7d4cf7519860a23fce6f0cc66712f98fd531ae8322e30bf38fcc07
+    .claude/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md: sha256:59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a
+    .claude/skills/security-audit/advise.cjs: sha256:b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f
+    .claude/skills/security-audit/advise.test.cjs: sha256:bab99c624b9aca4f46e28eee42b036acbbf4a53ede38dfc0f4b236e3da47c527
+    .claude/skills/security-audit/attack-classes.cjs: sha256:554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a
+    .claude/skills/security-audit/attack-classes.test.cjs: sha256:f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358
+    .claude/skills/security-audit/delegate/omp-audit-reader.md: sha256:9da7ba8b5df559508aac5af578a0a1055ea424f0c67e2f2026ab9417d3e9d117
+    .claude/skills/security-audit/delegate/omp-source.py: sha256:22d28a8cda08923a4abdeffaa9508079a053159913c6ed02c446ceb82f5804e3
+    .claude/skills/security-audit/delegate/omp-source.test.py: sha256:2554142cb5697d4d49949ffa16b27009de8872aac04c7b1583d2a2ee7c6a5085
+    .claude/skills/security-audit/delegate/run-agents.cjs: sha256:19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890
+    .claude/skills/security-audit/delegate/run-agents.test.cjs: sha256:3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758
+    .claude/skills/security-audit/deps/parsers.cjs: sha256:b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983
+    .claude/skills/security-audit/deps/scan-deps.cjs: sha256:ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35
+    .claude/skills/security-audit/deps/scan-deps.test.cjs: sha256:5037e9d4d429d4ae3a851cc8cef505123292a038ab0cb5bd6035a72416ae1442
+    .claude/skills/security-audit/diff-review/build-packet.cjs: sha256:9745989e535194a0bfcd0c3d4d92db37d46b92f29bfa12384f1337b2d7f1f1d6
+    .claude/skills/security-audit/diff-review/build-packet.test.cjs: sha256:eae65f01f05e510e9d31f4179d70a525c9acbb69b72ed2615719f6f63e5fef4b
+    .claude/skills/security-audit/diff-review/examples/github-actions.yml: sha256:d9a769f553e7bbb269ba45df34e69ca77710849ed2c5de799b7d8c9b8363037d
+    .claude/skills/security-audit/diff-review/examples/gitlab-ci.yml: sha256:f0233d5b5ba6cf7dc43a7d03097345fd718b3d1cd6a7da479af3d438a553b2ba
+    .claude/skills/security-audit/diff-review/gate.cjs: sha256:6ca9707fcf5697306c42d745af07df9b4d3622ca35e177119624b6b414251283
+    .claude/skills/security-audit/diff-review/gate.test.cjs: sha256:e42a26d6569845777868d1112fd43f363c4f38ed4c3ba041b38327e6809590aa
+    .claude/skills/security-audit/diff-review/host-contract.test.cjs: sha256:73e2ff8801d022d23040b9401d43443b4d1ceb7caf7d92d27ab3f3288c7bb224
+    .claude/skills/security-audit/diff-review/instructions.host.md: sha256:78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e
+    .claude/skills/security-audit/diff-review/instructions.md: sha256:8d9ead7b0f567ab43fe884403373b25ef6bbc102e21fc8598b6106a853c0ee5e
+    .claude/skills/security-audit/diff-review/review-schema.json: sha256:b150090710035ffd5783b436ef6b8555bc06fa1e5563e9be1cfccdb7298b6975
+    .claude/skills/security-audit/diff-review/verify.md: sha256:b58c748055c701ef046e7be920f2ca615d66b2e001c8a9e4b33f11d03ad809b9
+    .claude/skills/security-audit/examples/sparse-checkout/README.md: sha256:b01c151ba8c7e0efaaaaa35dfe1c2eb7be40a5d1d24143f3cd023970b1532912
+    .claude/skills/security-audit/examples/sparse-checkout/coverage-ledger.json: sha256:a21baea9d93b69f5b67cdd5c02d98a632aea9fcdbecfdaeb8d1b7c0f35e7c049
+    .claude/skills/security-audit/examples/sparse-checkout/create-fixture.sh: sha256:09b1940463bfff8d3e95ab47ea7ae085cac571dcb465756f7cea2e4f738aa219
+    .claude/skills/security-audit/framework-defaults.cjs: sha256:ddcf71422005095c78761b6c0cecf99d1817856775db467760d79d4189de35af
+    .claude/skills/security-audit/framework-defaults.test.cjs: sha256:b95cb48edd7b1be3a070ee40bd38b057ac69aed3337aafe45fedb9ac5a0b2b6d
+    .claude/skills/security-audit/org-context.cjs: sha256:f5d7e9a6d574ab8cfa25c38dbbfbb514f5b0fde1175842644e361e12b6f23e90
+    .claude/skills/security-audit/org-context.test.cjs: sha256:25bf6ad93944c573a2482d28896d36ddb79686eae26e90280a8dce2a10a99f58
+    .claude/skills/security-audit/prompt-parts.md: sha256:662ef53ca93fc540c87404a5cb7b622529195cd58a25dc58141e43de7c83a8b8
     .claude/skills/security-audit/report-schema.json: sha256:6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519
-    .claude/skills/security-audit/validate-coverage-ledger.cjs: sha256:2eb280bd2e33c002916f86db9b29f9edfedb6454e5db973c766290465b868ac8
-    .claude/skills/security-audit/validate-coverage-ledger.test.cjs: sha256:cfb9df26b03469a4279a70e7664a2a5434dd6f8c2c204e91f9b0aeb9dd71e648
-    .claude/skills/security-audit/validate-findings.cjs: sha256:e85f232e36bfac0f866f244da50376692d6b45c690beadcb00608b0e6c8b5283
-    .claude/skills/security-audit/validate-findings.test.cjs: sha256:b92001117a92c4161d43777a0ba2fa182a8a4d97f2304cc8c0cee5331497b73b
-  content_hash: sha256:ac796659de231c3ab76f6ee012836072bdc82928fb019199925c9062800e16c1
+    .claude/skills/security-audit/safe-git.cjs: sha256:4ce6fc80548450a47278d2d2b10ac796894830566e29754fee2a50b4b06e6953
+    .claude/skills/security-audit/safe-git.test.cjs: sha256:2d0b5cefbbe5ada4ece79de21ef0e884de7af81f0a7d3744d3c8128412ccc997
+    .claude/skills/security-audit/safe-open.cjs: sha256:96b5efcd4e8335f9662a086b494c895f21dcc00b2570e79042abae7fdb4e57f7
+    .claude/skills/security-audit/safe-open.test.cjs: sha256:2ee8ae62452fd3fbf7bf4df45b41f89878eea20fa4d2ff80c8f6c37f6d6f5187
+    .claude/skills/security-audit/scan-deps-zip.test.cjs: sha256:5a6a44048372de84365e79b4468a463c213c0136702f9e5ab6ca4448f8b7774d
+    .claude/skills/security-audit/target-files.cjs: sha256:0dc8f4b12379546389524e9404b201d0426fe44ed6e85dca563b84885af323f3
+    .claude/skills/security-audit/target-files.test.cjs: sha256:6ad5c01920fe5b6c666709f1b5b510e446e07f0710af0949f3707cbbd023a8a9
+    .claude/skills/security-audit/unit-review/candidate-rules.md: sha256:581ee6fe6c12d8a638ae218b290f97b7cab6a46b47c0b868d2cc6b1ea12f816e
+    .claude/skills/security-audit/unit-review/chain.md: sha256:56775dda67a513bc6d609f108d3f0ef1201f57c7a4b62274b0af1f6777c5c574
+    .claude/skills/security-audit/unit-review/cross-unit.cjs: sha256:bab206e5b11cb99f5f6cb69d14182be0101a61a2593369bb74bff6c1c0630302
+    .claude/skills/security-audit/unit-review/cross-unit.md: sha256:baf941b9f079a79408f2320e8487969c27011d41f152df987475e31200625e5f
+    .claude/skills/security-audit/unit-review/cross-unit.test.cjs: sha256:36900ee872948403ef6e114eb551b2408a79f80d263637a331860a948bc96ee0
+    .claude/skills/security-audit/unit-review/dep-parser.md: sha256:0fe70bb461fb95ec2f34f13e625db4085d6b4af153d4d93fc649dd0f0fd41c02
+    .claude/skills/security-audit/unit-review/entry-group.md: sha256:0041401522764a93c19f369cea00540829df946fec38a50f21263b22c26e9c83
+    .claude/skills/security-audit/unit-review/entry-inventory.md: sha256:3701c74d9263304e0497e51ca14bd534adc0fd26b8cbfce419f509fc57759ce9
+    .claude/skills/security-audit/unit-review/examples/github-actions.yml: sha256:ed284d0b5799194ff2fa9e022d64b1231b84454226852e11f16b63c4a1015f64
+    .claude/skills/security-audit/unit-review/examples/gitlab-ci.yml: sha256:e2e865a9c5ac4199b0d1d6ce35c77b3f0ceb92c94c85185e771b5644d00897ab
+    .claude/skills/security-audit/unit-review/final-report.cjs: sha256:edcd87e44d6fd3509b64083e37789233f1279596586b58436906ddc8aedb2eb5
+    .claude/skills/security-audit/unit-review/final-report.test.cjs: sha256:09576a95e7daae16d39045db2d6491db74529bd121a50931689bfbd4b01fccd6
+    .claude/skills/security-audit/unit-review/instructions.md: sha256:394f9c4828d6c7f1b074663b58ec6bb1c9d05df274c9efa5f78dc116aaadfa7c
+    .claude/skills/security-audit/unit-review/lifecycle-flow.md: sha256:44303b65acc666fe09d0a1eb3259dd38f068e869646177041c5a4bd166b3947a
+    .claude/skills/security-audit/unit-review/lifecycle-inventory.md: sha256:7e5297a99f96313dd31e1cb47d3b5b31ae48ed69ca0a1d893bdc18ba8cff4183
+    .claude/skills/security-audit/unit-review/merge-units.cjs: sha256:89c7427e581bea1172b0d2cbe3d5c50145c3880457b7ff40c08405d40feda3be
+    .claude/skills/security-audit/unit-review/merge-units.test.cjs: sha256:942c66500fc09216d55e5f0f702a193e06a096a16d0cb4637e772cd3e12c4d86
+    .claude/skills/security-audit/unit-review/plan-units.cjs: sha256:0d9a123bd663868516a1fff27f804f16b4e1fc670592c58097c9641f647781dc
+    .claude/skills/security-audit/unit-review/plan-units.test.cjs: sha256:db6625492168b52b8ee7aef93643101a805ab893853034d656b93612f83eaafb
+    .claude/skills/security-audit/unit-review/variant.md: sha256:4810f5d45e6168dc23dea54c41e3c9ce8b5acd3ca1d7f87d3fac233a0e0a73b6
+    .claude/skills/security-audit/unit-review/verify.md: sha256:fb91b12e88b35866f1b6d55fb25f3c30a2e178f1599d2187776515798d5f1897
+    .claude/skills/security-audit/validate-coverage-ledger.cjs: sha256:3e7a1e27eb92dd3ae8dda796f4959e4ed907dff6ed403def7a364d972bfb8bb5
+    .claude/skills/security-audit/validate-coverage-ledger.test.cjs: sha256:d2aa108318fbdd5aac9cc836451f0a771b4c6771a14c2f365edb192dba4115a5
+    .claude/skills/security-audit/validate-findings.cjs: sha256:f66b37915410d2aa5c6106a87ef68ab7acd2dbf1177b4bd29abb10cb22eb4acf
+    .claude/skills/security-audit/validate-findings.test.cjs: sha256:61767b469ccf8cd6933d0a791f49a33d86ba079b17dce99df1355c4507a6aaac
+  content_hash: sha256:f9591502a480a606ee0b5ae6ea23cb13df5cbe4a830d2f8008472588b7825889
 - repo_url: hirokita117/yaml-to-html-skill
   name: generate-explainer-html
   host: github.com
@@ -761,7 +1021,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:7335a95c43554eadefcf03ece639291bb0e038c398a179299e3887ffe06bd2ef
+  content_hash: sha256:0e70f2a50c43e995def852bec686f101104599644d8f9930743eecebfed31545
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/ATTACK-CLASSES.md
@@ -770,7 +1030,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:3ee4f00c6e8c9dcf6dd02dd5ac2a4ceb322e2085f3e9fbe79cf0c6330bc7ef83
+  content_hash: sha256:b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/CLIENT-SIDE.md
@@ -779,7 +1039,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:613f6b98f86083e045525c5b60154ffdab122bac35f1e05eb17488e6e453370c
+  content_hash: sha256:7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/CLOUD-AND-DEPLOYMENT.md
@@ -788,7 +1048,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:3c80f3088be22345e07b057c056d6ed99fe2b0304f794398964f7ccd5a496ca3
+  content_hash: sha256:31a451fda67223aa246357dfa9d956095e9d996e0533cad33332a3db213ec4cb
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md
@@ -797,7 +1057,16 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:307dcb3e24d292715c4a041190e7bb135646a37eb6187619ae01d000a634a4ad
+  content_hash: sha256:b738277d8e6916ef29f01fec895639c8e77e3357c2d03d4a739c30bba20fe3cc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/DELEGATION.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b2cbd1149a3ac6390f97fdd7846aa866d64ce2b4b5a5a40a2ce08bd43c0d384c
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
@@ -806,7 +1075,25 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:58eae8ee0ca6a46611c501ec5a3ab47fdff88dd7db0d8d74789bbf8bb19d8cb2
+  content_hash: sha256:2b2c2e34d4030b8029878c09745a204ced38f25dbc38037626ec5fad77d5fcc8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/DIFF-REVIEW.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:72111ee3209136701da3af574419f1fbec03dcbc2bdfee6a306744b86cd5d00a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/FRAMEWORK-DEFAULTS.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/HUNTING.md
@@ -815,7 +1102,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:71c121decea1322c47c718f6e110f1a892980bb4266bd7ac55ef043a213ade09
+  content_hash: sha256:bdb224331a0a28e5679b1b6f7452e86cb6858a5b66b6125dd4a03e95b2a5097d
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md
@@ -824,7 +1111,16 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:7c8b0dccfb35315cca2455509674d49632b2fe37e1f3aac16c1a496a7e9924a7
+  content_hash: sha256:152ebc802fb7b8cf907a924e57e9d4eca71523a1c9ae920fab51137113e6f2a1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/ORG-CONTEXT-TEMPLATE.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md
@@ -833,7 +1129,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:8b73816fa5b3697c9c40977f0c836b40f01d6e81929ff2720fe83ce089e9a619
+  content_hash: sha256:58473f98f70b6de1ae09d4b5f720bccd4ee96b5a0ffe795818d90cf335cdb961
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/RECONNAISSANCE.md
@@ -842,7 +1138,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:02ca887aca84de8ae137f1891bd2f0a54f28d3fa6da92a27f54734382b3381a2
+  content_hash: sha256:4ce32a57c992780aad9d31485e20566949b97921a7da64e7d35a55de18a74a12
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md
@@ -851,7 +1147,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:4326fab5c92a0b4c420a70196254040105cd794026562130b59bf1a6db3e4baa
+  content_hash: sha256:70eecfd82e8226d63405c6e69bff9aaba2b37069761caf0b9d94027858c89095
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/SKILL.md
@@ -860,7 +1156,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85
+  content_hash: sha256:aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md
@@ -869,7 +1165,25 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:f372e919940e335468ba1ae09f99026c3986a345f7fe26f8068f132e199f52a5
+  content_hash: sha256:81a9548ba685b0393ecb3aadfb9a50160c6e17ed39eefb1098d252f42a99d0a7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/THREAT-MODEL.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:a917b91fbc19a1e9cbdf2594fe26bb5c2bfda55e6240963880bbea1ed8a59ed0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/UNIT-REVIEW.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:8d898b0a97ceb4f7ba19acd86ff47ce3184c42dfe7736f4c51e29915ff991fa8
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/VALIDATION-AND-REPORTING.md
@@ -878,7 +1192,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:b892470cb89bb31f33403e050d4bdfbe2cdaef940ade1496fa65e32b2e129449
+  content_hash: sha256:5908818a9f7d4cf7519860a23fce6f0cc66712f98fd531ae8322e30bf38fcc07
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md
@@ -887,7 +1201,286 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:4f3066dffa23c5635859187be9b96c32f2aff29a688186b91ff0c63e47d62b5c
+  content_hash: sha256:59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/advise.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/advise.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:bab99c624b9aca4f46e28eee42b036acbbf4a53ede38dfc0f4b236e3da47c527
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/attack-classes.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/attack-classes.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/delegate/omp-audit-reader.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:9da7ba8b5df559508aac5af578a0a1055ea424f0c67e2f2026ab9417d3e9d117
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/delegate/omp-source.py
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:22d28a8cda08923a4abdeffaa9508079a053159913c6ed02c446ceb82f5804e3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/delegate/omp-source.test.py
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2554142cb5697d4d49949ffa16b27009de8872aac04c7b1583d2a2ee7c6a5085
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/delegate/run-agents.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/delegate/run-agents.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/deps/parsers.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/deps/scan-deps.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/deps/scan-deps.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:5037e9d4d429d4ae3a851cc8cef505123292a038ab0cb5bd6035a72416ae1442
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/build-packet.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:9745989e535194a0bfcd0c3d4d92db37d46b92f29bfa12384f1337b2d7f1f1d6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/build-packet.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:eae65f01f05e510e9d31f4179d70a525c9acbb69b72ed2615719f6f63e5fef4b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/examples/github-actions.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:d9a769f553e7bbb269ba45df34e69ca77710849ed2c5de799b7d8c9b8363037d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/examples/gitlab-ci.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f0233d5b5ba6cf7dc43a7d03097345fd718b3d1cd6a7da479af3d438a553b2ba
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/gate.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:6ca9707fcf5697306c42d745af07df9b4d3622ca35e177119624b6b414251283
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/gate.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:e42a26d6569845777868d1112fd43f363c4f38ed4c3ba041b38327e6809590aa
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/host-contract.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:73e2ff8801d022d23040b9401d43443b4d1ceb7caf7d92d27ab3f3288c7bb224
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/instructions.host.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:8d9ead7b0f567ab43fe884403373b25ef6bbc102e21fc8598b6106a853c0ee5e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/review-schema.json
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b150090710035ffd5783b436ef6b8555bc06fa1e5563e9be1cfccdb7298b6975
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/diff-review/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b58c748055c701ef046e7be920f2ca615d66b2e001c8a9e4b33f11d03ad809b9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/examples/sparse-checkout/README.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b01c151ba8c7e0efaaaaa35dfe1c2eb7be40a5d1d24143f3cd023970b1532912
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/examples/sparse-checkout/coverage-ledger.json
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:a21baea9d93b69f5b67cdd5c02d98a632aea9fcdbecfdaeb8d1b7c0f35e7c049
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/examples/sparse-checkout/create-fixture.sh
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:09b1940463bfff8d3e95ab47ea7ae085cac571dcb465756f7cea2e4f738aa219
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/framework-defaults.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ddcf71422005095c78761b6c0cecf99d1817856775db467760d79d4189de35af
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/framework-defaults.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b95cb48edd7b1be3a070ee40bd38b057ac69aed3337aafe45fedb9ac5a0b2b6d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/org-context.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f5d7e9a6d574ab8cfa25c38dbbfbb514f5b0fde1175842644e361e12b6f23e90
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/org-context.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:25bf6ad93944c573a2482d28896d36ddb79686eae26e90280a8dce2a10a99f58
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/prompt-parts.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:662ef53ca93fc540c87404a5cb7b622529195cd58a25dc58141e43de7c83a8b8
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/report-schema.json
@@ -899,13 +1492,265 @@ deployments:
   content_hash: sha256:6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519
 - kind: project-relative
   target: claude
+  value: .claude/skills/security-audit/safe-git.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:4ce6fc80548450a47278d2d2b10ac796894830566e29754fee2a50b4b06e6953
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/safe-git.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2d0b5cefbbe5ada4ece79de21ef0e884de7af81f0a7d3744d3c8128412ccc997
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/safe-open.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:96b5efcd4e8335f9662a086b494c895f21dcc00b2570e79042abae7fdb4e57f7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/safe-open.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2ee8ae62452fd3fbf7bf4df45b41f89878eea20fa4d2ff80c8f6c37f6d6f5187
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/scan-deps-zip.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:5a6a44048372de84365e79b4468a463c213c0136702f9e5ab6ca4448f8b7774d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/target-files.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0dc8f4b12379546389524e9404b201d0426fe44ed6e85dca563b84885af323f3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/target-files.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:6ad5c01920fe5b6c666709f1b5b510e446e07f0710af0949f3707cbbd023a8a9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/candidate-rules.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:581ee6fe6c12d8a638ae218b290f97b7cab6a46b47c0b868d2cc6b1ea12f816e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/chain.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:56775dda67a513bc6d609f108d3f0ef1201f57c7a4b62274b0af1f6777c5c574
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/cross-unit.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:bab206e5b11cb99f5f6cb69d14182be0101a61a2593369bb74bff6c1c0630302
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/cross-unit.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:baf941b9f079a79408f2320e8487969c27011d41f152df987475e31200625e5f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/cross-unit.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:36900ee872948403ef6e114eb551b2408a79f80d263637a331860a948bc96ee0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/dep-parser.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0fe70bb461fb95ec2f34f13e625db4085d6b4af153d4d93fc649dd0f0fd41c02
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/entry-group.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0041401522764a93c19f369cea00540829df946fec38a50f21263b22c26e9c83
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/entry-inventory.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:3701c74d9263304e0497e51ca14bd534adc0fd26b8cbfce419f509fc57759ce9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/examples/github-actions.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ed284d0b5799194ff2fa9e022d64b1231b84454226852e11f16b63c4a1015f64
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/examples/gitlab-ci.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:e2e865a9c5ac4199b0d1d6ce35c77b3f0ceb92c94c85185e771b5644d00897ab
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/final-report.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:edcd87e44d6fd3509b64083e37789233f1279596586b58436906ddc8aedb2eb5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/final-report.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:09576a95e7daae16d39045db2d6491db74529bd121a50931689bfbd4b01fccd6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:394f9c4828d6c7f1b074663b58ec6bb1c9d05df274c9efa5f78dc116aaadfa7c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/lifecycle-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:44303b65acc666fe09d0a1eb3259dd38f068e869646177041c5a4bd166b3947a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/lifecycle-inventory.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:7e5297a99f96313dd31e1cb47d3b5b31ae48ed69ca0a1d893bdc18ba8cff4183
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/merge-units.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:89c7427e581bea1172b0d2cbe3d5c50145c3880457b7ff40c08405d40feda3be
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/merge-units.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:942c66500fc09216d55e5f0f702a193e06a096a16d0cb4637e772cd3e12c4d86
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/plan-units.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0d9a123bd663868516a1fff27f804f16b4e1fc670592c58097c9641f647781dc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/plan-units.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:db6625492168b52b8ee7aef93643101a805ab893853034d656b93612f83eaafb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/variant.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:4810f5d45e6168dc23dea54c41e3c9ce8b5acd3ca1d7f87d3fac233a0e0a73b6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/security-audit/unit-review/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:fb91b12e88b35866f1b6d55fb25f3c30a2e178f1599d2187776515798d5f1897
+- kind: project-relative
+  target: claude
   value: .claude/skills/security-audit/validate-coverage-ledger.cjs
   runtime: null
   scope: project
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:2eb280bd2e33c002916f86db9b29f9edfedb6454e5db973c766290465b868ac8
+  content_hash: sha256:3e7a1e27eb92dd3ae8dda796f4959e4ed907dff6ed403def7a364d972bfb8bb5
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/validate-coverage-ledger.test.cjs
@@ -914,7 +1759,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:cfb9df26b03469a4279a70e7664a2a5434dd6f8c2c204e91f9b0aeb9dd71e648
+  content_hash: sha256:d2aa108318fbdd5aac9cc836451f0a771b4c6771a14c2f365edb192dba4115a5
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/validate-findings.cjs
@@ -923,7 +1768,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:e85f232e36bfac0f866f244da50376692d6b45c690beadcb00608b0e6c8b5283
+  content_hash: sha256:f66b37915410d2aa5c6106a87ef68ab7acd2dbf1177b4bd29abb10cb22eb4acf
 - kind: project-relative
   target: claude
   value: .claude/skills/security-audit/validate-findings.test.cjs
@@ -932,7 +1777,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:b92001117a92c4161d43777a0ba2fa182a8a4d97f2304cc8c0cee5331497b73b
+  content_hash: sha256:61767b469ccf8cd6933d0a791f49a33d86ba079b17dce99df1355c4507a6aaac
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu
@@ -1625,7 +2470,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:7335a95c43554eadefcf03ece639291bb0e038c398a179299e3887ffe06bd2ef
+  content_hash: sha256:0e70f2a50c43e995def852bec686f101104599644d8f9930743eecebfed31545
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/ATTACK-CLASSES.md
@@ -1634,7 +2479,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:3ee4f00c6e8c9dcf6dd02dd5ac2a4ceb322e2085f3e9fbe79cf0c6330bc7ef83
+  content_hash: sha256:b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/CLIENT-SIDE.md
@@ -1643,7 +2488,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:613f6b98f86083e045525c5b60154ffdab122bac35f1e05eb17488e6e453370c
+  content_hash: sha256:7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md
@@ -1652,7 +2497,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:3c80f3088be22345e07b057c056d6ed99fe2b0304f794398964f7ccd5a496ca3
+  content_hash: sha256:31a451fda67223aa246357dfa9d956095e9d996e0533cad33332a3db213ec4cb
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md
@@ -1661,7 +2506,16 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:307dcb3e24d292715c4a041190e7bb135646a37eb6187619ae01d000a634a4ad
+  content_hash: sha256:b738277d8e6916ef29f01fec895639c8e77e3357c2d03d4a739c30bba20fe3cc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/DELEGATION.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b2cbd1149a3ac6390f97fdd7846aa866d64ce2b4b5a5a40a2ce08bd43c0d384c
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md
@@ -1670,7 +2524,25 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:58eae8ee0ca6a46611c501ec5a3ab47fdff88dd7db0d8d74789bbf8bb19d8cb2
+  content_hash: sha256:2b2c2e34d4030b8029878c09745a204ced38f25dbc38037626ec5fad77d5fcc8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/DIFF-REVIEW.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:72111ee3209136701da3af574419f1fbec03dcbc2bdfee6a306744b86cd5d00a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/FRAMEWORK-DEFAULTS.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/HUNTING.md
@@ -1679,7 +2551,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:71c121decea1322c47c718f6e110f1a892980bb4266bd7ac55ef043a213ade09
+  content_hash: sha256:bdb224331a0a28e5679b1b6f7452e86cb6858a5b66b6125dd4a03e95b2a5097d
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md
@@ -1688,7 +2560,16 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:7c8b0dccfb35315cca2455509674d49632b2fe37e1f3aac16c1a496a7e9924a7
+  content_hash: sha256:152ebc802fb7b8cf907a924e57e9d4eca71523a1c9ae920fab51137113e6f2a1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/ORG-CONTEXT-TEMPLATE.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md
@@ -1697,7 +2578,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:8b73816fa5b3697c9c40977f0c836b40f01d6e81929ff2720fe83ce089e9a619
+  content_hash: sha256:58473f98f70b6de1ae09d4b5f720bccd4ee96b5a0ffe795818d90cf335cdb961
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/RECONNAISSANCE.md
@@ -1706,7 +2587,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:02ca887aca84de8ae137f1891bd2f0a54f28d3fa6da92a27f54734382b3381a2
+  content_hash: sha256:4ce32a57c992780aad9d31485e20566949b97921a7da64e7d35a55de18a74a12
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md
@@ -1715,7 +2596,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:4326fab5c92a0b4c420a70196254040105cd794026562130b59bf1a6db3e4baa
+  content_hash: sha256:70eecfd82e8226d63405c6e69bff9aaba2b37069761caf0b9d94027858c89095
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/SKILL.md
@@ -1724,7 +2605,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85
+  content_hash: sha256:aaa50f472a339eb6ee810d9f7e6fb695f93c0c33bb426b816e2de62dc1445165
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md
@@ -1733,7 +2614,25 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:f372e919940e335468ba1ae09f99026c3986a345f7fe26f8068f132e199f52a5
+  content_hash: sha256:81a9548ba685b0393ecb3aadfb9a50160c6e17ed39eefb1098d252f42a99d0a7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/THREAT-MODEL.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:a917b91fbc19a1e9cbdf2594fe26bb5c2bfda55e6240963880bbea1ed8a59ed0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/UNIT-REVIEW.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:8d898b0a97ceb4f7ba19acd86ff47ce3184c42dfe7736f4c51e29915ff991fa8
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/VALIDATION-AND-REPORTING.md
@@ -1742,7 +2641,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:b892470cb89bb31f33403e050d4bdfbe2cdaef940ade1496fa65e32b2e129449
+  content_hash: sha256:5908818a9f7d4cf7519860a23fce6f0cc66712f98fd531ae8322e30bf38fcc07
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md
@@ -1751,7 +2650,286 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:4f3066dffa23c5635859187be9b96c32f2aff29a688186b91ff0c63e47d62b5c
+  content_hash: sha256:59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/advise.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b4f5dc2c42fd1cd06f7e1c9a57f9bf21d5aef1c0929761101ff45822e7a60b7f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/advise.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:bab99c624b9aca4f46e28eee42b036acbbf4a53ede38dfc0f4b236e3da47c527
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/attack-classes.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:554f5222b43f1bbb61dea86839977980f07cf08408cd8963eab6d80b7c9e311a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/attack-classes.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f8eeebf21bc7876593c0e6dfdca09114832c22144914ac8c601223f80eb29358
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/delegate/omp-audit-reader.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:9da7ba8b5df559508aac5af578a0a1055ea424f0c67e2f2026ab9417d3e9d117
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/delegate/omp-source.py
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:22d28a8cda08923a4abdeffaa9508079a053159913c6ed02c446ceb82f5804e3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/delegate/omp-source.test.py
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2554142cb5697d4d49949ffa16b27009de8872aac04c7b1583d2a2ee7c6a5085
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/delegate/run-agents.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:19ba4757ea22a7c2ec505e7f028da8bd7be28dd27db1fd26e78f771a5744d890
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/delegate/run-agents.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:3bb7a73af5bd669e620edde7ba4883eccf6c8fbfb9db8222d868f07a5f0bf758
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/deps/parsers.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b714c5e48254a6db8e82f7a0f41362c479eb7b80510b30e2da5c4d608a4ec983
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/deps/scan-deps.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ac466089d711252b5786076a1e667d0b754948e63bffcb0f35074a8638c2be35
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/deps/scan-deps.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:5037e9d4d429d4ae3a851cc8cef505123292a038ab0cb5bd6035a72416ae1442
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/build-packet.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:9745989e535194a0bfcd0c3d4d92db37d46b92f29bfa12384f1337b2d7f1f1d6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/build-packet.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:eae65f01f05e510e9d31f4179d70a525c9acbb69b72ed2615719f6f63e5fef4b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/examples/github-actions.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:d9a769f553e7bbb269ba45df34e69ca77710849ed2c5de799b7d8c9b8363037d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/examples/gitlab-ci.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f0233d5b5ba6cf7dc43a7d03097345fd718b3d1cd6a7da479af3d438a553b2ba
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/gate.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:6ca9707fcf5697306c42d745af07df9b4d3622ca35e177119624b6b414251283
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/gate.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:e42a26d6569845777868d1112fd43f363c4f38ed4c3ba041b38327e6809590aa
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/host-contract.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:73e2ff8801d022d23040b9401d43443b4d1ceb7caf7d92d27ab3f3288c7bb224
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/instructions.host.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:8d9ead7b0f567ab43fe884403373b25ef6bbc102e21fc8598b6106a853c0ee5e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/review-schema.json
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b150090710035ffd5783b436ef6b8555bc06fa1e5563e9be1cfccdb7298b6975
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/diff-review/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b58c748055c701ef046e7be920f2ca615d66b2e001c8a9e4b33f11d03ad809b9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/examples/sparse-checkout/README.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b01c151ba8c7e0efaaaaa35dfe1c2eb7be40a5d1d24143f3cd023970b1532912
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/examples/sparse-checkout/coverage-ledger.json
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:a21baea9d93b69f5b67cdd5c02d98a632aea9fcdbecfdaeb8d1b7c0f35e7c049
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/examples/sparse-checkout/create-fixture.sh
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:09b1940463bfff8d3e95ab47ea7ae085cac571dcb465756f7cea2e4f738aa219
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/framework-defaults.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ddcf71422005095c78761b6c0cecf99d1817856775db467760d79d4189de35af
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/framework-defaults.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:b95cb48edd7b1be3a070ee40bd38b057ac69aed3337aafe45fedb9ac5a0b2b6d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/org-context.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:f5d7e9a6d574ab8cfa25c38dbbfbb514f5b0fde1175842644e361e12b6f23e90
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/org-context.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:25bf6ad93944c573a2482d28896d36ddb79686eae26e90280a8dce2a10a99f58
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/prompt-parts.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:662ef53ca93fc540c87404a5cb7b622529195cd58a25dc58141e43de7c83a8b8
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/report-schema.json
@@ -1763,13 +2941,265 @@ deployments:
   content_hash: sha256:6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519
 - kind: project-relative
   target: codex
+  value: .agents/skills/security-audit/safe-git.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:4ce6fc80548450a47278d2d2b10ac796894830566e29754fee2a50b4b06e6953
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/safe-git.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2d0b5cefbbe5ada4ece79de21ef0e884de7af81f0a7d3744d3c8128412ccc997
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/safe-open.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:96b5efcd4e8335f9662a086b494c895f21dcc00b2570e79042abae7fdb4e57f7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/safe-open.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:2ee8ae62452fd3fbf7bf4df45b41f89878eea20fa4d2ff80c8f6c37f6d6f5187
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/scan-deps-zip.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:5a6a44048372de84365e79b4468a463c213c0136702f9e5ab6ca4448f8b7774d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/target-files.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0dc8f4b12379546389524e9404b201d0426fe44ed6e85dca563b84885af323f3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/target-files.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:6ad5c01920fe5b6c666709f1b5b510e446e07f0710af0949f3707cbbd023a8a9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/candidate-rules.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:581ee6fe6c12d8a638ae218b290f97b7cab6a46b47c0b868d2cc6b1ea12f816e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/chain.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:56775dda67a513bc6d609f108d3f0ef1201f57c7a4b62274b0af1f6777c5c574
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/cross-unit.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:bab206e5b11cb99f5f6cb69d14182be0101a61a2593369bb74bff6c1c0630302
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/cross-unit.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:baf941b9f079a79408f2320e8487969c27011d41f152df987475e31200625e5f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/cross-unit.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:36900ee872948403ef6e114eb551b2408a79f80d263637a331860a948bc96ee0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/dep-parser.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0fe70bb461fb95ec2f34f13e625db4085d6b4af153d4d93fc649dd0f0fd41c02
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/entry-group.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0041401522764a93c19f369cea00540829df946fec38a50f21263b22c26e9c83
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/entry-inventory.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:3701c74d9263304e0497e51ca14bd534adc0fd26b8cbfce419f509fc57759ce9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/examples/github-actions.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:ed284d0b5799194ff2fa9e022d64b1231b84454226852e11f16b63c4a1015f64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/examples/gitlab-ci.yml
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:e2e865a9c5ac4199b0d1d6ce35c77b3f0ceb92c94c85185e771b5644d00897ab
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/final-report.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:edcd87e44d6fd3509b64083e37789233f1279596586b58436906ddc8aedb2eb5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/final-report.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:09576a95e7daae16d39045db2d6491db74529bd121a50931689bfbd4b01fccd6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/instructions.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:394f9c4828d6c7f1b074663b58ec6bb1c9d05df274c9efa5f78dc116aaadfa7c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/lifecycle-flow.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:44303b65acc666fe09d0a1eb3259dd38f068e869646177041c5a4bd166b3947a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/lifecycle-inventory.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:7e5297a99f96313dd31e1cb47d3b5b31ae48ed69ca0a1d893bdc18ba8cff4183
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/merge-units.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:89c7427e581bea1172b0d2cbe3d5c50145c3880457b7ff40c08405d40feda3be
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/merge-units.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:942c66500fc09216d55e5f0f702a193e06a096a16d0cb4637e772cd3e12c4d86
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/plan-units.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:0d9a123bd663868516a1fff27f804f16b4e1fc670592c58097c9641f647781dc
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/plan-units.test.cjs
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:db6625492168b52b8ee7aef93643101a805ab893853034d656b93612f83eaafb
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/variant.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:4810f5d45e6168dc23dea54c41e3c9ce8b5acd3ca1d7f87d3fac233a0e0a73b6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/security-audit/unit-review/verify.md
+  runtime: null
+  scope: project
+  owners:
+  - cloudflare/security-audit-skill/skills/security-audit
+  active_owner: cloudflare/security-audit-skill/skills/security-audit
+  content_hash: sha256:fb91b12e88b35866f1b6d55fb25f3c30a2e178f1599d2187776515798d5f1897
+- kind: project-relative
+  target: codex
   value: .agents/skills/security-audit/validate-coverage-ledger.cjs
   runtime: null
   scope: project
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:2eb280bd2e33c002916f86db9b29f9edfedb6454e5db973c766290465b868ac8
+  content_hash: sha256:3e7a1e27eb92dd3ae8dda796f4959e4ed907dff6ed403def7a364d972bfb8bb5
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/validate-coverage-ledger.test.cjs
@@ -1778,7 +3208,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:cfb9df26b03469a4279a70e7664a2a5434dd6f8c2c204e91f9b0aeb9dd71e648
+  content_hash: sha256:d2aa108318fbdd5aac9cc836451f0a771b4c6771a14c2f365edb192dba4115a5
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/validate-findings.cjs
@@ -1787,7 +3217,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:e85f232e36bfac0f866f244da50376692d6b45c690beadcb00608b0e6c8b5283
+  content_hash: sha256:f66b37915410d2aa5c6106a87ef68ab7acd2dbf1177b4bd29abb10cb22eb4acf
 - kind: project-relative
   target: codex
   value: .agents/skills/security-audit/validate-findings.test.cjs
@@ -1796,7 +3226,7 @@ deployments:
   owners:
   - cloudflare/security-audit-skill/skills/security-audit
   active_owner: cloudflare/security-audit-skill/skills/security-audit
-  content_hash: sha256:b92001117a92c4161d43777a0ba2fa182a8a4d97f2304cc8c0cee5331497b73b
+  content_hash: sha256:61767b469ccf8cd6933d0a791f49a33d86ba079b17dce99df1355c4507a6aaac
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu

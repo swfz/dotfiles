@@ -14,7 +14,7 @@ dependencies:
     - mattpocock/skills/skills/productivity/grilling#d1478fcb140db0b93c0c8df17bcfd311844749d0 # v1.3.2
     - vercel-labs/skills/skills/find-skills#5a6667828c196eb777dd1dc55189464b6f08a333 # v1.11.0
     - nanaism/yomiyasu/skills/yomiyasu#f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b # v3.5.1
-    - cloudflare/security-audit-skill/skills/security-audit#c1c8a8c1471069fb0e188eeaff69b8e8db6564a8 # main
+    - cloudflare/security-audit-skill/skills/security-audit#ff8913ca900023b4b50b7d0db54fb9c321d7d29f # main
     - hirokita117/yaml-to-html-skill/skills/generate-explainer-yaml#98667e80b260855af15d1cdc2c8e8395dbb3dd33 # v0.3.0
     - hirokita117/yaml-to-html-skill/skills/generate-explainer-html#98667e80b260855af15d1cdc2c8e8395dbb3dd33 # v0.3.0
     - mizchi/skills/empirical-prompt-tuning#ab4eb2f7a92a13fb37c225ab427f2f492143ace1 # main
