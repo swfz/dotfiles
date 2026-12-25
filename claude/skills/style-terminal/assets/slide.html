@@ -129,6 +129,21 @@
   .roadmap .tree li { font-size: 1.95cqw; margin: .2cqh 0; }
   .roadmap .tree ul li { font-size: 1.8cqw; }
 
+  /* --- 図の部品 (形は base.css。ここは大きさだけ。16:9 で縮むので横スクロールにはしない) --- */
+  .flow, .timeline { --fig-u: 2.35cqw; --title-fg: #eef2f5; --strong: #aeb9c4; --branch-bg: #38465a; --branch-fg: #cfd8e0; margin: 0; }
+  .flow { --fig-u: 2.15cqw; --flow-min: 0px; --flow-gap: 9cqw; }
+  .flow-scroll { overflow: visible; border: 0; }
+  .flow-map { padding: 0; }
+  .flow-map--over { padding-top: 5cqw; }
+  .flow-zone { gap: 3cqw; }
+  .flow-zone-name { margin-bottom: -1.3cqw; }
+  .flow-node > .tag, .flow-no { font-size: 1.8cqw; }
+  .flow-lines path { stroke-width: .24cqw; }
+  .flow-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 2.4cqw; }
+  .flow-steps section { grid-column: 1 / -1; }
+  .timeline { --tl-min: 0px; overflow: visible; margin-top: 2cqh; }
+  .timeline-head small { white-space: nowrap; }
+
   /* --- ステータスライン (powerline / lightline 風) --- */
   .status {
     flex: 0 0 auto;
@@ -296,6 +311,7 @@
     body { overflow: visible; }
     .slide { display: flex !important; height: auto; page-break-after: always; }
     .pane, .toast { display: none !important; }
+    .flow-map { width: auto; zoom: 1; }   /* 矢印は % で置いてあるので、図ごと縮めなくてよい */
   }
 </style>
 
@@ -487,7 +503,211 @@
     </div>
   </section>
 
+  <!-- ============ データフロー図 (1 枚に流れは 1 本。名称は架空のサンプル) ============ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="win-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="win-title">swfz@mac: <b>~/talks/duckdb</b> — zsh</span>
+      </div>
+      <div class="win-body">
+        <h2 class="head">データの流れ</h2>
+        <div class="flow">
+          <div class="flow-scroll" role="group" aria-label="売上の集計の流れ。右の出どころから左の使う人へ流れる">
+            <div class="flow-map">
+              <div class="flow-col">
+                <div class="flow-zone"><p class="flow-zone-name">使う人</p>
+                  <div class="flow-node" data-id="manager"><b>店長</b>着地を見る</div>
+                </div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-zone"><p class="flow-zone-name">集計</p>
+                  <div class="flow-node" data-id="sales"><span class="tag">自動</span><b>売上レポート</b>店舗 × 日</div>
+                </div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-zone"><p class="flow-zone-name">出どころ</p>
+                  <div class="flow-node" data-id="orders"><b>注文の CSV</b>1 行 = 1 注文</div>
+                  <div class="flow-node" data-id="budget"><b>年間予算</b>シートに手入力</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 矢印と番号は、この一覧から作られる -->
+          <div class="flow-steps">
+            <section data-flow="1"><ol>
+              <li data-from="orders" data-to="sales">日ごとに合計する</li>
+              <li data-from="budget" data-to="sales">予算と比べる</li>
+              <li data-from="sales" data-to="manager">毎朝見せる</li></ol></section>
+          </div>
+        </div>
+      </div>
+      <div class="status">
+        <span class="seg seg--mode">NORMAL</span>
+        <span class="seg seg--branch">git:main</span>
+        <span class="seg seg--file">flow.md</span>
+        <span class="seg seg--spring"></span>
+        <span class="seg seg--info">markdown &nbsp; duckdb</span>
+        <span class="seg seg--count"><span class="pageno">7</span>/12</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ タイムライン (行 = 項目、列 = 月。名称は架空のサンプル) ============ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="win-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="win-title">swfz@mac: <b>~/talks/duckdb</b> — zsh</span>
+      </div>
+      <div class="win-body">
+        <h2 class="head">時期による違い</h2>
+        <div class="timeline" role="group" aria-label="2027年の、項目ごとに使う資料">
+          <div class="timeline-grid" style="--cols:12">
+            <ol class="timeline-head"><li><small>2027年</small>1月</li><li>2月</li><li>3月</li><li>4月</li><li>5月</li><li>6月</li><li>7月</li><li aria-current="date">8月</li><li>9月</li><li>10月</li><li>11月</li><li>12月</li></ol>
+            <div class="timeline-row" data-tone="1"><p class="timeline-name">売上の目標</p>
+              <div class="timeline-bar" style="--from:1;--to:6"><span>年初の計画表<small>1〜6月</small></span></div>
+              <div class="timeline-bar" style="--from:7;--to:12"><span>見直し後の計画表<small>7〜12月</small></span></div></div>
+            <div class="timeline-row" data-tone="2"><p class="timeline-name">売上の実績</p>
+              <div class="timeline-bar" style="--from:1;--to:3"><span>手書きの日報<small>1〜3月</small></span></div>
+              <div class="timeline-bar" style="--from:4;--to:7"><span>注文の CSV<small>4〜7月</small></span></div>
+              <div class="timeline-bar timeline-bar--open" style="--from:8;--to:12"><span>まだ無い<small>8〜12月</small></span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="status">
+        <span class="seg seg--mode">NORMAL</span>
+        <span class="seg seg--branch">git:main</span>
+        <span class="seg seg--file">timeline.md</span>
+        <span class="seg seg--spring"></span>
+        <span class="seg seg--info">markdown &nbsp; duckdb</span>
+        <span class="seg seg--count"><span class="pageno">7</span>/12</span>
+      </div>
+    </div>
+  </section>
+
 </div>
+
+<script>
+  // ===== データフロー図 (document / slide / proposal で同じ写し) =====
+  // データフロー図: .flow-steps の一覧から、番号・矢印・切り替えボタンを作る。
+  // .flow が無ければ何もしない。図を使わないならこの節ごと消してよい
+  document.querySelectorAll('.flow').forEach((flow) => {
+    const map = flow.querySelector('.flow-map'), filter = flow.querySelector('.flow-filter');
+    const nodes = new Map([...map.querySelectorAll('.flow-node')].map((n) => [n.dataset.id, n]));
+    const cols = [...map.querySelectorAll('.flow-col')];
+    const colOf = (id) => cols.findIndex((c) => c.contains(nodes.get(id)));
+    const groups = [...map.querySelectorAll('.flow-group')].map((el) => ({ el, ids: el.dataset.nodes.split(/\s+/).filter((id) => nodes.has(id)) }));
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const badge = (f, no) => { const b = make('span', { className: 'flow-no', textContent: no }); b.dataset.flow = f; return b; };
+    const edges = [];
+    const sections = [...flow.querySelectorAll('.flow-steps section')];
+    sections.forEach((sec) => {
+      const f = sec.dataset.flow;
+      sec.querySelectorAll('li').forEach((li, i) => {
+        const { from, to, via } = li.dataset, no = sections.length > 1 ? `${f}-${i + 1}` : `${i + 1}`;
+        if (!nodes.has(from) || !nodes.has(to)) { console.error(`DataFlow: ${no} の data-from / data-to に当たる箱が無い`); return; }
+        const text = make('span'); text.append(...li.childNodes); li.append(badge(f, no), text);
+        const tag = map.appendChild(badge(f, no)); tag.setAttribute('aria-hidden', 'true');
+        edges.push({ f, via, from, to, tag });
+      });
+    });
+    if (edges.some((e) => e.via === 'over')) map.classList.add('flow-map--over');
+
+    // 切り替えボタン
+    const select = (f) => {
+      const on = new Set(edges.filter((e) => e.f === f).flatMap((e) => [e.from, e.to]));
+      nodes.forEach((n, id) => n.classList.toggle('is-off', f !== undefined && !on.has(id)));
+      flow.querySelectorAll('.flow-lines g, .flow-map > .flow-no, .flow-steps section').forEach((x) => x.classList.toggle('is-off', f !== undefined && x.dataset.flow !== f));
+      groups.forEach((g) => g.el.classList.toggle('is-off', f !== undefined && !g.ids.some((id) => on.has(id))));
+      [...(filter?.children ?? [])].forEach((b) => b.setAttribute('aria-pressed', b.dataset.flow === f));
+    };
+    const button = (f, name, action) => {
+      const b = make('button', { type: 'button', onclick: () => select(f) }), t = make('span');
+      if (f !== undefined) { b.dataset.flow = f; b.append(badge(f, f)); }
+      if (action) t.append(name);
+      t.append(make('b', { textContent: action || name })); b.append(t); return b;
+    };
+    filter?.replaceChildren(button(undefined, 'すべて'), ...sections.map((s) => {
+      const h = s.querySelector('h4'); return button(s.dataset.flow, h.firstChild.textContent.trim(), h.querySelector('small')?.textContent);
+    }));
+
+    // 矢印。箱の実際の位置から計算するので、座標は書かない
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'flow-lines'); svg.setAttribute('aria-hidden', 'true'); map.append(svg);
+    const draw = () => {
+      if (!map.offsetWidth) return;                              // 表示されていない間は測れない。表示されたら ResizeObserver が呼ぶ
+      const k = parseFloat(getComputedStyle(flow).fontSize) / 14.08;   // 図の大きさ (ドキュメントが 1)
+      map.style.setProperty('--flow-w', `${map.offsetWidth}px`); map.style.setProperty('--flow-zoom', Math.min(1, 660 / map.offsetWidth));   // 印刷用
+      svg.setAttribute('viewBox', `0 0 ${map.offsetWidth} ${map.offsetHeight}`); svg.setAttribute('preserveAspectRatio', 'none');
+      const X = (v) => `${v / map.offsetWidth * 100}%`, Y = (v) => `${v / map.offsetHeight * 100}%`;   // 描いた後に全体が縮んでもずれないように % で置く
+      const o = map.getBoundingClientRect(), mid = (b) => (b.t + b.b) / 2, cx = (b) => (b.l + b.r) / 2;
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }; };
+      const ports = new Map(), gaps = new Map(), push = (m, k, v) => m.set(k, [...(m.get(k) ?? []), v]);
+      edges.forEach((e) => {
+        e.a = box(nodes.get(e.from)); e.z = box(nodes.get(e.to)); e.ca = colOf(e.from); e.cz = colOf(e.to);
+        e.kind = e.via === 'over' ? 'over' : e.ca === e.cz ? 'same' : 'side';
+        if (e.kind !== 'side') return;
+        e.left = e.cz < e.ca;                                  // 左向きの矢印か
+        push(ports, `${e.from}/${e.left ? 'l' : 'r'}`, { e, end: 'a', other: mid(e.z) });
+        push(ports, `${e.to}/${e.left ? 'r' : 'l'}`, { e, end: 'z', other: mid(e.a) });
+      });
+      // 同じ辺から出入りする矢印は、相手の高さの順に等間隔で並べる
+      ports.forEach((list) => list.sort((p, q) => p.other - q.other).forEach(({ e, end }, i) => {
+        const b = e[end]; e[`y${end}`] = b.t + (b.b - b.t) * (i + 1) / (list.length + 1); e[`n${end}`] = list.length;
+      }));
+      edges.filter((e) => e.kind === 'side').forEach((e) => {
+        // 片側に矢印が 1 本だけなら、相手の高さに寄せてまっすぐにする
+        const fits = (y, b) => y > b.t + 10 * k && y < b.b - 10 * k;
+        if (e.na === 1 && fits(e.yz, e.a)) e.ya = e.yz; else if (e.nz === 1 && fits(e.ya, e.z)) e.yz = e.ya;
+        if (Math.abs(e.ya - e.yz) > 1) push(gaps, e.left ? e.cz : e.cz - 1, e);
+      });
+      // 列の間を縦に通る線は、横にずらす。上へ曲がる組と下へ曲がる組に分け、互いの横線に重ならない順に並べる
+      const up = (e) => e.yz < e.ya, order = (e) => (up(e) === e.left ? -e.yz : e.yz);
+      gaps.forEach((list, k) => {
+        const L = box(cols[k]).r, R = box(cols[k + 1]).l;
+        list.sort((p, q) => up(q) - up(p) || order(p) - order(q)).forEach((e, i) => { e.x = L + (R - L) * (i + 1) / (list.length + 1); });
+      });
+      // コンテナ。囲む箱の外側に余白を取って置く
+      groups.forEach(({ el, ids }) => {
+        if (!ids.length) { console.error('DataFlow: .flow-group の data-nodes に当たる箱が無い'); return; }
+        const b = ids.map((id) => box(nodes.get(id))), min = (k) => Math.min(...b.map((v) => v[k])), max = (k) => Math.max(...b.map((v) => v[k]));
+        const g = { l: min('l') - 10 * k, r: max('r') + 10 * k, t: min('t') - 16 * k, b: max('b') + 10 * k };
+        nodes.forEach((n, id) => { const v = box(n); if (!ids.includes(id) && v.l < g.r && v.r > g.l && v.t < g.b && v.b > g.t) console.error(`DataFlow: コンテナに関係のない箱 ${id} が入っている`); });
+        Object.assign(el.style, { left: X(g.l), top: Y(g.t), width: X(g.r - g.l), height: Y(g.b - g.t) });
+      });
+      svg.replaceChildren(...edges.map((e) => {
+        const { a, z } = e; let p, tag;
+        if (e.kind === 'side') {
+          const x1 = e.left ? a.l : a.r, x2 = e.left ? z.r : z.l;
+          const bent = Math.abs(e.ya - e.yz) > 1;
+          p = bent ? [[x1, e.ya], [e.x, e.ya], [e.x, e.yz], [x2, e.yz]] : [[x1, e.ya], [x2, e.yz]];
+          tag = [bent ? e.x : (x1 + x2) / 2, (e.ya + e.yz) / 2];
+        } else if (e.kind === 'same') {
+          const down = z.t > a.b, x = cx(a);
+          p = [[x, down ? a.b : a.t], [x, down ? z.t : z.b]]; tag = [x, (p[0][1] + p[1][1]) / 2];
+        } else {                                               // 列をまたぐ矢印。図の上の余白を通す
+          p = [[cx(a), a.t], [cx(a), 22 * k], [cx(z), 22 * k], [cx(z), z.t]]; tag = [(cx(a) + cx(z)) / 2, 22 * k];
+        }
+        const [q, t] = p.slice(-2), dx = Math.sign(Math.round(t[0] - q[0])), dy = Math.sign(Math.round(t[1] - q[1])), H = 9 * k, W = 5.5 * k;
+        const g = document.createElementNS(NS, 'g'), line = document.createElementNS(NS, 'path'), head = document.createElementNS(NS, 'polygon');
+        const base = [t[0] - dx * H, t[1] - dy * H];
+        g.dataset.flow = e.f; g.classList.toggle('is-off', e.tag.classList.contains('is-off'));
+        line.setAttribute('d', `M${[...p.slice(0, -1), base].map((v) => v.join(' ')).join('L')}`);
+        head.setAttribute('points', [t, [base[0] + dy * W, base[1] + dx * W], [base[0] - dy * W, base[1] - dx * W]].map((v) => v.join(',')).join(' '));
+        e.tag.style.left = X(tag[0]); e.tag.style.top = Y(tag[1]);
+        g.append(line, head); return g;
+      }));
+    };
+    // スライドは表示中の 1 枚以外が display: none。印刷では一度も開いていない枚も並ぶので、最初に一瞬だけ表示して描いておく
+    const slide = flow.closest('.slide'), hidden = slide && !map.offsetWidth;
+    if (hidden) slide.style.display = 'flex';
+    select(undefined); draw();
+    if (hidden) slide.style.display = '';
+    const ro = new ResizeObserver(draw); ro.observe(map); nodes.forEach((n) => ro.observe(n));
+  });
+  // ===== データフロー図 ここまで =====
+</script>
 
 <script>
   /* ============================================================

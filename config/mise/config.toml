@@ -3,11 +3,11 @@ node = '26.15.1'
 ruby = '4.0.10'
 go = '1.27.5'
 gcloud = 'latest'
-awscli = '2.44.1'
+awscli = '2.44.3'
 deno = 'latest'
 jq = '1.8.2'
 bat = '0.27.0'
-delta = '0.23.0'
+delta = '0.24.0'
 terraform = '1.17.3'
 # 3.12.12はgcloudのCLOUDSDK_PYTHON用(gcloudは新しいpythonをサポートしないため別で保持する)
 python = ['3.14.8', '3.12.12']
@@ -54,11 +54,11 @@ sqlite = 'latest'
 "github:k1LoW/mo" = "latest"
 "github:sxyazi/yazi" = "latest"
 ffmpeg = "latest"
-gh = "2.107.0"
+gh = "2.108.0"
 rclone = "latest"
 lefthook = "latest"
 golangci-lint = "2.16.0"
-"gitlab:gitlab-org/cli" = "v1.139.0"
+"gitlab:gitlab-org/cli" = "v1.140.0"
 
 # terminal-browser(zenbu-labs/terminal-browser)は registry にも GitHub Releases にも無いため、公式インストーラと同じ配布元から http バックエンドで取る。
 # バージョンと checksum は https://terminal-browser.sh/install の PLATFORMS に合わせる(latest は解決できないので固定)。
