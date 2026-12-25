@@ -131,7 +131,7 @@
 
   /* --- 図の部品 (形は base.css。ここは大きさだけ。16:9 で縮むので横スクロールにはしない) --- */
   .flow, .timeline { --fig-u: 2.35cqw; --title-fg: #eef2f5; --strong: #aeb9c4; --branch-bg: #38465a; --branch-fg: #cfd8e0; margin: 0; }
-  .flow { --fig-u: 2.15cqw; --flow-min: 0px; --flow-gap: 9cqw; }
+  .flow { --fig-u: 2.15cqw; --flow-min: 0px; --flow-gap: 9cqw; margin-top: 2cqh; }
   .flow-scroll { overflow: visible; border: 0; }
   .flow-map { padding: 0; }
   .flow-map--over { padding-top: 5cqw; }
@@ -139,6 +139,7 @@
   .flow-zone-name { margin-bottom: -1.3cqw; }
   .flow-node > .tag, .flow-no { font-size: 1.8cqw; }
   .flow-lines path { stroke-width: .24cqw; }
+  .flow-steps { margin-top: 1.1cqw; }
   .flow-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 2.4cqw; }
   .flow-steps section { grid-column: 1 / -1; }
   .timeline { --tl-min: 0px; overflow: visible; margin-top: 2cqh; }
