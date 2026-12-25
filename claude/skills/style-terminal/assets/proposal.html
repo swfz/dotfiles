@@ -580,7 +580,7 @@
   @media print { .timeline { --tl-min: 0px; overflow: visible; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   /* ===== 図の部品 ここまで ===== */
   .flow, .timeline {   /* 図の部品が使う変数名を、この資料の変数に読み替える */
-    --fg: var(--ink); --title-fg: var(--ink); --strong: var(--muted); --win: var(--sheet); --branch-bg: var(--wash); --branch-fg: var(--accent-deep);
+    --fg: var(--ink); --title-fg: var(--ink); --strong: var(--muted); --win: var(--sheet); --branch-bg: color-mix(in srgb, var(--muted) 18%, var(--sheet)); --branch-fg: var(--ink);
   }
 
   /* ============ テーブル (天地の強罫 + 横罫のみ。縦罫は引かない) ============ */
