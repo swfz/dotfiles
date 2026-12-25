@@ -253,111 +253,6 @@
     .roadmap .tree, .roadmap-phase:first-child .tree { margin-top: .5em; padding: 0 .3em .3em 1em; }
   }
 
-  /* --- DataFlow (データフロー図。枠で囲んだ箱と番号つきの矢印。流れを選ぶと、関係しない箱と矢印が薄くなる) ---
-     矢印・番号・ボタンは末尾の <script> が .flow-steps の内容から作る。ここは見た目だけ */
-  .flow { --flow-min: 860px; --flow-gap: 84px; margin: 0 0 1rem; font-size: .88rem; line-height: 1.6; color: var(--fg); }
-  .flow [data-flow="0"] { --fc: var(--muted); }    /* 0 = 定期の取り込みや予備の経路。破線になる */
-  .flow [data-flow="1"] { --fc: var(--series-1); } .flow [data-flow="2"] { --fc: var(--series-2); }
-  .flow [data-flow="3"] { --fc: var(--series-3); } .flow [data-flow="4"] { --fc: var(--series-4); }
-  .flow [data-flow="5"] { --fc: var(--series-5); } .flow [data-flow="6"] { --fc: var(--series-6); }
-  .flow-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
-  .flow-filter button {
-    display: flex; align-items: center; gap: .6em; min-height: 44px; padding: .3rem .9rem .3rem .6rem; cursor: pointer;
-    font: inherit; line-height: 1.35; text-align: left; color: var(--fg); background: var(--win);
-    border: 2px solid var(--fc, var(--muted)); border-radius: 5px;
-  }
-  .flow-filter button[data-flow="0"] { border-style: dashed; }
-  .flow-filter button:not([data-flow]) { padding-inline: 1rem; }
-  .flow-filter button b { display: block; color: var(--title-fg); }
-  .flow-filter button[aria-pressed="true"] { background: var(--branch-bg); box-shadow: 0 0 0 2px var(--fg); }
-  .flow-filter button:focus-visible, .flow-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-  .flow-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
-  .flow-map {
-    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-    column-gap: var(--flow-gap); min-width: var(--flow-min); padding: 1rem;
-  }
-  .flow-map--over { padding-top: 3.2rem; }          /* data-via="over" の矢印を通す余白 */
-  .flow-map .flow-group { box-sizing: border-box; }
-  .flow-col { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; }
-  .flow-zone {
-    flex: 1 1 auto; display: flex; flex-direction: column; gap: 2.6rem; min-width: 0;
-    padding: .7rem .8rem 1rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
-  }
-  .flow-zone-name { margin: 0 0 -1.8rem; font-size: .92rem; font-weight: 700; color: var(--strong); }
-  .flow-node {
-    position: relative; padding: .6rem .8rem .7rem; overflow-wrap: anywhere;
-    background: var(--win); border: 1px solid var(--muted); border-radius: 6px;
-  }
-  .flow-node > b { display: block; font-size: 1rem; color: var(--title-fg); }
-  .flow-node > .tag { display: inline-block; margin-bottom: .2rem; padding: .05rem .5rem; font-size: .75rem; line-height: 1.5; border-radius: 4px; background: var(--branch-bg); color: var(--branch-fg); }
-  .flow-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .flow-lines path { fill: none; stroke: var(--fc); stroke-width: 2.5; }
-  .flow-lines [data-flow="0"] path { stroke-dasharray: 7 5; }
-  .flow-lines polygon { fill: var(--fc); }
-  .flow-no {   /* 番号。系列の色は枠だけに使い、文字は本文色にする */
-    display: inline-block; min-width: 2.9em; padding: 0 .45em; text-align: center;
-    font-size: .8rem; font-weight: 700; line-height: 1.55; font-variant-numeric: tabular-nums;
-    color: var(--title-fg); background: var(--win); border: 2px solid var(--fc); border-radius: 1em;
-  }
-  .flow-filter .flow-no { min-width: 1em; }
-  .flow-map > .flow-no { position: absolute; z-index: 1; transform: translate(-50%, -50%); }
-  .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem 1.6rem; margin-top: 1rem; }
-  .flow-steps h4 { margin: 0 0 .3rem; font-size: .92rem; color: var(--strong); }
-  .flow-steps h4 small { display: block; font-size: .82rem; font-weight: 400; }
-  .flow-steps ol { list-style: none; margin: 0; padding: 0; }
-  .flow-steps li { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .7em; align-items: start; padding: .35rem 0; border-top: 1px solid var(--line); }
-  .flow-node, .flow-lines g, .flow-no, .flow-steps section { transition: opacity .15s; }
-  .flow .is-off { opacity: .2; }
-  @media (prefers-reduced-motion: reduce) { .flow * { transition: none; } }
-  @media print {
-    .flow-filter { display: none; }
-    .flow .is-off { opacity: 1; }
-    .flow-scroll { overflow: visible; break-inside: avoid; }
-    /* 矢印は画面の幅で計算済みなので、その幅のまま縮めて紙に収める (値は <script> が入れる) */
-    .flow-map { width: var(--flow-w); min-width: 0; zoom: var(--flow-zoom, 1); }
-    .flow { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
-
-  /* コンテナ。data-nodes に書いた箱を、枠をまたいで破線で囲む (位置は <script> が決める) */
-  .flow-group { position: absolute; pointer-events: none; border: 1.5px dashed var(--strong); border-radius: 10px; transition: opacity .15s; }
-  .flow-group > span {
-    position: absolute; right: .8rem; top: 0; transform: translateY(-50%); max-width: calc(100% - 1.6rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    padding: 0 .5em; font-size: .78rem; font-weight: 600; line-height: 1.5; color: var(--fg); background: var(--code-bg);
-  }
-
-  /* --- Timeline (行 = 項目、列 = 月などの区切り、帯 = その期間の中身) --- */
-  .timeline { overflow-x: auto; margin: 0 0 1rem; font-size: .88rem; line-height: 1.5; color: var(--fg); }
-  .timeline:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-  .timeline-grid {
-    --tl-name: 7.5rem; display: grid; row-gap: .5rem; min-width: var(--tl-min, 860px);
-    grid-template-columns: var(--tl-name) repeat(var(--cols, 12), minmax(0, 1fr));
-  }
-  .timeline-head, .timeline-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; margin: 0; padding: 0; list-style: none; }
-  .timeline-head { align-items: end; }
-  .timeline-head > li { padding: .15rem 0 .25rem; text-align: center; font-size: .82rem; color: var(--strong); border-bottom: 2px solid var(--line); }
-  .timeline-head > li:first-child { grid-column: 2; }
-  .timeline-head small { display: block; font-size: 1em; }
-  .timeline-head > [aria-current] { font-weight: 700; color: var(--title-fg); border-bottom-color: var(--accent); }
-  .timeline-head > [aria-current]::before { content: "今"; display: block; font-size: .78rem; }
-  .timeline-row { row-gap: .3rem; }
-  .timeline-name {   /* 横にスクロールしても、項目の名前は左に残す */
-    position: sticky; left: 0; z-index: 1; grid-column: 1; grid-row: 1 / span var(--rows, 1);
-    display: flex; align-items: center; margin: 0; padding-right: .8rem; overflow-wrap: anywhere;
-    font-size: inherit; line-height: inherit; font-weight: 700; color: var(--title-fg); background: var(--win);
-  }
-  .timeline-bar {
-    grid-column: calc(var(--from) + 1) / calc(var(--to) + 2); min-width: 0; margin-right: 4px; padding: .45rem .7rem;
-    color: var(--title-fg); background: color-mix(in srgb, var(--tc, var(--muted)) 26%, var(--win));
-    border: 1.5px solid var(--tc, var(--muted)); border-radius: 5px;
-  }
-  .timeline-bar > span { position: sticky; left: calc(var(--tl-name) + .7rem); display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; max-width: 100%; overflow-wrap: anywhere; }
-  .timeline-bar small { font-size: .92em; white-space: nowrap; }
-  .timeline-bar--open { background: var(--win); border-style: dashed; }   /* 未定・まだ無い */
-  .timeline [data-tone="1"] { --tc: var(--series-1); } .timeline [data-tone="2"] { --tc: var(--series-2); }
-  .timeline [data-tone="3"] { --tc: var(--series-3); } .timeline [data-tone="4"] { --tc: var(--series-4); }
-  .timeline [data-tone="5"] { --tc: var(--series-5); } .timeline [data-tone="6"] { --tc: var(--series-6); }
-  @media print { .timeline { --tl-min: 0px; overflow: visible; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-
   /* --- ステータスライン (powerline / lightline 風。スクロール中も画面下に固定) --- */
   .status {
     flex: 0 0 auto;
@@ -850,6 +745,7 @@
     }
   })();
 
+  // ===== データフロー図 (document / slide / proposal で同じ写し) =====
   // データフロー図: .flow-steps の一覧から、番号・矢印・切り替えボタンを作る。
   // .flow が無ければ何もしない。図を使わないならこの節ごと消してよい
   document.querySelectorAll('.flow').forEach((flow) => {
@@ -896,7 +792,11 @@
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'flow-lines'); svg.setAttribute('aria-hidden', 'true'); map.append(svg);
     const draw = () => {
+      if (!map.offsetWidth) return;                              // 表示されていない間は測れない。表示されたら ResizeObserver が呼ぶ
+      const k = parseFloat(getComputedStyle(flow).fontSize) / 14.08;   // 図の大きさ (ドキュメントが 1)
       map.style.setProperty('--flow-w', `${map.offsetWidth}px`); map.style.setProperty('--flow-zoom', Math.min(1, 660 / map.offsetWidth));   // 印刷用
+      svg.setAttribute('viewBox', `0 0 ${map.offsetWidth} ${map.offsetHeight}`); svg.setAttribute('preserveAspectRatio', 'none');
+      const X = (v) => `${v / map.offsetWidth * 100}%`, Y = (v) => `${v / map.offsetHeight * 100}%`;   // 描いた後に全体が縮んでもずれないように % で置く
       const o = map.getBoundingClientRect(), mid = (b) => (b.t + b.b) / 2, cx = (b) => (b.l + b.r) / 2;
       const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }; };
       const ports = new Map(), gaps = new Map(), push = (m, k, v) => m.set(k, [...(m.get(k) ?? []), v]);
@@ -914,7 +814,7 @@
       }));
       edges.filter((e) => e.kind === 'side').forEach((e) => {
         // 片側に矢印が 1 本だけなら、相手の高さに寄せてまっすぐにする
-        const fits = (y, b) => y > b.t + 10 && y < b.b - 10;
+        const fits = (y, b) => y > b.t + 10 * k && y < b.b - 10 * k;
         if (e.na === 1 && fits(e.yz, e.a)) e.ya = e.yz; else if (e.nz === 1 && fits(e.ya, e.z)) e.yz = e.ya;
         if (Math.abs(e.ya - e.yz) > 1) push(gaps, e.left ? e.cz : e.cz - 1, e);
       });
@@ -928,9 +828,9 @@
       groups.forEach(({ el, ids }) => {
         if (!ids.length) { console.error('DataFlow: .flow-group の data-nodes に当たる箱が無い'); return; }
         const b = ids.map((id) => box(nodes.get(id))), min = (k) => Math.min(...b.map((v) => v[k])), max = (k) => Math.max(...b.map((v) => v[k]));
-        const g = { l: min('l') - 10, r: max('r') + 10, t: min('t') - 16, b: max('b') + 10 };
+        const g = { l: min('l') - 10 * k, r: max('r') + 10 * k, t: min('t') - 16 * k, b: max('b') + 10 * k };
         nodes.forEach((n, id) => { const v = box(n); if (!ids.includes(id) && v.l < g.r && v.r > g.l && v.t < g.b && v.b > g.t) console.error(`DataFlow: コンテナに関係のない箱 ${id} が入っている`); });
-        Object.assign(el.style, { left: `${g.l}px`, top: `${g.t}px`, width: `${g.r - g.l}px`, height: `${g.b - g.t}px` });
+        Object.assign(el.style, { left: X(g.l), top: Y(g.t), width: X(g.r - g.l), height: Y(g.b - g.t) });
       });
       svg.replaceChildren(...edges.map((e) => {
         const { a, z } = e; let p, tag;
@@ -943,21 +843,26 @@
           const down = z.t > a.b, x = cx(a);
           p = [[x, down ? a.b : a.t], [x, down ? z.t : z.b]]; tag = [x, (p[0][1] + p[1][1]) / 2];
         } else {                                               // 列をまたぐ矢印。図の上の余白を通す
-          p = [[cx(a), a.t], [cx(a), 22], [cx(z), 22], [cx(z), z.t]]; tag = [(cx(a) + cx(z)) / 2, 22];
+          p = [[cx(a), a.t], [cx(a), 22 * k], [cx(z), 22 * k], [cx(z), z.t]]; tag = [(cx(a) + cx(z)) / 2, 22 * k];
         }
-        const [q, t] = p.slice(-2), dx = Math.sign(Math.round(t[0] - q[0])), dy = Math.sign(Math.round(t[1] - q[1])), H = 9, W = 5.5;
+        const [q, t] = p.slice(-2), dx = Math.sign(Math.round(t[0] - q[0])), dy = Math.sign(Math.round(t[1] - q[1])), H = 9 * k, W = 5.5 * k;
         const g = document.createElementNS(NS, 'g'), line = document.createElementNS(NS, 'path'), head = document.createElementNS(NS, 'polygon');
         const base = [t[0] - dx * H, t[1] - dy * H];
         g.dataset.flow = e.f; g.classList.toggle('is-off', e.tag.classList.contains('is-off'));
         line.setAttribute('d', `M${[...p.slice(0, -1), base].map((v) => v.join(' ')).join('L')}`);
         head.setAttribute('points', [t, [base[0] + dy * W, base[1] + dx * W], [base[0] - dy * W, base[1] - dx * W]].map((v) => v.join(',')).join(' '));
-        e.tag.style.left = `${tag[0]}px`; e.tag.style.top = `${tag[1]}px`;
+        e.tag.style.left = X(tag[0]); e.tag.style.top = Y(tag[1]);
         g.append(line, head); return g;
       }));
     };
+    // スライドは表示中の 1 枚以外が display: none。印刷では一度も開いていない枚も並ぶので、最初に一瞬だけ表示して描いておく
+    const slide = flow.closest('.slide'), hidden = slide && !map.offsetWidth;
+    if (hidden) slide.style.display = 'flex';
     select(undefined); draw();
+    if (hidden) slide.style.display = '';
     const ro = new ResizeObserver(draw); ro.observe(map); nodes.forEach((n) => ro.observe(n));
   });
+  // ===== データフロー図 ここまで =====
 
   // テーマ切り替え (dark ⇔ light)。ボタンには「押した先」のテーマ名を出す。
   // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。
