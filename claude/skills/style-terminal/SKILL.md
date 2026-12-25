@@ -59,6 +59,7 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
     - 量の大小は 1 色の濃淡で表す。強調したいもの (実測・今回の値) を濃いピンク (`--accent`)、それ以外 (推定・過去) を淡いピンクにする
     - プラスとマイナスのように反対の向きがあるときは、青 (`--series-2`) とピンク (`--series-1`) を両端にし、真ん中は灰色にする
     - 数字・凡例・ラベルの文字は本文の文字色で書き、系列の色を文字に使わない
+    - ドキュメントのデータフロー図 (線と枠) とタイムライン (帯。地には薄めて使う) も、同じ系列の色を同じ順で使う
     - (スライド・ドキュメント・データのレポート) `--good` / `--bad` は前回比の良し悪し専用で、系列の色に流用しない。3 色目の琥珀と `--bad` は色相が近いので、前回比には必ず ▲▼ と符号を付ける (提案・報告の状態色 `--ok` / `--warn` / `--risk` の扱いは `references/proposal.md` の「グラフ」)
     - 軸は 1 本だけ。単位の違う 2 つの量を左右の軸で重ねず、グラフを分ける
     - SVG での描き方 (クラスでの色の当て方・凡例・`<title>`) は `references/report.md` の「グラフの組み方」
@@ -112,7 +113,7 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
 - **ステータスライン**: `.status` に `.seg--mode` / `.seg--branch` / `.seg--file` / `.seg--spring`(伸縮) / `.seg--info` / `.seg--count`。ページ番号は JS が自動採番するので書かない
 - **ロードマップ帯**: `<ol class="roadmap" role="list">` に `<li class="roadmap-phase roadmap-phase--done|--now|--plan">` を並べる。各フェーズは `.roadmap-band` (`.roadmap-name` + `.roadmap-when`) と、任意で帯の下の `<ul class="tree">`。詳しくは下の「ロードマップ帯」
 
-スライドだけ・ドキュメントだけの部品 (発表者ツール / 章・目次・サマリーカード) は各 references にある。データのレポートはドキュメントの部品に、数字の表・グラフ・注記を足している (`references/report.md` の「部品」)。
+スライドだけ・ドキュメントだけの部品 (発表者ツール / 章・目次・サマリーカード・データフロー図・タイムライン) は各 references にある。データのレポートはドキュメントの部品に、数字の表・グラフ・注記を足している (`references/report.md` の「部品」)。
 
 ### ロードマップ帯
 
@@ -157,7 +158,7 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
 ## スキル自体のメンテナンス (色の調整など)
 
 色・レイアウトの実体は `assets/base.css` (スライド・ドキュメント・データのレポート共通の `:root` 変数と共通部品) と各テンプレート HTML の CSS にある。色を調整するなどスキル自体を直すときは、**まず該当モードのテンプレートと base.css を読むこと。**
-ダークの配色変数は base.css にだけ置き、slide.html と document.html で共有する (document.html はライトテーマ用とドキュメントだけで使う変数を自分の `:root` に持つ)。**ダークの色を調整するときは base.css を変える。** ライトの色は document.html の 2 か所を揃えて変える。ロードマップ帯は印刷用にライトの値を document.html の `@media print` の `.roadmap` にも持っているので、ライトの色を変えたらそこも揃える (提案・報告も同様に `@media print` の `.roadmap` に持つ)。
+ダークの配色変数は base.css にだけ置き、slide.html と document.html で共有する (document.html はライトテーマ用とドキュメントだけで使う変数を自分の `:root` に持つ)。**ダークの色を調整するときは base.css を変える。** ライトの色は document.html の 2 か所を揃えて変える。ロードマップ帯は印刷用にライトの値を document.html の `@media print` の `.roadmap` にも持っているので、ライトの色を変えたらそこも揃える。データフロー図とタイムラインも同じ `@media print` に `.flow, .timeline` として持つ (提案・報告も同様に `@media print` の `.roadmap` に持つ)。
 
 データのレポートの `assets/report.html` は、ドキュメントの CSS を複製せずに共有している。assemble.py が `document.html` の `<style>` のうち目印 `/* @base.css */` より後ろを、report.html の目印 `/* @document.css */` に差し込む。**document.html の CSS を変えると、データのレポートの見た目も変わる**ので、変えたら両方を組み立てて確かめる。report.html の `<style>` にはレポートだけで使う部品 (前回比の 2 行化・数字の表・グラフ・注記) だけを置く。
 
