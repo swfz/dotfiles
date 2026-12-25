@@ -555,7 +555,7 @@
 
   /* ============ 印刷 (ライトの配色で刷る。ダーク閲覧中でも紙は白) ============ */
   @media print {
-    :root, :root[data-theme="dark"] {
+    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {   /* :not(...) は、PC がダークのときの media ブロックに詳細度で負けないため */
       --page: #fff; --sheet: #fff; --code-bg: #f3f6f8;
       --ink: #1f2b36; --muted: #5b6b79; --line: #d7dfe6; --navy: #004c8c;
       --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1; --link: #0087d7;
@@ -573,7 +573,7 @@
     .page { max-width: none; margin: 0; padding: 0; }
     .summary, .callout, .kv, .tbl-wrap, .code-wrap, .figure, .ba, .roadmap-phase { break-inside: avoid; }
     /* ロードマップ: 帯の色を落とさない。落とされても読めるよう、進行中は淡い地 + ピンクの輪郭 + 本文色の文字にする */
-    .roadmap {   /* PC がダークでも紙向けのライトの配色で刷る (上の :root の上書きは、ダークの media ブロックに詳細度で負けるので、ここで直接持つ) */
+    .roadmap {   /* 紙向けのライトの配色 */
       --ink: #1f2b36; --muted: #5b6b79; --sheet: #fff; --code-bg: #f3f6f8; --line: #d7dfe6;
       --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1;
       color: var(--ink);
