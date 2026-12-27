@@ -9,7 +9,7 @@
          1 つ目: base.css の中身 (ダーク配色・--mono・--sans・共通部品)
          2 つ目: document.html の CSS (ライトテーマ・枠なし・サマリーカード・印刷など)
        ドキュメントの CSS は複製せずに共有しているので、ライトの色を変えるときは
-       document.html の 2 か所を揃えて変える (ここには書かない)
+       document.html の 2 か所と印刷用の 1 か所を揃えて変える (ここには書かない)
      - この <style> の末尾にはレポートだけで使う部品 (数字の表・グラフ・注記) を置く
      - テーマ: 既定は PC (OS) のテーマに従う。.theme-toggle で読み手が切り替えられる。
        印刷するときは JS が一時的にライトにする (ダークの文字色のまま紙に出ないように)
@@ -61,12 +61,12 @@
   .key--now { background: var(--accent); }
   .key--prev { background: var(--accent); opacity: var(--prev-alpha); }
   /* 淡いピンクの濃さ。地とのコントラスト 2:1 以上、濃いピンクと見分けられる差を両テーマで保つ値
-     (dataviz の validate_palette.js --ordinal で確認済み。ダーク 70% / ライト 50%)。
+     (dataviz の validate_palette.js --ordinal で確認済み。ダーク 70% / ライト 55%)。
      ライトの判定は document.html の配色と同じ 2 つの条件にそろえる */
   .doc { --prev-alpha: .7; }
-  body:has(.doc--light) .doc { --prev-alpha: .5; }
+  body:has(.doc--light) .doc { --prev-alpha: .55; }
   @media (prefers-color-scheme: light) {
-    body:has(.doc:not(.doc--dark)) .doc { --prev-alpha: .5; }
+    body:has(.doc:not(.doc--dark)) .doc { --prev-alpha: .55; }
   }
 
   /* --- 注記 (出典・期間・定義)。本文の 9 割程度の大きさで、小さく薄くしすぎない --- */

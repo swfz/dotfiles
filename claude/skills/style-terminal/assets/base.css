@@ -10,6 +10,7 @@
 :root {
   --deck-bg: #12181f;   /* ページ地 / デッキ外 (レターボックス) */
   --win:     #2b3646;   /* ウィンドウ本体 (本文・スライドの地) */
+  --card:    #2b3646;   /* 数字のカード・図の箱の面。ダークは --win と同じ (枠線で区切る)。ライトは --win より明るい */
   --bar:     #232d3a;   /* タイトルバー / ステータス地 */
   --code-bg: #1f2833;   /* コードブロック地 */
   --term-bg: #1a222c;   /* 端末出力地 */
@@ -178,7 +179,7 @@ pre.term .p { color: var(--prompt); }
 .flow-zone-name { margin: 0 0 calc(-1.8 * var(--fig-u)); font-size: calc(.92 * var(--fig-u)); font-weight: 700; color: var(--strong); }
 .flow-node {
   position: relative; padding: calc(.6 * var(--fig-u)) calc(.8 * var(--fig-u)) calc(.7 * var(--fig-u)); overflow-wrap: anywhere;
-  background: var(--win); border: 1px solid var(--muted); border-radius: var(--fig-r);
+  background: var(--card); border: 1px solid var(--muted); border-radius: var(--fig-r);
 }
 .flow-node > b { display: block; font-size: var(--fig-u); color: var(--title-fg); }
 .flow-node > .tag { display: inline-block; margin-bottom: calc(.2 * var(--fig-u)); padding: calc(.05 * var(--fig-u)) calc(.5 * var(--fig-u)); font-size: calc(.75 * var(--fig-u)); line-height: 1.5; border-radius: 4px; background: var(--branch-bg); color: var(--branch-fg); }
