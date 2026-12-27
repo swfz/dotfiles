@@ -17,6 +17,8 @@
   --fg:      #d6dce1;   /* 主テキスト */
   --muted:   #7c8a99;   /* 副次・結線・パス */
   --accent:  #e23f7a;   /* ブランドのピンク */
+  --accent-fill: #d42f6b;   /* 白い文字を載せるピンクの地 (ステータスラインの両端・ロードマップの進行中)。--accent だと白が 4.0:1 なので少し濃い */
+  --seg-fg:  #ffffff;   /* --accent-fill の地に載せる文字 (4.8:1。両テーマ共通) */
   --line:    #3c4a5a;   /* 罫線・ツリー結線・枠 */
   --kw:      #e23f7a;   /* SQLキーワード (SELECT/FROM) */
   --fn:      #7fb4d8;   /* 関数・キー (read_json / "id") */
@@ -87,7 +89,6 @@ pre.term .p { color: var(--prompt); }
   --rm-gap: .3em;      /* 隣のフェーズとの隙間 (地の色) */
   --rm-edge: 1.5px;    /* 完了・予定の輪郭の太さ */
   --rm-pin: .78;       /* 「今ここ」の札の文字の大きさ (帯の文字に対する倍率) */
-  --rm-on-accent: #0d1116;   /* 進行中の文字。ダークの --seg-fg (#17202a) は accent 地で 4.1:1 なので、ライトの --seg-fg と同じ値で 4.7:1 にする */
   list-style: none; margin: 0; padding: 1.9em 0 0;   /* 上の余白は「今ここ」の札の置き場 (札が無くても空けておく) */
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);   /* フェーズは均等幅 */
   grid-template-rows: auto auto;   /* 1 段目 = 帯、2 段目 = 帯の下の箇条書き (subgrid で全フェーズの帯の高さを揃える) */
@@ -116,12 +117,12 @@ pre.term .p { color: var(--prompt); }
 .roadmap-name { font-weight: 700; font-size: 1.08em; }
 .roadmap-when { font-size: .82em; font-variant-numeric: tabular-nums; }
 
-/* 状態: 色だけで区別しない (完了は ✓、進行中は accent の地 + 上の「今ここ」の札、予定は輪郭だけ) */
+/* 状態: 色だけで区別しない (完了は ✓、進行中はピンクの地に白文字 + 上の「今ここ」の札、予定は輪郭だけ) */
 .roadmap-phase--done .roadmap-band::after { background: var(--bar); }
 .roadmap-phase--done .roadmap-name::before { content: "\2713\00a0"; }   /* ✓ */
-.roadmap-phase--now .roadmap-band { color: var(--rm-on-accent); font-weight: 700; }
+.roadmap-phase--now .roadmap-band { color: var(--seg-fg); font-weight: 700; }
 .roadmap-phase--now .roadmap-band::before,
-.roadmap-phase--now .roadmap-band::after { background: var(--accent); }
+.roadmap-phase--now .roadmap-band::after { background: var(--accent-fill); }
 .roadmap-phase--now::before {   /* 「今ここ」の札 (.roadmap の上の余白に置く) */
   /* 札の文字は小さく (--rm-pin 倍) するので、em で書く left は札の文字の大きさで割り戻して ▼・名前の左端にそろえる */
   content: "今ここ"; position: absolute; z-index: 1; bottom: 100%; left: calc((var(--rm-tip) + .6em) / var(--rm-pin));

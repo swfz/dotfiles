@@ -155,10 +155,10 @@
   /* powerline の流儀: セグメントは隙間なく並べ、矢印は「前セグメントの色の三角」を
      「次セグメントの背景の上」に重ねて描く (mode ▶ branch ▶ 地 … 地 ◀ info ◀ count) */
   .seg { display: flex; align-items: center; padding: 0 1.8cqw; white-space: nowrap; }
-  .seg--mode { background: var(--accent); color: #17202a; font-weight: 700; position: relative; z-index: 2; }
+  .seg--mode { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; }
   .seg--mode::after {   /* mode 色の右向き矢印 (branch の背景に重なる) */
     content: ""; position: absolute; right: -1.2cqh; top: 0; bottom: 0;
-    width: 1.2cqh; background: var(--accent);
+    width: 1.2cqh; background: var(--accent-fill);
     clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
   .seg--branch { background: #38465a; color: #cfd8e0; position: relative; z-index: 1; padding-left: calc(1.8cqw + 1.2cqh); }
@@ -174,10 +174,10 @@
     width: 1.2cqh; background: #38465a;
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
-  .seg--count  { background: var(--accent); color: #17202a; font-weight: 700; position: relative; }
+  .seg--count  { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; }
   .seg--count::before {   /* count 色の左向き矢印 (info の背景に重なる) */
     content: ""; position: absolute; left: -1.2cqh; top: 0; bottom: 0;
-    width: 1.2cqh; background: var(--accent);
+    width: 1.2cqh; background: var(--accent-fill);
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
@@ -240,7 +240,7 @@
   .toast {
     position: absolute; z-index: 9; left: 2.4cqw; bottom: 7cqh;
     max-width: 60cqw;
-    background: var(--accent); color: #17202a; font-weight: 700;
+    background: var(--accent-fill); color: var(--seg-fg); font-weight: 700;
     font-size: 1.8cqw; line-height: 1.4;
     padding: .9cqh 1.8cqw; border-radius: 4px;
   }
