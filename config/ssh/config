@@ -1,4 +1,4 @@
-StrictHostKeyChecking no
+StrictHostKeyChecking accept-new
 ServerAliveInterval 60
 ServerAliveCountMax 3
 Host github.com

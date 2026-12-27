@@ -95,6 +95,18 @@ jobs:
       - name: run tmux-window-name test
         run: bash tests/tmux_window_name_test.sh
 
+  tmux-conf-quote:
+    runs-on: ubuntu-latest
+    name: 'tmux-conf-quote'
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # 専用ソケットの tmux サーバーで .tmux.conf の行を実際に動かすので tmux 本体が要る
+      - name: install tmux
+        run: command -v tmux || (sudo apt-get update && sudo apt-get install -y tmux)
+      - name: run tmux.conf quote test
+        run: bash tests/tmux_conf_quote_test.sh
+
   latest-version:
     runs-on: ubuntu-latest
     name: 'latest-version'
@@ -156,7 +168,7 @@ jobs:
           echo "coverage: ${total}% (threshold: ${COVERAGE_THRESHOLD}%)"
           awk -v t="$total" -v min="$COVERAGE_THRESHOLD" 'BEGIN{exit !(t>=min)}'
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16.0
           working-directory: src/rdpick

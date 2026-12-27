@@ -3,11 +3,11 @@ node = '26.15.1'
 ruby = '4.0.10'
 go = '1.27.5'
 gcloud = 'latest'
-awscli = '2.44.3'
+awscli = '2.44.5'
 deno = 'latest'
 jq = '1.8.2'
 bat = '0.27.0'
-delta = '0.24.0'
+delta = '0.25.0'
 terraform = '1.17.3'
 # 3.12.12はgcloudのCLOUDSDK_PYTHON用(gcloudは新しいpythonをサポートしないため別で保持する)
 python = ['3.14.8', '3.12.12']
