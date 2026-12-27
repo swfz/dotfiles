@@ -42,7 +42,6 @@
     --good:    #9ece6a;
     --bad:     #ff8a5c;
     /* --- ステータスライン --- */
-    --seg-fg:    #17202a; /* アクセント地セグメントの文字 */
     --branch-bg: #38465a;
     --branch-fg: #cfd8e0;
 
@@ -247,7 +246,7 @@
     .roadmap-phase--now::before,
     .roadmap-phase--now:first-child::before {   /* 札は帯の中の右端、名前の行の高さに置く (上に置くと前のフェーズに重なる) */
       bottom: auto; left: auto; top: calc(var(--rm-tip) + .6em); right: 1.2em; margin: 0;
-      color: var(--rm-on-accent);
+      color: var(--seg-fg);
     }
     .roadmap-phase--now:first-child::before { top: .7em; }
     .roadmap-phase--now::after { display: none; }
@@ -266,10 +265,10 @@
   /* powerline の流儀: セグメントは隙間なく並べ、矢印は「前セグメントの色の三角」を
      「次セグメントの背景の上」に重ねて描く (mode ▶ branch ▶ 地 … 地 ◀ info ◀ count) */
   .seg { display: flex; align-items: center; padding: 0 .8rem; white-space: nowrap; }
-  .seg--mode { background: var(--accent); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; border-radius: 0 0 0 9px; }
+  .seg--mode { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; border-radius: 0 0 0 9px; }
   .seg--mode::after {   /* mode 色の右向き矢印 (branch の背景に重なる) */
     content: ""; position: absolute; right: -.7rem; top: 0; bottom: 0;
-    width: .7rem; background: var(--accent);
+    width: .7rem; background: var(--accent-fill);
     clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
   .seg--branch { background: var(--branch-bg); color: var(--branch-fg); position: relative; z-index: 1; padding-left: 1.5rem; }
@@ -286,12 +285,12 @@
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
   .seg--count  {   /* vim 風のスクロール位置 (Top / NN% / Bot) */
-    background: var(--accent); color: var(--seg-fg); font-weight: 700; position: relative;
+    background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative;
     justify-content: center; min-width: 3.6rem; border-radius: 0 0 9px 0;
   }
   .seg--count::before {   /* count 色の左向き矢印 (info の背景に重なる) */
     content: ""; position: absolute; left: -.7rem; top: 0; bottom: 0;
-    width: .7rem; background: var(--accent);
+    width: .7rem; background: var(--accent-fill);
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
@@ -336,7 +335,6 @@
     --series-5: #7c5cc4;
     --series-6: #2f8f5b;
 
-    --seg-fg:    #0d1116;
     --branch-bg: #ded8ca;
     --branch-fg: #333d4a;
   }
@@ -380,7 +378,6 @@
       --series-5: #7c5cc4;
       --series-6: #2f8f5b;
 
-      --seg-fg:    #0d1116;
       --branch-bg: #ded8ca;
       --branch-fg: #333d4a;
     }
@@ -423,6 +420,10 @@
       --tree-2: #3b434b; --accent: #e23f7a;
       color: var(--fg);   /* 帯の下の .tree は本文の色を継ぐので、文字色もここで紙向けにする */
     }
+    /* 進行中のフェーズは、帯の色が落とされても読めるよう、地の色 + ピンクの輪郭 + 本文色の文字で刷る */
+    .roadmap-phase--now .roadmap-band { color: var(--fg); }
+    .roadmap-phase--now .roadmap-band::after { inset: 2px; background: var(--win); }
+    .roadmap-phase--now::before, .roadmap-phase--now:first-child::before { color: var(--fg); }
     .flow, .timeline {   /* 図も紙向けのライトの配色で刷る */
       --fg: #2b3138; --muted: #555c64; --strong: #333b43; --title-fg: #1a1f25; --win: #ffffff; --card: #ffffff; --code-bg: #f5f3ee; --bar: #ddd7ca; --line: #d3cbbb; --accent: #e23f7a;
       --branch-bg: #ded8ca; --branch-fg: #333d4a; --series-1: #e23f7a; --series-2: #4a82cb; --series-3: #b8781a; --series-4: #0d929e; --series-5: #7c5cc4; --series-6: #2f8f5b;
@@ -463,7 +464,6 @@
       --series-4: #0d929e;
       --series-5: #7c5cc4;
       --series-6: #2f8f5b;
-      --seg-fg: #0d1116;
       --branch-bg: #ded8ca;
       --branch-fg: #333d4a;
     }
