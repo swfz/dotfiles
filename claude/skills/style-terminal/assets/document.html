@@ -15,7 +15,7 @@
        ナビを廃止し、rem・px ベースの通常の縦スクロールフローにしている
      - 構造: ドキュメント全体で「1つ」のターミナルウィンドウ。
        章は .win-body 内の <section class="sec"> で、破線だけで区切る
-     - テーマ: 既定は PC (OS) のテーマに従う (ライトなら白基調、ダークならダーク)。
+     - テーマ: 既定は PC (OS) のテーマに従う (ライトならベージュ、ダークならダーク)。
        class="doc doc--light" / "doc doc--dark" でどちらかに固定できる
        (下部の body:has(.doc--light) と prefers-color-scheme のブロックで変数を一括上書き)。
        .win-bar 右端の .theme-toggle ボタンで読み手が実行時に切り替えられる
@@ -165,7 +165,8 @@
 
   /* --- タイトルブロック (ブート風) --- */
   .boot { font-family: var(--mono); font-size: .9rem; line-height: 1.8; color: var(--muted); white-space: pre-wrap; }
-  .title-main { font-size: 3rem; font-weight: 700; letter-spacing: .02em; color: var(--title-fg); margin-top: .8rem; line-height: 1.15; }
+  /* 題字の英数字は等幅 (JetBrains Mono)。公開前に embed_fonts.py で埋め込む。日本語と、埋め込まないときは本文と同じゴシック */
+  .title-main { font-family: "JetBrains Mono Embedded", "JetBrains Mono", var(--sans); font-size: 3rem; font-weight: 700; letter-spacing: .02em; color: var(--title-fg); margin-top: .8rem; line-height: 1.15; }
   .title-sub  { font-size: 1rem; color: var(--muted); margin-top: .6rem; }
 
   /* --- コードブロック (ファイル名タブ付き) --- */
@@ -205,7 +206,7 @@
     gap: 1px; margin: 0 0 1rem; background: var(--line);
     border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
   }
-  .summary-card { display: flex; flex-direction: column; min-width: 0; padding: .9rem 1.1rem; background: var(--win); }
+  .summary-card { display: flex; flex-direction: column; min-width: 0; padding: .9rem 1.1rem; background: var(--card); }
   .summary-label { text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); }
   .summary-value {
     align-self: flex-end; text-align: right; margin-top: .2rem;
@@ -300,85 +301,87 @@
       ブラウザが body を補うので :has が効く)
      ============================================================ */
   body:has(.doc--light) {
-    --deck-bg: #efece6;   /* 紙っぽいオフホワイトのページ地 */
-    --bg-glow: #f8f6f2;
+    --deck-bg: #e4dfd3;   /* ウィンドウの外側 (地より一段濃いベージュ) */
+    --bg-glow: #eae5da;
     --scan:    transparent;   /* スキャンラインは消す */
-    --win:     #ffffff;   /* 白のウィンドウ地 */
-    --bar:     #e7e4de;   /* 薄グレーのバー */
-    --code-bg: #f5f3ee;
-    --term-bg: #edeae3;
+    --win:     #f3efe7;   /* 本文の地 (ベージュ) */
+    --card:    #faf8f3;   /* 数字のカード・図の箱 (地より少し明るい) */
+    --bar:     #ddd7ca;   /* バー */
+    --code-bg: #e9e4d9;
+    --term-bg: #e9e4d9;
     --win-shadow: 0 2px 10px rgba(28,24,18,.08);   /* 影は大幅に弱める */
     --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
 
     --fg:      #2b3138;
-    --muted:   #5f666e;
+    --muted:   #555c64;
     --strong:  #333b43;
     --title-fg:#1a1f25;
     --tree-2:  #3b434b;
     --accent:  #e23f7a;   /* アクセントは維持 */
-    --line:    #d4cfc6;
+    --line:    #d3cbbb;
 
-    --kw:      #c2255c;
+    --kw:      #b51f54;
     --fn:      #35688f;
-    --str:     #46722f;
-    --num:     #8a4d00;
-    --com:     #6a737d;
-    --prompt:  #46722f;
-    --link:    #0e7490;
+    --str:     #406a2b;
+    --num:     #824800;
+    --com:     #5f666e;
+    --prompt:  #406a2b;
+    --link:    #0b6780;
     --good:    #276b2a;
-    --bad:     #b8431a;
+    --bad:     #ad3d15;
     --series-1: #e23f7a;
     --series-2: #4a82cb;
     --series-3: #b8781a;
-    --series-4: #0e9aa7;
+    --series-4: #0d929e;
     --series-5: #7c5cc4;
     --series-6: #2f8f5b;
 
     --seg-fg:    #0d1116;
-    --branch-bg: #d2d7dd;
+    --branch-bg: #ded8ca;
     --branch-fg: #333d4a;
   }
 
   /* PC (OS) がライトテーマのときも同じ値を当てる。doc--dark で固定していれば当てない。
-     ★ 上の body:has(.doc--light) ブロックと値を揃えること (CSS で決めるので読み込み直後のちらつきがない) */
+     ★ 上の body:has(.doc--light) ブロック、下の @media print の body:has(.doc.doc) (面の値以外) と揃えること (CSS で決めるので読み込み直後のちらつきがない) */
   @media (prefers-color-scheme: light) {
     body:has(.doc:not(.doc--dark)) {
-      --deck-bg: #efece6;   /* 紙っぽいオフホワイトのページ地 */
-      --bg-glow: #f8f6f2;
+      --deck-bg: #e4dfd3;   /* ウィンドウの外側 (地より一段濃いベージュ) */
+      --bg-glow: #eae5da;
       --scan:    transparent;   /* スキャンラインは消す */
-      --win:     #ffffff;   /* 白のウィンドウ地 */
-      --bar:     #e7e4de;   /* 薄グレーのバー */
-      --code-bg: #f5f3ee;
-      --term-bg: #edeae3;
+      --win:     #f3efe7;   /* 本文の地 (ベージュ) */
+      --card:    #faf8f3;   /* 数字のカード・図の箱 (地より少し明るい) */
+      --bar:     #ddd7ca;   /* バー */
+      --code-bg: #e9e4d9;
+      --term-bg: #e9e4d9;
       --win-shadow: 0 2px 10px rgba(28,24,18,.08);   /* 影は大幅に弱める */
       --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
 
       --fg:      #2b3138;
-      --muted:   #5f666e;
+      --muted:   #555c64;
       --strong:  #333b43;
       --title-fg:#1a1f25;
       --tree-2:  #3b434b;
       --accent:  #e23f7a;   /* アクセントは維持 */
-      --line:    #d4cfc6;
+      --line:    #d3cbbb;
 
-      --kw:      #c2255c;
+      --kw:      #b51f54;
       --fn:      #35688f;
-      --str:     #46722f;
-      --num:     #8a4d00;
-      --com:     #6a737d;
-      --prompt:  #46722f;
-      --link:    #0e7490;
+      --str:     #406a2b;
+      --num:     #824800;
+      --com:     #5f666e;
+      --prompt:  #406a2b;
+      --link:    #0b6780;
       --good:    #276b2a;
-      --bad:     #b8431a;
+      --bad:     #ad3d15;
       --series-1: #e23f7a;
       --series-2: #4a82cb;
       --series-3: #b8781a;
-      --series-4: #0e9aa7;
+      --series-4: #0d929e;
       --series-5: #7c5cc4;
       --series-6: #2f8f5b;
 
       --seg-fg:    #0d1116;
-      --branch-bg: #d2d7dd;
+      --branch-bg: #ded8ca;
       --branch-fg: #333d4a;
     }
   }
@@ -405,7 +408,7 @@
 
   @media print {
     /* 枠あり・枠なしとも、印刷では枠とバーを外して本文だけにする */
-    body { background: none; }
+    body, body:has(.doc.doc--plain) { background: none; }
     .doc { max-width: none; padding: 0; }
     .doc-win { border: 0; border-radius: 0; box-shadow: none; background: none; }
     .win-bar, .status { display: none; }
@@ -416,13 +419,53 @@
     .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
     pre.code, pre.term { white-space: pre-wrap; width: auto; }
     .roadmap {   /* ロードマップは PC がダークでも紙向けのライトの配色で刷る */
-      --fg: #2b3138; --muted: #5f666e; --win: #ffffff; --bar: #e7e4de; --line: #d4cfc6;
+      --fg: #2b3138; --muted: #555c64; --win: #ffffff; --bar: #ddd7ca; --line: #d3cbbb;
       --tree-2: #3b434b; --accent: #e23f7a;
       color: var(--fg);   /* 帯の下の .tree は本文の色を継ぐので、文字色もここで紙向けにする */
     }
     .flow, .timeline {   /* 図も紙向けのライトの配色で刷る */
-      --fg: #2b3138; --muted: #5f666e; --strong: #333b43; --title-fg: #1a1f25; --win: #ffffff; --code-bg: #f5f3ee; --bar: #e7e4de; --line: #d4cfc6; --accent: #e23f7a;
-      --branch-bg: #d2d7dd; --branch-fg: #333d4a; --series-1: #e23f7a; --series-2: #4a82cb; --series-3: #b8781a; --series-4: #0e9aa7; --series-5: #7c5cc4; --series-6: #2f8f5b;
+      --fg: #2b3138; --muted: #555c64; --strong: #333b43; --title-fg: #1a1f25; --win: #ffffff; --card: #ffffff; --code-bg: #f5f3ee; --bar: #ddd7ca; --line: #d3cbbb; --accent: #e23f7a;
+      --branch-bg: #ded8ca; --branch-fg: #333d4a; --series-1: #e23f7a; --series-2: #4a82cb; --series-3: #b8781a; --series-4: #0d929e; --series-5: #7c5cc4; --series-6: #2f8f5b;
+    }
+    /* 画面のテーマに関係なく、ライトの文字色と白い地で刷る (ダークのままだと薄い文字が白い紙に出る)。
+       面 (--win / --card / --code-bg / --term-bg) 以外は、上のライトの値と揃える。
+       .doc.doc は、上の 2 か所のライトの指定に詳細度で負けないため */
+    body:has(.doc.doc) {
+      --deck-bg: #e4dfd3;
+      --bg-glow: #eae5da;
+      --scan: transparent;
+      --win: #ffffff;
+      --card: #ffffff;
+      --bar: #ddd7ca;
+      --code-bg: #f5f3ee;
+      --term-bg: #f5f3ee;
+      --win-shadow: 0 2px 10px rgba(28,24,18,.08);
+      --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
+      --fg: #2b3138;
+      --muted: #555c64;
+      --strong: #333b43;
+      --title-fg: #1a1f25;
+      --tree-2: #3b434b;
+      --accent: #e23f7a;
+      --line: #d3cbbb;
+      --kw: #b51f54;
+      --fn: #35688f;
+      --str: #406a2b;
+      --num: #824800;
+      --com: #5f666e;
+      --prompt: #406a2b;
+      --link: #0b6780;
+      --good: #276b2a;
+      --bad: #ad3d15;
+      --series-1: #e23f7a;
+      --series-2: #4a82cb;
+      --series-3: #b8781a;
+      --series-4: #0d929e;
+      --series-5: #7c5cc4;
+      --series-6: #2f8f5b;
+      --seg-fg: #0d1116;
+      --branch-bg: #ded8ca;
+      --branch-fg: #333d4a;
     }
   }
 </style>

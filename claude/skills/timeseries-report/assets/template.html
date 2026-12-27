@@ -63,22 +63,22 @@
 /* ライト。下の @media の中と値を揃える */
 :root[data-theme="light"] {
   color-scheme: light;
-  --win:      #ffffff;
-  --code-bg:  #f5f3ee;
+  --win:      #f3efe7;
+  --code-bg:  #e9e4d9;
   --fg:       #2b3138;
-  --muted:    #5f666e;
+  --muted:    #555c64;
   --strong:   #333b43;
   --title-fg: #1a1f25;
-  --line:     #d4cfc6;
-  --link:     #0e7490;
+  --line:     #d3cbbb;
+  --link:     #0b6780;
   --accent:   #e23f7a;
-  --num:      #8a4d00;
+  --num:      #824800;
   --good:     #276b2a;
-  --bad:      #b8431a;
+  --bad:      #ad3d15;
   --series-1: #e23f7a;
   --series-2: #4a82cb;
   --series-3: #b8781a;
-  --series-4: #0e9aa7;
+  --series-4: #0d929e;
   --series-5: #7c5cc4;
   --series-6: #2f8f5b;
 }
@@ -86,22 +86,22 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --win:      #ffffff;
-    --code-bg:  #f5f3ee;
+    --win:      #f3efe7;
+    --code-bg:  #e9e4d9;
     --fg:       #2b3138;
-    --muted:    #5f666e;
+    --muted:    #555c64;
     --strong:   #333b43;
     --title-fg: #1a1f25;
-    --line:     #d4cfc6;
-    --link:     #0e7490;
+    --line:     #d3cbbb;
+    --link:     #0b6780;
     --accent:   #e23f7a;
-    --num:      #8a4d00;
+    --num:      #824800;
     --good:     #276b2a;
-    --bad:      #b8431a;
+    --bad:      #ad3d15;
     --series-1: #e23f7a;
     --series-2: #4a82cb;
     --series-3: #b8781a;
-    --series-4: #0e9aa7;
+    --series-4: #0d929e;
     --series-5: #7c5cc4;
     --series-6: #2f8f5b;
   }
@@ -330,6 +330,8 @@ td.mono { font-family: var(--mono); }
 }
 .theme-toggle:hover { color: var(--fg); border-color: var(--muted); }
 @media print { .theme-toggle { display: none; } }
+/* 印刷は JS がライトに切り替える。画面のベージュは刷らず、紙の地は白にする ([data-theme] を重ねて上のライトの指定に勝たせる) */
+@media print { :root[data-theme="light"][data-theme] { --win: #ffffff; --code-bg: #f5f3ee; } }
 </style>
 <script>
 // ボタンで選んだテーマ (localStorage) を描画前に当てる。無ければ PC のテーマに従う (CSS)
