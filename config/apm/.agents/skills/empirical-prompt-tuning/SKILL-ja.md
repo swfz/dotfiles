@@ -1,17 +1,15 @@
 ---
 name: empirical-prompt-tuning
-description: agent 向けテキスト指示（skill / slash command / task プロンプト / CLAUDE.md 節 / コード生成プロンプト）を、バイアスを排した実行者に動かしてもらい、両面（実行者の自己申告 + 指示側メトリクス）で評価して反復改善する手法。改善が頭打ちになるまで回す。プロンプトや skill を新規作成・大幅改訂した直後、またはエージェントの挙動が期待通りにならない原因を指示側の曖昧さに求めたいときに使う。
+description: "agent 向け指示を、バイアスを排した実行者と指示側の両面で評価し、反復改善する手法。ユーザーが empirical な評価、または Iter-0 の description と本文の整合性検査を明示的に求めた場合だけ起動するメタスキル。skill の編集直後に自動起動しない。"
 ---
 
 # Empirical Prompt Tuning
 
-プロンプトの品質は書いた本人には分からない。書き手が「明瞭だ」と思うものほど、別エージェントが読むと詰まる。**バイアスを排した実行者に実際に動かしてもらい、両面で評価して反復する** のが本 skill の核。改善が頭打ちになるまで止めない。
+執筆時の文脈を持たない実行者に指示を渡し、結果を元の指示と固定した要件に照らして評価する。停止条件を満たすまで反復する。
 
 ## いつ使うか
 
-- skill / slash command / タスクプロンプトを新規作成・大幅改訂した直後
-- エージェントが期待通り動かず、原因を指示側の曖昧さに求めたいとき
-- 重要度の高い指示（頻繁に使う skill、自動化の中核プロンプト）を堅牢化したいとき
+実行評価または Iteration 0 の検査を明示的に依頼されたときに使う。直近の改訂、観測した失敗、影響の大きい指示は、依頼を受けた後で評価ケースを選ぶ材料にする。
 
 使わない場面:
 - 一回限りの使い捨てプロンプト（評価コストが割に合わない）
@@ -23,6 +21,7 @@ description: agent 向けテキスト指示（skill / slash command / task プ�
    - frontmatter `description` が謳う trigger / 用途を読む
    - body がカバーする範囲を読む
    - 乖離があれば iter 1 に進む前に description か body を合わせる
+   - Iteration 0 だけを依頼された場合は、照合結果を報告してここで終える。
    - 例: description「navigation / form filling / data extraction」と書いてあるが body は `npx playwright test` の CLI ref のみ、のような乖離を検出
    - これを飛ばすと、subagent は description に合わせて body を「再解釈」し、実質 skill が要件を満たしていないのに精度が出る（false positive）
 
@@ -240,6 +239,5 @@ description: agent 向けテキスト指示（skill / slash command / task プ�
 ## 関連
 
 - `superpowers:writing-skills` — skill 作成時の TDD アプローチ。本 skill の「subagent で baseline → 修正 → 再実行」と本質的に同じ
-- `retrospective-codify` — タスク後の学び固定化。本 skill はプロンプト開発中、retrospective-codify はタスク終了後、と使い分ける
 - `superpowers:dispatching-parallel-agents` — 複数シナリオを並列で走らせるときの作法
 - `waxa-eval` — `waxa` CLI の運用マニュアル。 eval / iterate ループを YAML scenario と永続 ledger で外部プロセスに自動化する。 本 skill (empirical-prompt-tuning) は **方法論と session 内 Task-tool subagent フロー**、 `waxa-eval` は **CLI 操作と YAML authoring** を担当する補完関係。 empirical は Iter 0 の静的整合チェック、 `[critical]` タグ付きチェックリスト、 `tool_uses` ベースの skill 診断 (CLI プロセスからは届かない領域) を担う。 waxa-eval は永続性 / CI 再現性 / 外部 adoption gate が要るときに使う。
