@@ -59,6 +59,11 @@
 /* --- ツリー箇条書き (tree コマンド風の結線)。文字の大きさ・エルボーの高さはテンプレート側 --- */
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul { margin-left: 1.1em; }
+/* 番号つきの項目 (.tree の中の ol)。番号と結線が二重にならないよう、結線を消して番号だけにする */
+.tree ol { list-style: decimal; margin: 0; padding: 0 0 0 1.9em; }
+.tree ol > li { padding-left: .2em; }
+.tree ol > li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree ol > li::before, .tree ol > li::after { display: none; }
 .tree li::before {   /* 縦線 │ */
   content: ""; position: absolute; left: .25em; top: 0; bottom: 0;
   width: 1px; background: var(--line);

@@ -56,7 +56,7 @@ SKILL.md の共通ルールに加えて、データのレポート固有の組�
 
 ## 内容の差し替え
 
-マークアップはドキュメントの枠なしと同じ。`<div class="doc doc--plain">` → `<div class="doc-win">` → `.win-bar` (テーマ切り替えボタンだけ) と `.win-body` の 2 段。`.win-body` に、タイトルブロック、`.summary`、目次、章 (`<section class="sec" id="sec-N">`) を並べる。表やグラフが多くて窮屈なら、`.doc` に `doc--wide` を足す。章が 4 つ以上あって表やグラフが多いなら、代わりに `doc--side` を足すと、左に目次が固定されて画面いっぱいに広がる (使い方は `references/document.md` の「サイド目次」)。
+マークアップはドキュメントの枠なしと同じ。`<div class="doc doc--plain">` → `<div class="doc-win">` → `.win-bar` (テーマ切り替えボタンだけ) と `.win-body` の 2 段。`.win-body` に、タイトルブロック、`.summary`、目次、章 (`<section class="sec" id="sec-N">`) を並べる。表やグラフが多くて窮屈なら、`.doc` に `doc--wide` を足す。章が 4 つ以上あって表やグラフが多いなら、代わりに `doc--side` を足すと、左に目次が固定され、本文は残りの幅 (最大 1100px) に置かれる (使い方は `references/document.md` の「サイド目次」)。
 
 - 枠あり (タイトルバー・ステータスライン) にはしない。`doc--plain` を外さない
 - テーマは固定しない (PC に従う)。読み手は右上の `.theme-toggle` で切り替えられる。印刷するときは、末尾の JS が一時的にライトにする
