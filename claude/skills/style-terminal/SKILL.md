@@ -110,10 +110,10 @@ HTML 資料を、外部リソースに依存しない単一 HTML として生成
 すべて各テンプレートに実例がある。クラス名だけ抜粋 (提案・報告の部品は `references/proposal.md` の「部品」):
 
 - **ウィンドウ枠**: (スライド `.slide-inner` / ドキュメント `.doc-win`) に `.win-bar`(信号機ドット `.dot.r/.y/.g` + `.win-title`) / `.win-body` / `.status` の3段。ドキュメントの `.win-bar` はさらに `.win-doc-title`(sticky 時の「タイトル ❯ 現在の章見出し」・空のままなら JS が自動更新) + `.theme-toggle`(テーマ切り替えボタン・ラベルは JS が入れる) を持つ
-- **サイド目次** (枠なしのドキュメント・データのレポート): `.doc` に `doc--side` を足す。左に目次を固定し、画面いっぱいに使う。使いどころは `references/document.md`
+- **サイド目次** (枠なしのドキュメント・データのレポート): `.doc` に `doc--side` を足す。左に目次を固定し、残りを本文に使う。使いどころは `references/document.md`
 - **タイトル**: `.win-body` に `.boot`(プロンプト行) + `.title-main`(+`.cursor` 点滅) + `.title-sub`
 - **見出し**: `<h2 class="head">…</h2>` (`❯` は ::before で自動付与)。ドキュメントの小見出しは `<h3 class="subhead">…</h3>` (`❯❯` 淡色)
-- **ツリー箇条書き**: `<ul class="tree">` に `<li>` をネスト。結線は CSS 自動。コード語は `.kw`/`.fn`/`.str`/`.num`/`.com`/`.dim` で着色
+- **ツリー箇条書き**: `<ul class="tree">` に `<li>` をネスト。結線は CSS 自動。順番や数を示す項目は、中に `<ol>` を入れると番号だけになる (結線は付かない)。コード語は `.kw`/`.fn`/`.str`/`.num`/`.com`/`.dim` で着色
 - **色クラス**: `.kw` `.dim` などの色クラスは単独の `<span>` に付け、`.head` などの見出しクラスと同じ要素に重ねない
 - **コード**: `.code-wrap` に `.code-tab`(ファイル名) + `<pre class="code">`。中は色 span で装飾
 - **端末出力**: `<pre class="term">` に ASCII テーブルを生貼り。プロンプト行は `<span class="p">`
