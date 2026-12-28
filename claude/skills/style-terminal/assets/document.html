@@ -13,15 +13,16 @@
        (pre.code / .code-tab)、端末出力 (pre.term)、ブート行 (.boot) だけ
      - スライドとの差分: 16:9 レターボックス / container query / キーボード
        ナビを廃止し、rem・px ベースの通常の縦スクロールフローにしている
-     - 構造: ドキュメント全体で「1つ」のターミナルウィンドウ。
+     - 構造: ドキュメント全体で 1 つの紙面 (枠ありなら「1つ」のターミナルウィンドウ)。
        章は .win-body 内の <section class="sec"> で、破線だけで区切る
      - テーマ: 既定は PC (OS) のテーマに従う (ライトならベージュ、ダークならダーク)。
        class="doc doc--light" / "doc doc--dark" でどちらかに固定できる
        (下部の body:has(.doc--light) と prefers-color-scheme のブロックで変数を一括上書き)。
        .win-bar 右端の .theme-toggle ボタンで読み手が実行時に切り替えられる
        (選択は localStorage に保持し、以後は PC のテーマより優先する)
-     - 枠なし: <div class="doc doc--plain"> でウィンドウの枠・バー・ステータス
-       ラインを外した一般文書向けの見た目になる (下部の .doc--plain ブロック)
+     - 枠なし (既定): <div class="doc doc--plain">。ウィンドウの枠・バー・ステータス
+       ラインが出ない (下部の .doc--plain ブロック)。doc--plain を外すと枠ありになる
+     - サイド目次: 枠なしに doc--side を足すと、左に目次を固定して画面いっぱいに使う
      - ヘッダーバー (.win-bar) は position:sticky で画面上部に固定。
        タイトルブロック (.title-main) が画面外に出たら .is-stuck が付き、
        パス表示の代わりに「タイトル ❯ 現在の章見出し」(.win-doc-title) を
@@ -108,6 +109,7 @@
     color: var(--muted); background: transparent;
     border: 1px solid var(--line); border-radius: 5px;
     padding: .28rem .6rem; cursor: pointer;
+    min-height: calc(1.28rem + 2px);   /* 文言は JS が入れるので、入る前も同じ高さにしておく */
   }
   .theme-toggle:hover { color: var(--fg); border-color: var(--muted); }
 
@@ -294,6 +296,8 @@
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
+  @media (max-width: 599px) { .seg--info { display: none; } }   /* 狭い幅では全部入りきらず、ページが横に動いてしまう */
+
   /* ============================================================
      ライトテーマ: PC (OS) がライトなら自動で、.doc に doc--light を足せば常にこの配色になる
      (フラグメントは利用時に body でラップされる / 直接開いた場合も
@@ -384,7 +388,7 @@
   }
 
   /* ============================================================
-     枠なし (一般文書向け): .doc に doc--plain を足すだけで、タイトルバーの
+     枠なし (既定): .doc に doc--plain を付けると、タイトルバーの
      信号機・パス表示、ステータスライン、ウィンドウの枠線・影・角丸、
      ページ地のスキャンライン・ビネット、ブート行、点滅カーソルが消える。
      ❯ 見出し・tree 箇条書き・コード・配色はそのまま。マークアップは枠ありと同じ。
@@ -402,6 +406,51 @@
   .doc--plain .boot, .doc--plain .cursor { display: none; }
   .doc--plain .title-main { margin-top: 0; }
   .doc--plain .sec { scroll-margin-top: 1rem; }
+
+  /* ============================================================
+     サイド目次 (枠なし専用): .doc--plain に doc--side を足すと、左に目次を固定し、
+     本文が画面いっぱいに広がる。図や表が多く、章が 4 つ以上ある資料向け。
+     目次は末尾の JS が .toc のリンクから作る (マークアップは中央寄せと同じ)。
+     置き場は CSS だけで先に空けておくので、JS が動く前後で本文は動かない。
+     印刷では効かず、中央寄せと同じ 1 列になる (@media screen)
+     ============================================================ */
+  .side { display: none; }
+  @media screen {
+    .doc--plain.doc--side {
+      --side-w: 15rem; --side-gap: clamp(1.25rem, 2.5vw, 2.75rem);
+      max-width: none; padding: 1rem var(--side-gap) 4rem calc(var(--side-w) + var(--side-gap));
+    }
+    .doc--plain.doc--side .toc { display: none; }
+    @media (scripting: none) { .doc--plain.doc--side .toc { display: block; } }   /* JS が動かないときは本文の目次を残す */
+    .doc--plain.doc--side .sec > p, .doc--plain.doc--side .sec > .tree { max-width: 46em; }   /* 文章は 1 行 45 字前後で止める。図・表・カードは幅いっぱい */
+    .doc--plain.doc--side .side {
+      display: block; position: fixed; z-index: 5; inset: 0 auto 0 0; width: var(--side-w); overflow: auto;
+      padding: 1.4rem .8rem 1.4rem 1.1rem; background: var(--bar); border-right: 1px solid var(--line);
+    }
+    .side-top { margin-bottom: .5rem; font-size: .85rem; font-weight: 700; color: var(--strong); }
+    .side .tree { margin: 0; }
+    .side .tree li { margin: 0; font-size: .88rem; line-height: 1.5; }
+    .side .tree li::after { top: 1.05rem; }
+    .side .tree li:last-child::before { bottom: calc(100% - 1.05rem); }
+    .side a {   /* 太字になっても高さが変わらないよう 1 行に収める (全文は title に入る) */
+      display: block; position: relative; padding: .35rem .5rem .35rem 1.2rem; border-radius: 4px;
+      color: var(--fg); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .side a::before { content: "\276F"; position: absolute; left: .3rem; color: var(--accent); font-weight: 700; opacity: 0; }   /* ❯ = 今読んでいる章 */
+    .side a:hover { background: var(--win); }
+    .side a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+    .side a[aria-current] { background: var(--win); color: var(--title-fg); font-weight: 700; }
+    .side a[aria-current]::before { opacity: 1; }
+  }
+  @media screen and (max-width: 1000px) {   /* 狭い画面: 目次は上に固定した 1 行にし、横にスクロールする */
+    .doc--plain.doc--side { padding: 4.2rem 1.25rem 4rem; }
+    .doc--plain.doc--side .side { inset: 0 0 auto 0; width: auto; height: 3.4rem; padding: .3rem .5rem; border-right: 0; border-bottom: 1px solid var(--line); }
+    .doc--plain.doc--side .sec { scroll-margin-top: 4.4rem; }
+    .side-top, .side .tree li::before, .side .tree li::after { display: none; }
+    .side .tree { display: flex; }
+    .side .tree li { flex: none; padding: 0; }
+    .side a { padding: .7rem .7rem .7rem 1.3rem; }
+  }
 
   @media print {
     /* 枠あり・枠なしとも、印刷では枠とバーを外して本文だけにする */
@@ -470,8 +519,8 @@
   }
 </style>
 
-<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / ウィンドウ枠なしにするときは doc--plain を追加 -->
-<div class="doc">
+<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / 左に目次を固定して画面いっぱいに使うときは doc--side を追加 / ターミナルウィンドウの枠を付けるときは doc--plain を外す -->
+<div class="doc doc--plain">
   <div class="doc-win">
 
     <div class="win-bar">
@@ -906,6 +955,61 @@
     const ro = new ResizeObserver(draw); ro.observe(map); nodes.forEach((n) => ro.observe(n));
   });
   // ===== データフロー図 ここまで =====
+
+  // ===== サイド目次 (document / report で同じ写し) =====
+  // .doc に doc--plain と doc--side が付いているときだけ、.toc のリンクから左の目次を作り、今読んでいる章に ❯ を付ける
+  (() => {
+    const doc = document.querySelector('.doc.doc--plain.doc--side'), toc = doc?.querySelector('.toc');
+    if (!doc) return;
+    if (!toc) { console.error('サイド目次: 元になる .toc が無い'); return; }
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const side = make('nav', { className: 'side' }), list = make('ul', { className: 'tree' });
+    side.setAttribute('aria-label', '目次');
+    const items = [...toc.querySelectorAll('a[href^="#"]')].flatMap((src) => {
+      const sec = document.getElementById(decodeURIComponent(src.hash.slice(1))), text = src.textContent.trim();
+      if (!sec) { console.error(`サイド目次: ${src.hash} に当たる章が無い`); return []; }
+      const a = make('a', { href: src.hash, textContent: text, title: text }), li = make('li');
+      li.append(a); list.append(li); return [{ a, sec }];
+    });
+    side.append(make('div', { className: 'side-top', textContent: doc.querySelector('.title-main')?.textContent.trim() ?? '' }), list);
+    doc.prepend(side);
+
+    // 現在地 = 画面の上端にかかっている章。末尾の章は上端まで上がれないので、最下部に近づくほど基準線を下げる。
+    // 目次で選んだ章は、短い章が末尾に並ぶと位置だけでは決められないので、読み手が自分でスクロールするまで優先する
+    const picked = () => items.findIndex((x) => x.a.hash === location.hash);
+    let last = -1, pin = picked(), pinY = null, t = 0;
+    const now = () => {
+      const max = document.documentElement.scrollHeight - innerHeight, rest = max - scrollY, zone = Math.min(innerHeight / 2, max);   // 短い資料でも、先頭では基準線を下げない
+      const base = parseFloat(getComputedStyle(items[0].sec).scrollMarginTop) + 24;
+      const line = rest < zone ? base + (1 - rest / zone) ** 2 * (innerHeight - base) : base;
+      return Math.max(0, items.findLastIndex((x) => x.sec.getBoundingClientRect().top <= line));
+    };
+    const mark = () => {
+      t = 0;
+      const i = pin < 0 ? now() : pin;
+      if (i === last) return;
+      last = i;
+      items.forEach(({ a }, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const b = side.getBoundingClientRect(), r = items[i].a.getBoundingClientRect();   // 目次が長いときは、現在地が見える所まで目次だけを動かす
+      if (r.left < b.left || r.right > b.right) side.scrollLeft += r.left - b.left - 40;
+      if (r.top < b.top || r.bottom > b.bottom) side.scrollTop += r.top - b.top - b.height / 2;
+    };
+    if (!items.length) return;
+    items.forEach(({ a }, n) => a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 別タブで開くだけなら現在地は変えない
+      pin = n; pinY = null; mark();
+    }));
+    addEventListener('popstate', () => { pin = picked(); pinY = null; mark(); });   // 戻る・進む
+    ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) => addEventListener(type, (e) => { if (e.key !== 'Enter') pin = -1; }, { passive: true }));
+    addEventListener('scrollend', () => { if (pin >= 0 && pinY === null) pinY = scrollY; });   // 選んだ章に着いた位置
+    addEventListener('scroll', () => {
+      if (pinY !== null && Math.abs(scrollY - pinY) > 80) { pin = -1; pinY = null; }   // スクロールバーなど、上の操作に出ない移動
+      t = t || requestAnimationFrame(mark);
+    }, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+  })();
+  // ===== サイド目次 ここまで =====
 
   // テーマ切り替え (dark ⇔ light)。ボタンには「押した先」のテーマ名を出す。
   // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。
