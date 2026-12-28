@@ -30,6 +30,26 @@
   .tbl .num { text-align: right; color: inherit; font-variant-numeric: tabular-nums; }
   .tbl tfoot td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--muted); }
   .tbl .em { font-weight: 700; color: var(--title-fg); }   /* 本文で言及した数字だけ */
+  /* 前期間との比較。差 (td.delta) と率 (td.pct) の 2 セルを 1 つの見出し (th.vs colspan="2") でまとめる。
+     矢印 (.dir) は左の余白に置いて縦にそろえ、数字は右端でそろえる。色は良し悪しが決まる指標にだけ付け、付けなければ本文の色のまま */
+  .tbl td.prev { color: var(--tree-2); }
+  .tbl td.delta { position: relative; padding-left: 2.6rem; padding-right: .35rem; font-weight: 400; }   /* 左の余白は矢印の置き場 */
+  .tbl td.pct { padding-left: .35rem; }
+  .tbl td.delta, .tbl td.pct { width: 1%; }   /* 広い表でも伸ばさず、矢印と数字を離さない */
+  .tbl .dir { position: absolute; left: 1.2rem; }
+  .tbl td.delta.em, .tbl td.delta--good, .tbl td.delta--bad, .tbl tfoot td.delta { font-weight: 700; }
+  .tbl td.delta--good, .tbl td.delta--good + .pct { color: var(--good); }
+  .tbl td.delta--bad, .tbl td.delta--bad + .pct { color: var(--bad); }
+  .tbl td.delta--flat, .tbl td.delta--flat + .pct, .tbl td.delta--none { color: var(--tree-2); }
+  .tbl td.delta--none { padding-right: .9rem; }
+  @media (max-width: 1000px) {   /* 狭い幅 (.cols で 2 列に並ぶ中間の幅も含む): 項目名を折り返し、余白を詰めて、比較の列まで画面に入れる */
+    .tbl:has(.vs) th, .tbl:has(.vs) td { padding-left: .45rem; padding-right: .45rem; }
+    .tbl:has(.vs) :is(th, td):first-child { white-space: normal; min-width: 5em; }
+    .tbl td.delta { padding-left: 1.7rem; padding-right: .2rem; }
+    .tbl td.delta--none { padding-right: .45rem; }
+    .tbl td.pct { padding-left: .2rem; }
+    .tbl .dir { left: .5rem; }
+  }
 
   /* --- グラフ (インライン SVG)。系列の色は --series-* / 濃淡は --accent、文字は本文の色 --- */
   .chart { margin: 0 0 1.2rem; min-width: 0; }
@@ -184,16 +204,16 @@
             <h3 class="subhead">最初の週 (10/19 の週) との比較</h3>
             <div class="tbl-wrap">
               <table class="tbl">
-                <thead><tr><th>経路</th><th class="num">10/19 の週</th><th class="num">12/7 の週</th><th class="num">差</th><th class="num">増減率</th></tr></thead>
+                <thead><tr><th>経路</th><th class="num">10/19 の週</th><th class="num">12/7 の週</th><th class="num vs" colspan="2">10/19 の週との差</th></tr></thead>
                 <tbody>
-                  <tr><td>チャット</td><td class="num">520</td><td class="num">702</td><td class="num em">+182</td><td class="num">+35.0%</td></tr>
-                  <tr><td>メール</td><td class="num">430</td><td class="num">376</td><td class="num">−54</td><td class="num">−12.6%</td></tr>
-                  <tr><td>電話</td><td class="num">250</td><td class="num">214</td><td class="num">−36</td><td class="num">−14.4%</td></tr>
+                  <tr><td>チャット</td><td class="num prev">520</td><td class="num">702</td><td class="num delta em"><span class="dir">▲</span>+182</td><td class="num pct">+35.0%</td></tr>
+                  <tr><td>メール</td><td class="num prev">430</td><td class="num">376</td><td class="num delta"><span class="dir">▼</span>−54</td><td class="num pct">−12.6%</td></tr>
+                  <tr><td>電話</td><td class="num prev">250</td><td class="num">214</td><td class="num delta"><span class="dir">▼</span>−36</td><td class="num pct">−14.4%</td></tr>
                 </tbody>
-                <tfoot><tr><td>合計</td><td class="num">1,200</td><td class="num">1,292</td><td class="num">+92</td><td class="num">+7.7%</td></tr></tfoot>
+                <tfoot><tr><td>合計</td><td class="num prev">1,200</td><td class="num">1,292</td><td class="num delta"><span class="dir">▲</span>+92</td><td class="num pct">+7.7%</td></tr></tfoot>
               </table>
             </div>
-            <p class="note">差は 12/7 の週から 10/19 の週を引いた値。増減率は小数第 2 位で四捨五入。週ごとの値はグラフにカーソルを当てると出る。</p>
+            <p class="note">差は 12/7 の週から 10/19 の週を引いた値。率は小数第 2 位で四捨五入。週ごとの値はグラフにカーソルを当てると出る。</p>
           </div>
         </div>
       </section>
@@ -249,16 +269,16 @@
             <h3 class="subhead">経路別の件数</h3>
             <div class="tbl-wrap">
               <table class="tbl">
-                <thead><tr><th>経路</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+                <thead><tr><th>経路</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
                 <tbody>
-                  <tr><td>チャット</td><td class="num">702</td><td class="num">655</td><td class="num em">+47</td><td class="num">+7.2%</td></tr>
-                  <tr><td>メール</td><td class="num">376</td><td class="num">388</td><td class="num">−12</td><td class="num">−3.1%</td></tr>
-                  <tr><td>電話</td><td class="num">214</td><td class="num">221</td><td class="num">−7</td><td class="num">−3.2%</td></tr>
+                  <tr><td>チャット</td><td class="num prev">655</td><td class="num">702</td><td class="num delta em"><span class="dir">▲</span>+47</td><td class="num pct">+7.2%</td></tr>
+                  <tr><td>メール</td><td class="num prev">388</td><td class="num">376</td><td class="num delta"><span class="dir">▼</span>−12</td><td class="num pct">−3.1%</td></tr>
+                  <tr><td>電話</td><td class="num prev">221</td><td class="num">214</td><td class="num delta"><span class="dir">▼</span>−7</td><td class="num pct">−3.2%</td></tr>
                 </tbody>
-                <tfoot><tr><td>合計</td><td class="num">1,292</td><td class="num">1,264</td><td class="num">+28</td><td class="num">+2.2%</td></tr></tfoot>
+                <tfoot><tr><td>合計</td><td class="num prev">1,264</td><td class="num">1,292</td><td class="num delta"><span class="dir">▲</span>+28</td><td class="num pct">+2.2%</td></tr></tfoot>
               </table>
             </div>
-            <p class="note">差と前週比は今週から前週を引いた値。前週比は小数第 2 位で四捨五入。</p>
+            <p class="note">前週比は、今週から前週を引いた差と、その率 (小数第 2 位で四捨五入)。</p>
           </div>
         </div>
         <!-- 開閉できる内訳: 理由は上の段落に書き、確かめたい人だけが開く -->
@@ -270,13 +290,13 @@
           <summary>操作方法<span class="fold-num">401 件 (+29)</span></summary>
           <div class="fold-body tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>内訳</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
               <tbody>
-                <tr><td>新しい検索画面の使い方</td><td class="num">118</td><td class="num">74</td><td class="num em">+44</td><td class="num">+59.5%</td></tr>
-                <tr><td>データの書き出し</td><td class="num">96</td><td class="num">99</td><td class="num">−3</td><td class="num">−3.0%</td></tr>
-                <tr><td>権限の設定</td><td class="num">81</td><td class="num">84</td><td class="num">−3</td><td class="num">−3.6%</td></tr>
-                <tr><td>通知の設定</td><td class="num">62</td><td class="num">66</td><td class="num">−4</td><td class="num">−6.1%</td></tr>
-                <tr><td>画面の見方</td><td class="num">44</td><td class="num">49</td><td class="num">−5</td><td class="num">−10.2%</td></tr>
+                <tr><td>新しい検索画面の使い方</td><td class="num prev">74</td><td class="num">118</td><td class="num delta em"><span class="dir">▲</span>+44</td><td class="num pct">+59.5%</td></tr>
+                <tr><td>データの書き出し</td><td class="num prev">99</td><td class="num">96</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−3.0%</td></tr>
+                <tr><td>権限の設定</td><td class="num prev">84</td><td class="num">81</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−3.6%</td></tr>
+                <tr><td>通知の設定</td><td class="num prev">66</td><td class="num">62</td><td class="num delta"><span class="dir">▼</span>−4</td><td class="num pct">−6.1%</td></tr>
+                <tr><td>画面の見方</td><td class="num prev">49</td><td class="num">44</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−10.2%</td></tr>
               </tbody>
             </table>
           </div>
@@ -285,11 +305,11 @@
           <summary>アカウント<span class="fold-num">312 件 (+14)</span></summary>
           <div class="fold-body tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>内訳</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
               <tbody>
-                <tr><td>ログインできない</td><td class="num">142</td><td class="num">133</td><td class="num">+9</td><td class="num">+6.8%</td></tr>
-                <tr><td>パスワードの再設定</td><td class="num">97</td><td class="num">95</td><td class="num">+2</td><td class="num">+2.1%</td></tr>
-                <tr><td>メンバーの追加・削除</td><td class="num">73</td><td class="num">70</td><td class="num">+3</td><td class="num">+4.3%</td></tr>
+                <tr><td>ログインできない</td><td class="num prev">133</td><td class="num">142</td><td class="num delta"><span class="dir">▲</span>+9</td><td class="num pct">+6.8%</td></tr>
+                <tr><td>パスワードの再設定</td><td class="num prev">95</td><td class="num">97</td><td class="num delta"><span class="dir">▲</span>+2</td><td class="num pct">+2.1%</td></tr>
+                <tr><td>メンバーの追加・削除</td><td class="num prev">70</td><td class="num">73</td><td class="num delta"><span class="dir">▲</span>+3</td><td class="num pct">+4.3%</td></tr>
               </tbody>
             </table>
           </div>
@@ -298,11 +318,11 @@
           <summary>請求・支払い<span class="fold-num">268 件 (−13)</span></summary>
           <div class="fold-body tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>内訳</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
               <tbody>
-                <tr><td>請求書の再発行</td><td class="num">121</td><td class="num">126</td><td class="num">−5</td><td class="num">−4.0%</td></tr>
-                <tr><td>支払い方法の変更</td><td class="num">88</td><td class="num">93</td><td class="num">−5</td><td class="num">−5.4%</td></tr>
-                <tr><td>金額の確認</td><td class="num">59</td><td class="num">62</td><td class="num">−3</td><td class="num">−4.8%</td></tr>
+                <tr><td>請求書の再発行</td><td class="num prev">126</td><td class="num">121</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−4.0%</td></tr>
+                <tr><td>支払い方法の変更</td><td class="num prev">93</td><td class="num">88</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−5.4%</td></tr>
+                <tr><td>金額の確認</td><td class="num prev">62</td><td class="num">59</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−4.8%</td></tr>
               </tbody>
             </table>
           </div>
@@ -311,11 +331,11 @@
           <summary>不具合の報告<span class="fold-num">187 件 (+23)</span></summary>
           <div class="fold-body tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>内訳</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
               <tbody>
-                <tr><td>検索結果が表示されない</td><td class="num">68</td><td class="num">41</td><td class="num em">+27</td><td class="num">+65.9%</td></tr>
-                <tr><td>画面が遅い</td><td class="num">64</td><td class="num">67</td><td class="num">−3</td><td class="num">−4.5%</td></tr>
-                <tr><td>保存に失敗する</td><td class="num">55</td><td class="num">56</td><td class="num">−1</td><td class="num">−1.8%</td></tr>
+                <tr><td>検索結果が表示されない</td><td class="num prev">41</td><td class="num">68</td><td class="num delta delta--bad"><span class="dir">▲</span>+27</td><td class="num pct">+65.9%</td></tr>
+                <tr><td>画面が遅い</td><td class="num prev">67</td><td class="num">64</td><td class="num delta delta--good"><span class="dir">▼</span>−3</td><td class="num pct">−4.5%</td></tr>
+                <tr><td>保存に失敗する</td><td class="num prev">56</td><td class="num">55</td><td class="num delta delta--good"><span class="dir">▼</span>−1</td><td class="num pct">−1.8%</td></tr>
               </tbody>
             </table>
           </div>
@@ -324,14 +344,15 @@
           <summary>その他<span class="fold-num">124 件 (−25)</span></summary>
           <div class="fold-body tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>内訳</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
               <tbody>
-                <tr><td>要望</td><td class="num">71</td><td class="num">86</td><td class="num">−15</td><td class="num">−17.4%</td></tr>
-                <tr><td>営業の連絡</td><td class="num">53</td><td class="num">63</td><td class="num">−10</td><td class="num">−15.9%</td></tr>
+                <tr><td>要望</td><td class="num prev">86</td><td class="num">71</td><td class="num delta"><span class="dir">▼</span>−15</td><td class="num pct">−17.4%</td></tr>
+                <tr><td>営業の連絡</td><td class="num prev">63</td><td class="num">53</td><td class="num delta"><span class="dir">▼</span>−10</td><td class="num pct">−15.9%</td></tr>
               </tbody>
             </table>
           </div>
         </details>
+        <p class="note">前週比に色を付けたのは「不具合の報告」だけ。減るほど良い数字なので、減少を緑、増加をオレンジにした。ほかの種類は、増減だけでは良し悪しが決まらない。</p>
       </section>
 
       <!-- ============ 3. 目標に届かなかった数字の理由 ============ -->
