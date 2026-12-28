@@ -157,6 +157,13 @@
   .tree ul li, .tree ol li { font-size: .9rem; color: var(--tree-2); }
   .tree ul ul li { font-size: .85rem; color: var(--muted); }
 
+  /* --- 普通の箇条書き (ドット)。文で書く長い項目に使う。折り返しても結線が残らず、項目の切れ目が追いやすい --- */
+  ul.list, ul.list ul { list-style: disc; margin: 0; padding: 0 0 0 1.4em; }
+  ul.list { margin-bottom: 1rem; }
+  ul.list li { margin: .4rem 0; font-size: .95rem; line-height: 1.8; }
+  ul.list li::marker { color: var(--muted); }
+  ul.list ul { list-style: circle; }
+
   /* --- 目次 (tree 風。各章へのページ内リンク) --- */
   .toc { margin-top: 1.6rem; }
   .toc li { margin: .2rem 0; }
@@ -462,7 +469,7 @@
     .cursor { animation: none; }
     .sec { break-inside: avoid; }
     .head, .subhead, .title-main { break-after: avoid; }
-    .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
+    .code-wrap, pre.code, pre.term, .figure, .tree > li, .list > li { break-inside: avoid; }
     pre.code, pre.term { white-space: pre-wrap; width: auto; }
     .roadmap {   /* ロードマップは PC がダークでも紙向けのライトの配色で刷る */
       --fg: #2b3138; --muted: #555c64; --win: #ffffff; --bar: #ddd7ca; --line: #d3cbbb;

@@ -28,9 +28,11 @@ SKILL.md の共通ルールに加えて、データのレポート固有の組�
 - ブート行・点滅カーソル・ステータスライン・`per_person_weekly` のような英語の変数名風ラベルは使わない。読み手には情報がない
 - 表の数字は右寄せ (`text-align: right`) にして `font-variant-numeric: tabular-nums` で桁をそろえる。色は本文と同じにし、全部を強調色にしない。色を付けるのは本文で言及した数字だけ
     - テンプレートの表は `table.tbl` (横罫だけ)。数字のセルに `.num` を付けると右寄せになり、桁がそろう (表の中では `.num` に琥珀色が付かない)。本文で言及した数字は `.em` で太字にする。合計の行は `<tfoot>` に置く
+    - 前の期間と比べる表は、差と率を前期間との比較の列 (`th.vs` / `td.delta` / `td.pct`。下の「部品」) で見せる。増減の向きは、値を比べられるすべての行に ▲▼→ で付け、良し悪しの色は、増減のどちらが良いか決まっている指標 (不具合の件数・売上など) にだけ付ける。上の「色を付けるのは本文で言及した数字だけ」は、この列には当てない
 - グラフの色は役割で選ぶ (SKILL.md の「グラフの色」)。細い斜線などの縞模様は画面でちらつくので使わない
 - 注記 (出典・期間・定義) は本文の 9 割程度の大きさの `--muted` で書き、小さく薄くしすぎない。長くなるなら最後の章にまとめる
-    - 表やグラフのすぐ下に置く短い注記は `<p class="note">`、最後の章は `<ul class="tree notes">` で書く
+    - 表やグラフのすぐ下に置く短い注記は `<p class="note">`、最後の章は `<ul class="list notes">` で書く
+- 本文の箇条書きは、普通のドット (`<ul class="list">`) にする。レポートの項目は文で書くので長くなりやすく、結線 (`ul.tree`) だと折り返した行と線が並んで読みにくい。目次や、短い語・短文だけの箇条書きは `ul.tree` のままでよい
 
 ## グラフの組み方
 
@@ -64,16 +66,36 @@ SKILL.md の共通ルールに加えて、データのレポート固有の組�
 
 ## 部品
 
-すべてテンプレートに実例がある。ドキュメントの部品 (章・目次・tree 箇条書き・`.cols`・コード) もそのまま使える。
+すべてテンプレートに実例がある。ドキュメントの部品 (章・目次・箇条書き・`.cols`・コード) もそのまま使える。
 
 - **サマリーカード**: `<div class="summary">` に `.summary-card` を並べる。カードは `.summary-label` (タイトル) / `.summary-value` (値。単位は `<small>`) / `.summary-delta` (`.delta.delta--good|--bad|--flat` と `.prev`) / `.summary-note` (補足) の4段
 - **数字の表**: `.tbl-wrap` > `table.tbl`。数字のセルは `td.num` / `th.num`、強調は `.em`
+- **前期間との比較の列**: `table.tbl` の列を「前の期間の値 → 今回の値 → 比較」の順 (時間の流れどおり。今回の値と差が隣り合う) に並べ、比較の見出しは差と率をまとめて 1 つにする。横ばいと「前週の値なし」の行はテンプレートに無いので、下の例から写す
+
+    ```html
+    <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+    <!-- 良し悪しがある指標: 色を付ける -->
+    <tr><td>画面が遅い</td><td class="num prev">67</td><td class="num">64</td><td class="num delta delta--good"><span class="dir">▼</span>−3</td><td class="num pct">−4.5%</td></tr>
+    <!-- 良し悪しが決まらない指標: 色なし -->
+    <tr><td>チャット</td><td class="num prev">655</td><td class="num">702</td><td class="num delta"><span class="dir">▲</span>+47</td><td class="num pct">+7.2%</td></tr>
+    <!-- 横ばい -->
+    <tr><td>電話</td><td class="num prev">214</td><td class="num">214</td><td class="num delta delta--flat"><span class="dir">→</span>±0</td><td class="num pct">±0%</td></tr>
+    <!-- 前の期間の値が無い -->
+    <tr><td>フォーム</td><td class="num prev">—</td><td class="num">31</td><td class="num delta delta--none" colspan="2">前週の値なし</td></tr>
+    ```
+
+    - 見出しには「前週比」「前月比」「全期間の平均との差」のように、何と比べたかを書く。「前回比」だけでは期間がわからない
+    - 矢印は増減の向き、色は良し悪し。`.delta--good` / `.delta--bad` を付けると、隣の率も同じ色になる。1 つの表に向きの違う指標が混ざるときは、行ごとに良し悪しを判断する
+    - 前の期間の値が 0 なら率は計算できないので、`.pct` に「—」と書く。率どうしの差は「pt」で書き、`.pct` は「—」にする
+    - 本文で言及した行は `.delta` に `.em` も付けて太字にする (色を付けた行は、もともと太字になる)
+    - 比べる相手が 2 つあるときは、「前の期間の値・差・率」の組を右に足す。3 つ以上なら表を分ける
 - **グラフ**: `<div class="cols">` の中に `<figure class="chart">` > `<figcaption class="chart-title">` + `ul.legend` + `<svg>` を置き、隣に表を置く。凡例の印は小さな SVG (折れ線。`.line.s1` と点の形) / `.key.key--bar.key--now` (棒)
 - **開閉できる内訳**: `<details class="fold">` > `<summary>項目名<span class="fold-num">401 件 (+29)</span></summary>` + `<div class="fold-body tbl-wrap">` に表。続けて並べる
     - 閉じたままでも、項目名・件数・差が見えるようにする。増減の理由は手前の本文に書き、折りたたみの中だけに書かない。開かない読み手には伝わらないため
     - 最初は全部閉じておく。印刷するときは自動で全部開く
     - 入れるのは内訳の表まで。1 件ずつの明細や絞り込みは入れない
-- **注記**: `<p class="note">` / `<ul class="tree notes">`
+- **注記**: `<p class="note">` / `<ul class="list notes">`
+- **箇条書き**: `<ul class="list">`。入れ子にもできる
 - **データフロー図・タイムライン**: ドキュメントと同じ部品が使える (SKILL.md の「図の選び方」以降)。テンプレートには例を入れていない。データフロー図は、`assets/document.html` の末尾の `<script>` から「データフロー図」の節も写す。タイムラインは CSS だけで動く
 - **ロードマップ帯**: ドキュメントと同じ `<ol class="roadmap" role="list">` がそのまま使える (SKILL.md の「ロードマップ帯」)。データのレポートは数字を見せる資料なので、テンプレートには例を入れていない。施策の予定を添えるときだけ最後の章の手前などに置く
 
