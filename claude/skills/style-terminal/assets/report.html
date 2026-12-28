@@ -78,7 +78,7 @@
   }
 </style>
 
-<!-- データのレポートは枠なし (doc--plain) が既定。テーマは PC に従う (固定しない)。幅広にするときは doc--wide を追加 -->
+<!-- データのレポートは枠なし (doc--plain) が既定。テーマは PC に従う (固定しない)。幅広にするときは doc--wide、左に目次を固定して画面いっぱいに使うときは doc--side を追加 -->
 <div class="doc doc--plain">
   <div class="doc-win">
 
@@ -271,6 +271,61 @@
 </div>
 
 <script>
+  // ===== サイド目次 (document / report で同じ写し) =====
+  // .doc に doc--plain と doc--side が付いているときだけ、.toc のリンクから左の目次を作り、今読んでいる章に ❯ を付ける
+  (() => {
+    const doc = document.querySelector('.doc.doc--plain.doc--side'), toc = doc?.querySelector('.toc');
+    if (!doc) return;
+    if (!toc) { console.error('サイド目次: 元になる .toc が無い'); return; }
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const side = make('nav', { className: 'side' }), list = make('ul', { className: 'tree' });
+    side.setAttribute('aria-label', '目次');
+    const items = [...toc.querySelectorAll('a[href^="#"]')].flatMap((src) => {
+      const sec = document.getElementById(decodeURIComponent(src.hash.slice(1))), text = src.textContent.trim();
+      if (!sec) { console.error(`サイド目次: ${src.hash} に当たる章が無い`); return []; }
+      const a = make('a', { href: src.hash, textContent: text, title: text }), li = make('li');
+      li.append(a); list.append(li); return [{ a, sec }];
+    });
+    side.append(make('div', { className: 'side-top', textContent: doc.querySelector('.title-main')?.textContent.trim() ?? '' }), list);
+    doc.prepend(side);
+
+    // 現在地 = 画面の上端にかかっている章。末尾の章は上端まで上がれないので、最下部に近づくほど基準線を下げる。
+    // 目次で選んだ章は、短い章が末尾に並ぶと位置だけでは決められないので、読み手が自分でスクロールするまで優先する
+    const picked = () => items.findIndex((x) => x.a.hash === location.hash);
+    let last = -1, pin = picked(), pinY = null, t = 0;
+    const now = () => {
+      const max = document.documentElement.scrollHeight - innerHeight, rest = max - scrollY, zone = Math.min(innerHeight / 2, max);   // 短い資料でも、先頭では基準線を下げない
+      const base = parseFloat(getComputedStyle(items[0].sec).scrollMarginTop) + 24;
+      const line = rest < zone ? base + (1 - rest / zone) ** 2 * (innerHeight - base) : base;
+      return Math.max(0, items.findLastIndex((x) => x.sec.getBoundingClientRect().top <= line));
+    };
+    const mark = () => {
+      t = 0;
+      const i = pin < 0 ? now() : pin;
+      if (i === last) return;
+      last = i;
+      items.forEach(({ a }, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const b = side.getBoundingClientRect(), r = items[i].a.getBoundingClientRect();   // 目次が長いときは、現在地が見える所まで目次だけを動かす
+      if (r.left < b.left || r.right > b.right) side.scrollLeft += r.left - b.left - 40;
+      if (r.top < b.top || r.bottom > b.bottom) side.scrollTop += r.top - b.top - b.height / 2;
+    };
+    if (!items.length) return;
+    items.forEach(({ a }, n) => a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 別タブで開くだけなら現在地は変えない
+      pin = n; pinY = null; mark();
+    }));
+    addEventListener('popstate', () => { pin = picked(); pinY = null; mark(); });   // 戻る・進む
+    ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) => addEventListener(type, (e) => { if (e.key !== 'Enter') pin = -1; }, { passive: true }));
+    addEventListener('scrollend', () => { if (pin >= 0 && pinY === null) pinY = scrollY; });   // 選んだ章に着いた位置
+    addEventListener('scroll', () => {
+      if (pinY !== null && Math.abs(scrollY - pinY) > 80) { pin = -1; pinY = null; }   // スクロールバーなど、上の操作に出ない移動
+      t = t || requestAnimationFrame(mark);
+    }, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+  })();
+  // ===== サイド目次 ここまで =====
+
   // テーマ切り替え (dark ⇔ light)。document.html と同じ動き (同じ localStorage のキーで選択を保持する)。
   // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。
   // 印刷するときは一時的にライトにして、終わったら元に戻す (ダークの文字色のまま紙に出ないように)

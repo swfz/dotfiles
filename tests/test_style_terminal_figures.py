@@ -1,7 +1,8 @@
-"""style-terminal の図の部品 (データフロー図・タイムライン) の写しが揃っているかのテスト。
+"""style-terminal の図の部品 (データフロー図・タイムライン) とサイド目次の写しが揃っているかのテスト。
 
 proposal.html は base.css を使わないので、図の CSS を写して持つ。
-矢印を描くスクリプトは document.html / slide.html / proposal.html が同じものを持つ。
+矢印を描くスクリプトは document.html / slide.html / proposal.html が、
+サイド目次を作るスクリプトは document.html / report.html が同じものを持つ。
 片方だけ直すとずれるので、一致しなければ落とす。
 実行: python3 -m unittest discover -s tests -p 'test_*.py'
 """
@@ -14,6 +15,8 @@ CSS_START = "/* ===== 図の部品 (データフロー図・タイムライン)"
 CSS_END = "/* ===== 図の部品 ここまで ===== */"
 JS_START = "// ===== データフロー図 (document / slide / proposal で同じ写し) ====="
 JS_END = "// ===== データフロー図 ここまで ====="
+SIDE_START = "// ===== サイド目次 (document / report で同じ写し) ====="
+SIDE_END = "// ===== サイド目次 ここまで ====="
 
 
 def block(name: str, start: str, end: str) -> str:
@@ -35,6 +38,9 @@ class FigureCopiesTest(unittest.TestCase):
         for name in ("slide.html", "proposal.html"):
             with self.subTest(name=name):
                 self.assertEqual(expected, block(name, JS_START, JS_END))
+
+    def test_side_toc_script_is_same_in_document_and_report(self):
+        self.assertEqual(block("document.html", SIDE_START, SIDE_END), block("report.html", SIDE_START, SIDE_END))
 
 
 if __name__ == "__main__":
