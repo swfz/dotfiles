@@ -440,8 +440,8 @@ dependencies:
 - repo_url: vercel-labs/skills
   name: find-skills
   host: github.com
-  resolved_commit: 5a6667828c196eb777dd1dc55189464b6f08a333
-  resolved_ref: 5a6667828c196eb777dd1dc55189464b6f08a333
+  resolved_commit: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
+  resolved_ref: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
   version: unknown
   virtual_path: skills/find-skills
   is_virtual: true
@@ -452,9 +452,9 @@ dependencies:
   - .claude/skills/find-skills
   - .claude/skills/find-skills/SKILL.md
   deployed_file_hashes:
-    .agents/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
-    .claude/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
-  content_hash: sha256:913b9d37d0d54047dd65222bb8c67b2bf04e3cb87dcad1729068d7a8b2c8c396
+    .agents/skills/find-skills/SKILL.md: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
+    .claude/skills/find-skills/SKILL.md: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
+  content_hash: sha256:cf9e4b409bd965b2dedaae17ef38ab888699cc1d3b032e5bde9767735ce31ced
 deployments:
 - kind: project-relative
   target: claude
@@ -509,7 +509,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+  content_hash: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
 - kind: project-relative
   target: claude
   value: .claude/skills/generate-explainer-html
@@ -1373,7 +1373,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+  content_hash: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
 - kind: project-relative
   target: codex
   value: .agents/skills/generate-explainer-html
