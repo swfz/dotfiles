@@ -9,6 +9,7 @@ import importlib.machinery
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -539,3 +540,209 @@ class CacheTest(unittest.TestCase):
         self.assertLess(elapsed, 0.75)
         self.assertEqual([i["id"] for i in result["items"]], ["claude", "codex", "agy", "copilot"])
 
+
+
+class HelperFunctionTest(unittest.TestCase):
+    """時刻・表示まわりの小さな関数の境界値。"""
+
+    def setUp(self) -> None:
+        self.now = dt.datetime(2026, 12, 13, 9, 0, 0, tzinfo=dt.timezone.utc)
+
+    def test_parse_timestamp_受け付ける形式と捨てる値(self) -> None:
+        epoch = dt.datetime(2026, 12, 13, 9, 0, 0, tzinfo=dt.timezone.utc)
+        sec = epoch.timestamp()
+        cases: list[tuple[object, dt.datetime | None]] = [
+            (None, None),
+            (True, None),
+            (sec, epoch),
+            (sec * 1000, epoch),
+            (1e300, None),
+            ("", None),
+            ("   ", None),
+            (str(int(sec)), epoch),
+            ("2026-12-13T09:00:00Z", epoch),
+            ("2026-12-13T18:00:00+09:00", epoch),
+            ("2026-12-13T09:00:00", epoch),
+            ("not a date", None),
+            (["2026-12-13"], None),
+        ]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                self.assertEqual(agent_usage.parse_timestamp(value), expected)
+
+    def test_format_duration_単位の切り替え(self) -> None:
+        for seconds, expected in ((0, "now"), (-5, "now"), (59, "0m"), (300, "5m"), (3600 + 1200, "1h20m"), (86400 * 2 + 3 * 3600, "2d3h")):
+            with self.subTest(seconds=seconds):
+                self.assertEqual(agent_usage.format_duration(seconds), expected)
+
+    def test_format_age_更新からの経過(self) -> None:
+        self.assertEqual(agent_usage.format_age(None, self.now), "")
+        self.assertEqual(agent_usage.format_age(self.now - dt.timedelta(seconds=30), self.now), "just now")
+        self.assertEqual(agent_usage.format_age(self.now - dt.timedelta(minutes=90), self.now), "1h30m ago")
+
+    def test_format_reset_未来と過去(self) -> None:
+        future = self.now + dt.timedelta(hours=2)
+        past = self.now - dt.timedelta(minutes=1)
+        self.assertEqual(agent_usage.format_reset(None, self.now), "")
+        self.assertEqual(agent_usage.format_reset(future, self.now), f"{_local_hm(future)} (2h0m)")
+        self.assertEqual(agent_usage.format_reset(past, self.now), f"{_local_hm(past)} (passed)")
+
+    def test_window_label_from_minutes_枠の長さ(self) -> None:
+        for minutes, expected in ((None, "limit"), (0, "limit"), (True, "1m"), (10080, "7d"), (300, "5h"), (45, "45m")):
+            with self.subTest(minutes=minutes):
+                self.assertEqual(agent_usage.window_label_from_minutes(minutes), expected)
+
+    def test_agy_window_label(self) -> None:
+        self.assertEqual(agent_usage._agy_window_label("weekly"), "7d")
+        self.assertEqual(agent_usage._agy_window_label("5h"), "5h")
+        self.assertEqual(agent_usage._agy_window_label(""), "limit")
+        self.assertEqual(agent_usage._agy_window_label(None), "limit")
+
+    def test_render_text_subtitleは字下げして続ける(self) -> None:
+        result = {"items": [
+            {"title": "Claude Code (5h)", "detail": "🟢 10%", "subtitle": "reset 12/13 11:00"},
+            {"title": "Codex", "detail": "no data"},
+        ]}
+        self.assertEqual(
+            agent_usage.render_text(result),
+            "Claude Code (5h): 🟢 10%\n  reset 12/13 11:00\nCodex: no data",
+        )
+        self.assertEqual(agent_usage.render_text({}), "")
+
+
+class CollectorErrorPathTest(unittest.TestCase):
+    """各エージェントのデータが壊れている・欠けているときに 1 行で状態を返すこと。"""
+
+    def setUp(self) -> None:
+        self.now = dt.datetime(2026, 12, 13, 9, 0, 0, tzinfo=dt.timezone.utc)
+
+    def _claude(self, content: str) -> list[dict[str, object]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rate-limits.json"
+            path.write_text(content, encoding="utf-8")
+            return agent_usage.collect_claude(path, self.now)
+
+    def test_claude_壊れたJSONや想定外の形(self) -> None:
+        cases = [
+            ("{broken", "error", "failed to read"),
+            ("[]", "error", "unexpected JSON root"),
+            ("{}", "no data", "rate_limits missing"),
+            (json.dumps({"rate_limits": {"five_hour": "x", "seven_day": {"used_percentage": True}}}), "no data", "rate_limits empty"),
+        ]
+        for content, detail, subtitle in cases:
+            with self.subTest(content=content):
+                items = self._claude(content)
+                self.assertEqual(len(items), 1)
+                self.assertEqual(items[0]["detail"], detail)
+                self.assertIn(subtitle, str(items[0]["subtitle"]))
+
+    def test_claude_tsが無ければファイルの更新時刻を使う(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rate-limits.json"
+            path.write_text(json.dumps({"rate_limits": {"five_hour": {"used_percentage": 12.4}}}), encoding="utf-8")
+            mtime = (self.now - dt.timedelta(minutes=10)).timestamp()
+            os.utime(path, (mtime, mtime))
+            items = agent_usage.collect_claude(path, self.now)
+        self.assertEqual([i["id"] for i in items], ["claude-5h"])
+        self.assertEqual(items[0]["detail"], "🟢 12%")
+        self.assertEqual(items[0]["subtitle"], "updated 10m ago")
+
+    def test_find_rate_limits_入れ子と深さの上限(self) -> None:
+        rl = {"primary": {"used_percent": 1}}
+        self.assertEqual(agent_usage._find_rate_limits({"payload": {"info": {"rate_limits": rl}}}), rl)
+        self.assertIsNone(agent_usage._find_rate_limits({"rate_limits": None, "x": 1}))
+        self.assertIsNone(agent_usage._find_rate_limits("not a dict"))
+        deep: dict[str, object] = {"rate_limits": rl}
+        for _ in range(5):
+            deep = {"nested": deep}
+        self.assertIsNone(agent_usage._find_rate_limits(deep))
+
+    def test_codex_ログが無いか壊れているか中身が無い(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sessions = Path(tmp)
+            items = agent_usage.collect_codex(sessions, self.now)
+            self.assertEqual(items[0]["subtitle"], f"no session logs in {sessions}")
+
+            log = sessions / "2026/12/13/rollout.jsonl"
+            log.parent.mkdir(parents=True)
+            log.write_text(
+                "\n".join([
+                    json.dumps({"rate_limits": {"primary": {"used_percent": "x"}, "secondary": "y"}}),
+                    '{"rate_limits": broken',
+                    json.dumps({"type": "other"}),
+                ]),
+                encoding="utf-8",
+            )
+            items = agent_usage.collect_codex(sessions, self.now)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["detail"], "no data")
+        self.assertEqual(items[0]["subtitle"], "rate_limits empty in recent session")
+
+    def test_codex_タイムスタンプが無ければファイルの更新時刻を使う(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sessions = Path(tmp)
+            log = sessions / "rollout.jsonl"
+            log.write_text(json.dumps({"rate_limits": {"primary": {"used_percent": 40, "window_minutes": 300}}}), encoding="utf-8")
+            mtime = (self.now - dt.timedelta(minutes=3)).timestamp()
+            os.utime(log, (mtime, mtime))
+            items = agent_usage.collect_codex(sessions, self.now)
+        self.assertEqual([i["id"] for i in items], ["codex-5h"])
+        self.assertEqual(items[0]["detail"], "🟢 40%")
+        self.assertIn("updated 3m ago", str(items[0]["subtitle"]))
+
+    def test_resolve_agy_binary_パス指定とmiseの配置(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            explicit = home / "bin/agy"
+            explicit.parent.mkdir(parents=True)
+            explicit.touch()
+            with mock.patch.object(agent_usage.shutil, "which", return_value=None):
+                self.assertIsNone(agent_usage.resolve_agy_binary(str(explicit)))
+                explicit.chmod(0o755)
+                self.assertEqual(agent_usage.resolve_agy_binary(str(explicit)), str(explicit))
+
+                with mock.patch.object(agent_usage.Path, "home", return_value=home):
+                    self.assertIsNone(agent_usage.resolve_agy_binary("agy"))
+                    shim = home / ".local/share/mise/shims/agy"
+                    shim.parent.mkdir(parents=True)
+                    shim.touch()
+                    shim.chmod(0o755)
+                    self.assertEqual(agent_usage.resolve_agy_binary("agy"), str(shim))
+            with mock.patch.object(agent_usage.shutil, "which", return_value="/usr/bin/agy"):
+                self.assertEqual(agent_usage.resolve_agy_binary("agy"), "/usr/bin/agy")
+
+    def _agy(self, *, proc: subprocess.CompletedProcess[str] | None = None, error: BaseException | None = None) -> list[dict[str, object]]:
+        run = mock.Mock(side_effect=error) if error is not None else mock.Mock(return_value=proc)
+        with (
+            mock.patch.object(agent_usage, "resolve_agy_binary", return_value="/usr/local/bin/agy"),
+            mock.patch.object(agent_usage.subprocess, "run", run),
+        ):
+            return agent_usage.collect_agy("agy", self.now)
+
+    def test_agy_実行失敗と不正な応答(self) -> None:
+        def done(returncode: int, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess(["agy"], returncode, stdout, stderr)
+
+        items = self._agy(error=OSError("permission denied"))
+        self.assertEqual(items[0]["detail"], "error")
+        self.assertEqual(items[0]["subtitle"], "failed to run agy: permission denied")
+
+        cases: list[tuple[subprocess.CompletedProcess[str], str]] = [
+            (done(2, stderr="first\nnot logged in\n"), "not logged in"),
+            (done(3), "exit code 3"),
+            (done(0, stdout="not json"), "invalid JSON from agy usage"),
+            (done(0, stdout=json.dumps({"status": "ERROR"})), "agy usage status: ERROR"),
+            (done(0, stdout=json.dumps([1])), "agy usage status: unknown"),
+        ]
+        for proc, subtitle in cases:
+            with self.subTest(subtitle=subtitle):
+                items = self._agy(proc=proc)
+                self.assertEqual(items[0]["detail"], "error")
+                self.assertIn(subtitle, str(items[0]["subtitle"]))
+
+    def test_agy_グループや枠の欠けた要素は飛ばす(self) -> None:
+        payload = {"status": "SUCCESS", "command": {"data": {"groups": [
+            {"name": "Gemini", "buckets": ["x", {"window": "weekly", "remaining_fraction": True}]},
+        ]}}}
+        items = self._agy(proc=subprocess.CompletedProcess(["agy"], 0, json.dumps(payload), ""))
+        self.assertEqual(items, [{"id": "agy", "title": "Antigravity", "icon": "code", "detail": "no data", "subtitle": ""}])
