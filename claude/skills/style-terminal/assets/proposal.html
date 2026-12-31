@@ -18,49 +18,47 @@
        ★ 色を触るときは「ライト / ダーク media / ダーク attr / print」の
          4ブロックすべてを揃えて変えること
      - 色は自作デザインシステム shell にそろえている (背景・ピンク・グラフの系列色)
-     - 二色構造 (デッキ「紺と躑躅」): 躑躅=ピンク #e23f7a が唯一の
-       アクセント (小さい文字は --accent-deep でコントラスト確保)、
-       紺 --navy は構造の色 (強い罫線 --rule・スラッシュ装飾・ネスト六角形)。
-       紺を強調に使わない。ブルー #0087d7 はリンク・コード関数専用 (--link)。
+     - 二色構造: ピンク #e23f7a が唯一のアクセント (小さい文字は --accent-deep で
+       コントラスト確保)、青灰 --rule は構造の色 (強い罫線・スラッシュ装飾・ネスト六角形)。
+       ピンクは線と文字に使い、面を塗らない。目立たせる面は --card (地より少し明るい) にする。
+       青灰は強調に使わない。--link はリンク専用、--fn はコードの関数名専用。
        順調/注意/危険 のセマンティック色は別枠 (--ok/--warn/--risk)。
        この区別を崩さない (新しい色相を足さない)。例外はグラフの系列色
        (--series-1〜6。グラフの中だけで使う)
      ============================================================ */
   :root {
     /* --- 面 --- */
-    --page:    #efece6;   /* 紙面の外側 (生成り) */
-    --sheet:   #ffffff;   /* 紙面 (本文の地) */
-    --code-bg: #f3f6f8;   /* コードブロック地 */
+    --sheet:   #f3efe7;   /* 本文の地 (ベージュ。ページ全体に敷く) */
+    --card:    #faf8f3;   /* サマリー・推奨列・図の箱など「ここを読む」面。地より少し明るい */
+    --code-bg: #e9e4d9;   /* コードブロック地 */
     /* --- 文字 --- */
-    --ink:     #1f2b36;   /* 主テキスト (青バイアスの墨) */
-    --muted:   #5b6b79;   /* 副次テキスト */
-    --line:    #d7dfe6;   /* 弱い罫線 */
-    --navy:    #004c8c;   /* 紺 (デッキ「紺と躑躅」の構造色。罫線・装飾の骨格に使い、強調には使わない) */
-    --rule:    var(--navy);   /* 最強の罫線 (マストヘッド二重罫・章区切り帯) = 紺100% */
+    --ink:     #2b3138;   /* 主テキスト */
+    --muted:   #555c64;   /* 副次テキスト */
+    --line:    #d3cbbb;   /* 弱い罫線 */
+    --rule:    #2b3646;   /* 最強の罫線 (マストヘッド二重罫・章区切り帯)。shell の青灰。罫線・装飾の骨格に使い、強調には使わない */
     /* 罫線の濃度階層: 文書レベル --rule (100%) > ブロックレベル --rule-mid (60%) > 行レベル --line
-       (大きい仕切りほど濃く。--navy 参照なのでテーマに自動追従する) */
-    --rule-mid: color-mix(in srgb, var(--navy) 60%, transparent);
-    /* --- アクセント (主役はピンク1色。ブルーはリンク・コード関数専用) --- */
+       (大きい仕切りほど濃く。--rule 参照なのでテーマに自動追従する) */
+    --rule-mid: color-mix(in srgb, var(--rule) 60%, transparent);
+    /* --- アクセント (主役はピンク1色。青緑はリンク専用、青はコードの関数名専用) --- */
     --accent:      #e23f7a;   /* ピンク (罫・マーカー・番号などグラフィックと大きい文字用) */
-    --accent-deep: #c2255c;   /* 小さい文字用の濃ピンク (白地で 5.7:1) */
-    --wash:        #fcebf1;   /* アクセントの淡い地 */
-    --link:        #0087d7;   /* リンク・コード関数のブルー。強調には使わない */
+    --accent-deep: #b51f54;   /* 小さい文字用の濃ピンク (地の上で 5.6:1) */
+    --link:        #0b6780;   /* リンク専用。強調には使わない */
+    --fn:          #35688f;   /* コードの関数名 */
     /* --- セマンティック (ステータス専用。アクセントとは別枠) --- */
-    --ok:        #25714a;  --ok-wash:   #e9f4ee;
-    --warn:      #96660f;  --warn-wash: #f9f1dd;
-    --risk:      #b13226;  --risk-wash: #faeceb;
+    --ok:        #25714a;  --ok-wash:   #dfeadf;
+    --warn:      #825607;  --warn-wash: #f1e4c4;
+    --risk:      #b13226;  --risk-wash: #f3ddd8;
     /* --- グラフの系列色 (この順で使う。入れ替えない。色覚多様性への配慮を
        dataviz の検証スクリプトで確認済み: 隣接の色覚模擬 ΔE≥10、紙面とのコントラスト≥3:1)。
        グラフの中だけで使い、文字・罫線・強調には使わない --- */
     --series-1: #e23f7a;
     --series-2: #4a82cb;
     --series-3: #b8781a;
-    --series-4: #0e9aa7;
+    --series-4: #0d929e;
     --series-5: #7c5cc4;
     --series-6: #2f8f5b;
     /* --- シンタックス (別名。新しい色相は足さない。参照なので定義は1回でよい) --- */
     --kw:  var(--accent-deep);
-    --fn:  var(--link);
     --str: var(--ok);
     --num: var(--warn);
     --com: var(--muted);
@@ -85,17 +83,17 @@
   /* --- ダーク: OS 設定 (明示ライト指定 data-theme="light" が勝つよう guard) --- */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --page:    #12181f;
       --sheet:   #2b3646;
+      --card:    #2b3646;
       --code-bg: #232e3c;
       --ink:     #d9e3eb;
       --muted:   #93a5b3;
       --line:    #3c4a5a;
-      --navy:    #4a8ae0;   /* 青灰の紙面で罫線が見えるよう明るい青 (3.5:1) */
+      --rule:    #8fa1b3;   /* 青灰の地で見える明るい青灰 (4.6:1) */
       --accent:      #e23f7a;
       --accent-deep: #f27aa3;   /* ダークでは逆に明るいピンクで小さい文字のコントラストを確保 (4.7:1) */
-      --wash:        #3e3446;
-      --link:        #4db2ec;
+      --link:        #5fb2c8;
+      --fn:          #7fb4d8;
       --ok:   #66c493;  --ok-wash:   #172e22;
       --warn: #d9b060;  --warn-wash: #2e2715;
       --risk: #e88579;  --risk-wash: #331d1a;
@@ -109,17 +107,17 @@
   }
   /* --- ダーク: ビューアの明示切替 (上の media ブロックと同値を維持すること) --- */
   :root[data-theme="dark"] {
-    --page:    #12181f;
     --sheet:   #2b3646;
+    --card:    #2b3646;
     --code-bg: #232e3c;
     --ink:     #d9e3eb;
     --muted:   #93a5b3;
     --line:    #3c4a5a;
-    --navy:    #4a8ae0;
+    --rule:    #8fa1b3;   /* 青灰の地で見える明るい青灰 (4.6:1) */
     --accent:      #e23f7a;
     --accent-deep: #f27aa3;
-    --wash:        #3e3446;
-    --link:        #4db2ec;
+    --link:        #5fb2c8;
+    --fn:          #7fb4d8;
     --ok:   #66c493;  --ok-wash:   #172e22;
     --warn: #d9b060;  --warn-wash: #2e2715;
     --risk: #e88579;  --risk-wash: #331d1a;
@@ -134,15 +132,15 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--page);   /* 透過させない (ホストの地を借りない) */
+    background: var(--sheet);   /* 透過させない (ホストの地を借りない) */
     color: var(--ink);
     font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* --- ページ全体: 生成り (--page) の上に紙面 (--sheet) を1枚置く。枠線・影は付けない。中央寄せの1カラム --- */
-  .page  { max-width: 1040px; margin: 2rem auto; padding: 3rem 2.5rem 4rem; background: var(--sheet); }
-  @media (max-width: 720px) { .page { margin: 0 auto; padding: 2rem 1.25rem 3rem; } }
+  /* --- ページ全体: 地 (--sheet) を全面に敷く。紙の枠は作らない。中央寄せの1カラム --- */
+  .page  { max-width: 1040px; margin: 0 auto; padding: 3rem 2.5rem 4rem; }
+  @media (max-width: 720px) { .page { padding: 2rem 1.25rem 3rem; } }
 
   /* --- ジャーナル罫 (太1本 + 細1本の二重罫) --- */
   .rule        { border: 0; border-top: 1px solid var(--rule); margin: 0; }
@@ -161,7 +159,7 @@
     font-family: var(--mono); font-size: .74rem; letter-spacing: .14em;
     color: var(--muted); margin-bottom: .55rem;
   }
-  .eyebrow .doc-type { color: var(--accent); font-weight: 700; }
+  .eyebrow .doc-type { color: var(--accent-deep); font-weight: 700; }
   .eyebrow .spring   { flex: 1; }
 
   .title {
@@ -189,7 +187,7 @@
     display: inline-flex; align-items: center; gap: .4em;
     font-size: .76rem; font-weight: 700; line-height: 1;
     padding: .38em .8em; border-radius: 999px;
-    background: var(--wash); color: var(--accent-deep);
+    background: none; color: var(--accent-deep);
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   }
   .pill::before { content: "●"; font-size: .7em; }              /* 既定 (info) */
@@ -212,7 +210,7 @@
   /* ============ サマリー (結論ファースト。マストヘッド直下に必ず置く) ============ */
   .summary {
     margin: 1.6rem 0 0; padding: 1.05rem 1.3rem;
-    background: var(--wash); border-left: 4px solid var(--accent);
+    background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
     border-radius: 0 3px 3px 0;
   }
   .summary .lab {
@@ -253,9 +251,9 @@
     margin-top: 3.1rem; padding-top: 1.6rem;   /* 区切り帯と章タイトルの間は詰める */
     position: relative;
   }
-  .sec + .sec::before {   /* 左からの太い帯が継ぎ目のスラッシュで消えていく。線上は紺一色 (ピンクは混ぜない) */
+  .sec + .sec::before {   /* 左からの太い帯が継ぎ目のスラッシュで消えていく。線上は青灰一色 (ピンクは混ぜない) */
     content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
-    background-image: linear-gradient(var(--navy), var(--navy));
+    background-image: linear-gradient(var(--rule), var(--rule));
     background-size: 62% 6px;
     background-position: 0 50%;
     background-repeat: no-repeat;
@@ -265,12 +263,12 @@
     width: 3.6rem; height: 6px;
     background-color: var(--sheet);   /* 重なった帯の端を塗りつぶして断ち切る (透け防止) */
     background-image: linear-gradient(75deg,   /* 1本ごとに細く・薄くなっていく */
-      var(--navy) 0 5px,                                              transparent 5.8px 9.8px,
-      color-mix(in srgb, var(--navy) 82%, transparent) 10.6px 14.6px, transparent 15.4px 19.8px,
-      color-mix(in srgb, var(--navy) 64%, transparent) 20.6px 23.8px, transparent 24.6px 29.4px,
-      color-mix(in srgb, var(--navy) 48%, transparent) 30.2px 32.6px, transparent 33.4px 38.6px,
-      color-mix(in srgb, var(--navy) 34%, transparent) 39.4px 41.2px, transparent 42px 47.6px,
-      color-mix(in srgb, var(--navy) 22%, transparent) 48.4px 49.6px, transparent 50.4px);
+      var(--rule) 0 5px,                                              transparent 5.8px 9.8px,
+      color-mix(in srgb, var(--rule) 82%, transparent) 10.6px 14.6px, transparent 15.4px 19.8px,
+      color-mix(in srgb, var(--rule) 64%, transparent) 20.6px 23.8px, transparent 24.6px 29.4px,
+      color-mix(in srgb, var(--rule) 48%, transparent) 30.2px 32.6px, transparent 33.4px 38.6px,
+      color-mix(in srgb, var(--rule) 34%, transparent) 39.4px 41.2px, transparent 42px 47.6px,
+      color-mix(in srgb, var(--rule) 22%, transparent) 48.4px 49.6px, transparent 50.4px);
   }
 
   .head {
@@ -318,7 +316,7 @@
   ul.list ul { list-style: none; margin: .2rem 0 0; padding: 0 0 0 .2em; }
   ul.list ul li { font-size: .88rem; color: var(--muted); }
   ul.list ul li::before { width: .4em; height: .44em; top: .68em; opacity: .5;
-    background: var(--navy); }   /* ネストは紺の六角形 (デッキの混色に倣う) */
+    background: var(--rule); }   /* ネストは青灰の六角形 */
 
   /* ============ 事実 / 解釈 / 依頼 のラベル (書き手の3区分を視覚化) ============ */
   .lab-chip {
@@ -374,7 +372,7 @@
     display: block; font-family: var(--mono); font-size: .66rem;
     letter-spacing: .16em; color: var(--muted); margin-bottom: .5rem;
   }
-  .ba-panel--after { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--wash); }
+  .ba-panel--after { border-color: var(--accent); background: var(--card); }
   .ba-panel--after .lab { color: var(--accent-deep); }
   .ba-panel p, .ba-panel ul.list li { font-size: .9rem; }
   .ba-chevrons { display: flex; gap: .3em; }
@@ -475,7 +473,7 @@
   /* ===== 図の部品 (データフロー図・タイムライン)。proposal.html にも同じ写しがある (tests/test_style_terminal_figures.py が一致を確かめる) ===== */
   /* --- DataFlow (データフロー図。枠で囲んだ箱と番号つきの矢印。流れを選ぶと、関係しない箱と矢印が薄くなる) ---
      矢印・番号・ボタンは末尾の <script> が .flow-steps の内容から作る。ここは見た目だけ */
-  .flow, .timeline { --fig-u: 1rem; }   /* 図の寸法の単位。大きさはテンプレート側でこれを変える */
+  .flow, .timeline { --fig-u: 1rem; --fig-r: 6px; --fig-r-zone: 10px; }   /* 図の寸法の単位と角丸。テンプレート側でこれを変える */
   .flow { --flow-min: 860px; --flow-gap: 84px; margin: 0 0 var(--fig-u); font-size: calc(.88 * var(--fig-u)); line-height: 1.6; color: var(--fg); }
   .flow [data-flow="0"] { --fc: var(--muted); }    /* 0 = 定期の取り込みや予備の経路。破線になる */
   .flow [data-flow="1"] { --fc: var(--series-1); } .flow [data-flow="2"] { --fc: var(--series-2); }
@@ -485,14 +483,14 @@
   .flow-filter button {
     display: flex; align-items: center; gap: .6em; min-height: 44px; padding: calc(.3 * var(--fig-u)) calc(.9 * var(--fig-u)) calc(.3 * var(--fig-u)) calc(.6 * var(--fig-u)); cursor: pointer;
     font: inherit; line-height: 1.35; text-align: left; color: var(--fg); background: var(--win);
-    border: 2px solid var(--fc, var(--muted)); border-radius: 5px;
+    border: 1px solid var(--muted); border-radius: calc(var(--fig-r) - 1px);   /* 流れの色は番号の丸だけに付ける。枠まで色にすると図より目立つ */
   }
   .flow-filter button[data-flow="0"] { border-style: dashed; }
   .flow-filter button:not([data-flow]) { padding-inline: var(--fig-u); }
   .flow-filter button b { display: block; color: var(--title-fg); }
-  .flow-filter button[aria-pressed="true"] { background: var(--branch-bg); box-shadow: 0 0 0 2px var(--fg); }
+  .flow-filter button[aria-pressed="true"] { background: var(--branch-bg); border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
   .flow-filter button:focus-visible, .flow-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-  .flow-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+  .flow-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--fig-r); }
   .flow-map {
     position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
     column-gap: var(--flow-gap); min-width: var(--flow-min); padding: var(--fig-u);
@@ -502,12 +500,12 @@
   .flow-col { display: flex; flex-direction: column; gap: calc(1.4 * var(--fig-u)); min-width: 0; }
   .flow-zone {
     flex: 1 1 auto; display: flex; flex-direction: column; gap: calc(2.6 * var(--fig-u)); min-width: 0;
-    padding: calc(.7 * var(--fig-u)) calc(.8 * var(--fig-u)) var(--fig-u); background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: calc(.7 * var(--fig-u)) calc(.8 * var(--fig-u)) var(--fig-u); background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--fig-r-zone);
   }
   .flow-zone-name { margin: 0 0 calc(-1.8 * var(--fig-u)); font-size: calc(.92 * var(--fig-u)); font-weight: 700; color: var(--strong); }
   .flow-node {
     position: relative; padding: calc(.6 * var(--fig-u)) calc(.8 * var(--fig-u)) calc(.7 * var(--fig-u)); overflow-wrap: anywhere;
-    background: var(--win); border: 1px solid var(--muted); border-radius: 6px;
+    background: var(--card); border: 1px solid var(--muted); border-radius: var(--fig-r);
   }
   .flow-node > b { display: block; font-size: var(--fig-u); color: var(--title-fg); }
   .flow-node > .tag { display: inline-block; margin-bottom: calc(.2 * var(--fig-u)); padding: calc(.05 * var(--fig-u)) calc(.5 * var(--fig-u)); font-size: calc(.75 * var(--fig-u)); line-height: 1.5; border-radius: 4px; background: var(--branch-bg); color: var(--branch-fg); }
@@ -540,7 +538,7 @@
   }
 
   /* コンテナ。data-nodes に書いた箱を、枠をまたいで破線で囲む (位置は <script> が決める) */
-  .flow-group { position: absolute; pointer-events: none; border: 1.5px dashed var(--strong); border-radius: 10px; transition: opacity .15s; }
+  .flow-group { position: absolute; pointer-events: none; border: 1.5px dashed var(--strong); border-radius: var(--fig-r-zone); transition: opacity .15s; }
   .flow-group > span {
     position: absolute; right: calc(.8 * var(--fig-u)); top: 0; transform: translateY(-50%); max-width: calc(100% - calc(1.6 * var(--fig-u))); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     padding: 0 .5em; font-size: calc(.78 * var(--fig-u)); font-weight: 600; line-height: 1.5; color: var(--fg); background: var(--code-bg);
@@ -569,19 +567,29 @@
   .timeline-bar {
     grid-column: calc(var(--from) + 1) / calc(var(--to) + 2); min-width: 0; margin-right: 4px; padding: calc(.45 * var(--fig-u)) calc(.7 * var(--fig-u));
     color: var(--title-fg); background: color-mix(in srgb, var(--tc, var(--muted)) 26%, var(--win));
-    border: 1.5px solid var(--tc, var(--muted)); border-radius: 5px;
+    border: 1.5px solid var(--tc, var(--muted)); border-radius: calc(var(--fig-r) - 1px);
   }
   .timeline-bar > span { position: sticky; left: calc(var(--tl-name) + .7 * var(--fig-u)); display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; max-width: 100%; overflow-wrap: anywhere; }
   .timeline-bar small { font-size: .92em; white-space: nowrap; }
   .timeline-bar--open { background: var(--win); border-style: dashed; }   /* 未定・まだ無い */
-  .timeline [data-tone="1"] { --tc: var(--series-1); } .timeline [data-tone="2"] { --tc: var(--series-2); }
-  .timeline [data-tone="3"] { --tc: var(--series-3); } .timeline [data-tone="4"] { --tc: var(--series-4); }
-  .timeline [data-tone="5"] { --tc: var(--series-5); } .timeline [data-tone="6"] { --tc: var(--series-6); }
+  /* 系列の 2 色目 (青) から使う。1 色目のピンクは「今」の印とロードマップの進行中に見えるので使わない */
+  .timeline [data-tone="1"] { --tc: var(--series-2); } .timeline [data-tone="2"] { --tc: var(--series-3); }
+  .timeline [data-tone="3"] { --tc: var(--series-4); } .timeline [data-tone="4"] { --tc: var(--series-5); }
+  .timeline [data-tone="5"] { --tc: var(--series-6); } .timeline [data-tone="6"] { --tc: var(--muted); }
   @media print { .timeline { --tl-min: 0px; overflow: visible; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   /* ===== 図の部品 ここまで ===== */
   .flow, .timeline {   /* 図の部品が使う変数名を、この資料の変数に読み替える */
     --fg: var(--ink); --title-fg: var(--ink); --strong: var(--muted); --win: var(--sheet); --branch-bg: color-mix(in srgb, var(--muted) 18%, var(--sheet)); --branch-fg: var(--ink);
+    --fig-r: 3px; --fig-r-zone: 3px;
   }
+  /* 紙面は罫線と余白で区切るので、図も枠と塗りを減らす (箱の枠だけ残す) */
+  .flow-scroll { border: 0; }
+  .flow-map { padding: 0; }
+  .flow-map--over { padding-top: calc(3.2 * var(--fig-u)); }
+  .flow-zone { border-color: transparent; }
+  .flow-node > .tag { color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 2px; }   /* .lab-chip--fact と同じ札 */
+  .timeline-bar { background: color-mix(in srgb, var(--tc, var(--muted)) 11%, var(--sheet)); border: 0; border-left: 3px solid var(--tc, var(--muted)); border-radius: 0 var(--fig-r) var(--fig-r) 0; }
+  .timeline-bar--open { background: none; border: 1px dashed var(--tc, var(--muted)); border-radius: var(--fig-r); }
 
   /* ============ テーブル (天地の強罫 + 横罫のみ。縦罫は引かない) ============ */
   .tbl-wrap { overflow-x: auto; margin: 1.3rem 0; }
@@ -599,7 +607,8 @@
   .tbl tbody th { font-weight: 700; font-size: .85rem; white-space: nowrap; }
   .tbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* 比較表の推奨列 */
-  .tbl .rec { background: var(--wash); }
+  .tbl .rec { background: var(--card); }
+  .tbl th.rec { box-shadow: inset 0 3px var(--accent); }
   .rec-badge {
     display: inline-block; font-size: .64rem; font-weight: 700; letter-spacing: .1em;
     color: var(--sheet); background: var(--accent-deep);
@@ -667,32 +676,32 @@
   /* ============ 印刷 (ライトの配色で刷る。ダーク閲覧中でも紙は白) ============ */
   @media print {
     :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {   /* :not(...) は、PC がダークのときの media ブロックに詳細度で負けないため */
-      --page: #fff; --sheet: #fff; --code-bg: #f3f6f8;
-      --ink: #1f2b36; --muted: #5b6b79; --line: #d7dfe6; --navy: #004c8c;
-      --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1; --link: #0087d7;
-      --ok: #25714a; --ok-wash: #e9f4ee;
-      --warn: #96660f; --warn-wash: #f9f1dd;
-      --risk: #b13226; --risk-wash: #faeceb;
+      --sheet: #fff; --card: #fff; --code-bg: #f5f3ee;
+      --ink: #2b3138; --muted: #555c64; --line: #d3cbbb; --rule: #2b3646;
+      --accent: #e23f7a; --accent-deep: #b51f54; --link: #0b6780; --fn: #35688f;
+      --ok: #25714a; --ok-wash: #dfeadf;
+      --warn: #825607; --warn-wash: #f1e4c4;
+      --risk: #b13226; --risk-wash: #f3ddd8;
       --series-1: #e23f7a;
       --series-2: #4a82cb;
       --series-3: #b8781a;
-      --series-4: #0e9aa7;
+      --series-4: #0d929e;
       --series-5: #7c5cc4;
       --series-6: #2f8f5b;
     }
     body { background: #fff; }
     .page { max-width: none; margin: 0; padding: 0; }
     .summary, .callout, .kv, .tbl-wrap, .code-wrap, .figure, .ba, .roadmap-phase { break-inside: avoid; }
-    /* ロードマップ: 帯の色を落とさない。落とされても読めるよう、進行中は淡い地 + ピンクの輪郭 + 本文色の文字にする */
+    /* ロードマップ: 帯の色を落とさない。落とされても読めるよう、進行中は白地 + ピンクの輪郭 + 本文色の文字にする */
     .roadmap {   /* 紙向けのライトの配色 */
-      --ink: #1f2b36; --muted: #5b6b79; --sheet: #fff; --code-bg: #f3f6f8; --line: #d7dfe6;
-      --accent: #e23f7a; --accent-deep: #c2255c; --wash: #fcebf1;
+      --ink: #2b3138; --muted: #555c64; --sheet: #fff; --code-bg: #f5f3ee; --line: #d3cbbb;
+      --accent: #e23f7a; --accent-deep: #b51f54;
       color: var(--ink);
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .roadmap-phase--now .roadmap-band { color: var(--ink); }
     .roadmap-phase--now .roadmap-band::before { background: var(--accent); }
-    .roadmap-phase--now .roadmap-band::after { inset: 2px; background: var(--wash); }
+    .roadmap-phase--now .roadmap-band::after { inset: 2px; background: var(--sheet); }
     .roadmap-phase--now::before,
     .roadmap-phase--now:first-child::before { color: var(--accent-deep); }   /* 狭い幅の first-child のルール (白文字) に詳細度で負けないよう並べる */
     .theme-toggle { display: none; }

@@ -13,15 +13,16 @@
        (pre.code / .code-tab)、端末出力 (pre.term)、ブート行 (.boot) だけ
      - スライドとの差分: 16:9 レターボックス / container query / キーボード
        ナビを廃止し、rem・px ベースの通常の縦スクロールフローにしている
-     - 構造: ドキュメント全体で「1つ」のターミナルウィンドウ。
+     - 構造: ドキュメント全体で 1 つの紙面 (枠ありなら「1つ」のターミナルウィンドウ)。
        章は .win-body 内の <section class="sec"> で、破線だけで区切る
-     - テーマ: 既定は PC (OS) のテーマに従う (ライトなら白基調、ダークならダーク)。
+     - テーマ: 既定は PC (OS) のテーマに従う (ライトならベージュ、ダークならダーク)。
        class="doc doc--light" / "doc doc--dark" でどちらかに固定できる
        (下部の body:has(.doc--light) と prefers-color-scheme のブロックで変数を一括上書き)。
        .win-bar 右端の .theme-toggle ボタンで読み手が実行時に切り替えられる
        (選択は localStorage に保持し、以後は PC のテーマより優先する)
-     - 枠なし: <div class="doc doc--plain"> でウィンドウの枠・バー・ステータス
-       ラインを外した一般文書向けの見た目になる (下部の .doc--plain ブロック)
+     - 枠なし (既定): <div class="doc doc--plain">。ウィンドウの枠・バー・ステータス
+       ラインが出ない (下部の .doc--plain ブロック)。doc--plain を外すと枠ありになる
+     - サイド目次: 枠なしに doc--side を足すと、左に目次を固定する
      - ヘッダーバー (.win-bar) は position:sticky で画面上部に固定。
        タイトルブロック (.title-main) が画面外に出たら .is-stuck が付き、
        パス表示の代わりに「タイトル ❯ 現在の章見出し」(.win-doc-title) を
@@ -42,7 +43,6 @@
     --good:    #9ece6a;
     --bad:     #ff8a5c;
     /* --- ステータスライン --- */
-    --seg-fg:    #17202a; /* アクセント地セグメントの文字 */
     --branch-bg: #38465a;
     --branch-fg: #cfd8e0;
 
@@ -109,6 +109,7 @@
     color: var(--muted); background: transparent;
     border: 1px solid var(--line); border-radius: 5px;
     padding: .28rem .6rem; cursor: pointer;
+    min-height: calc(1.28rem + 2px);   /* 文言は JS が入れるので、入る前も同じ高さにしておく */
   }
   .theme-toggle:hover { color: var(--fg); border-color: var(--muted); }
 
@@ -153,8 +154,15 @@
     content: ""; position: absolute; left: .25em; top: .85em;
     width: .85em; height: 1px; background: var(--line);
   }
-  .tree ul li { font-size: .9rem; color: var(--tree-2); }
+  .tree ul li, .tree ol li { font-size: .9rem; color: var(--tree-2); }
   .tree ul ul li { font-size: .85rem; color: var(--muted); }
+
+  /* --- 普通の箇条書き (ドット)。文で書く長い項目に使う。折り返しても結線が残らず、項目の切れ目が追いやすい --- */
+  ul.list, ul.list ul { list-style: disc; margin: 0; padding: 0 0 0 1.4em; }
+  ul.list { margin-bottom: 1rem; }
+  ul.list li { margin: .4rem 0; font-size: .95rem; line-height: 1.8; }
+  ul.list li::marker { color: var(--muted); }
+  ul.list ul { list-style: circle; }
 
   /* --- 目次 (tree 風。各章へのページ内リンク) --- */
   .toc { margin-top: 1.6rem; }
@@ -165,7 +173,8 @@
 
   /* --- タイトルブロック (ブート風) --- */
   .boot { font-family: var(--mono); font-size: .9rem; line-height: 1.8; color: var(--muted); white-space: pre-wrap; }
-  .title-main { font-size: 3rem; font-weight: 700; letter-spacing: .02em; color: var(--title-fg); margin-top: .8rem; line-height: 1.15; }
+  /* 題字の英数字は等幅 (JetBrains Mono)。公開前に embed_fonts.py で埋め込む。日本語と、埋め込まないときは本文と同じゴシック */
+  .title-main { font-family: "JetBrains Mono Embedded", "JetBrains Mono", var(--sans); font-size: 3rem; font-weight: 700; letter-spacing: .02em; color: var(--title-fg); margin-top: .8rem; line-height: 1.15; }
   .title-sub  { font-size: 1rem; color: var(--muted); margin-top: .6rem; }
 
   /* --- コードブロック (ファイル名タブ付き) --- */
@@ -205,7 +214,7 @@
     gap: 1px; margin: 0 0 1rem; background: var(--line);
     border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
   }
-  .summary-card { display: flex; flex-direction: column; min-width: 0; padding: .9rem 1.1rem; background: var(--win); }
+  .summary-card { display: flex; flex-direction: column; min-width: 0; padding: .9rem 1.1rem; background: var(--card); }
   .summary-label { text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); }
   .summary-value {
     align-self: flex-end; text-align: right; margin-top: .2rem;
@@ -225,7 +234,7 @@
   /* --- ロードマップ帯 (形と状態の色は base.css。ここは大きさと狭い幅での縦積み) --- */
   .roadmap { font-size: .95rem; margin: 0 0 1rem; }
   .roadmap .tree li { font-size: .85rem; line-height: 1.6; }
-  .roadmap .tree ul li { font-size: .8rem; }
+  .roadmap .tree ul li, .roadmap .tree ol li { font-size: .8rem; }
   @media (max-width: 599px) {   /* 狭い幅: 縦に積み、帯は下向きのシェブロンにする */
     .roadmap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: none; row-gap: .5em; padding-top: 0; }
     .roadmap-phase { display: block; grid-row: auto; }
@@ -246,7 +255,7 @@
     .roadmap-phase--now::before,
     .roadmap-phase--now:first-child::before {   /* 札は帯の中の右端、名前の行の高さに置く (上に置くと前のフェーズに重なる) */
       bottom: auto; left: auto; top: calc(var(--rm-tip) + .6em); right: 1.2em; margin: 0;
-      color: var(--rm-on-accent);
+      color: var(--seg-fg);
     }
     .roadmap-phase--now:first-child::before { top: .7em; }
     .roadmap-phase--now::after { display: none; }
@@ -265,10 +274,10 @@
   /* powerline の流儀: セグメントは隙間なく並べ、矢印は「前セグメントの色の三角」を
      「次セグメントの背景の上」に重ねて描く (mode ▶ branch ▶ 地 … 地 ◀ info ◀ count) */
   .seg { display: flex; align-items: center; padding: 0 .8rem; white-space: nowrap; }
-  .seg--mode { background: var(--accent); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; border-radius: 0 0 0 9px; }
+  .seg--mode { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; border-radius: 0 0 0 9px; }
   .seg--mode::after {   /* mode 色の右向き矢印 (branch の背景に重なる) */
     content: ""; position: absolute; right: -.7rem; top: 0; bottom: 0;
-    width: .7rem; background: var(--accent);
+    width: .7rem; background: var(--accent-fill);
     clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
   .seg--branch { background: var(--branch-bg); color: var(--branch-fg); position: relative; z-index: 1; padding-left: 1.5rem; }
@@ -285,14 +294,16 @@
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
   .seg--count  {   /* vim 風のスクロール位置 (Top / NN% / Bot) */
-    background: var(--accent); color: var(--seg-fg); font-weight: 700; position: relative;
+    background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative;
     justify-content: center; min-width: 3.6rem; border-radius: 0 0 9px 0;
   }
   .seg--count::before {   /* count 色の左向き矢印 (info の背景に重なる) */
     content: ""; position: absolute; left: -.7rem; top: 0; bottom: 0;
-    width: .7rem; background: var(--accent);
+    width: .7rem; background: var(--accent-fill);
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
+
+  @media (max-width: 599px) { .seg--info { display: none; } }   /* 狭い幅では全部入りきらず、ページが横に動いてしまう */
 
   /* ============================================================
      ライトテーマ: PC (OS) がライトなら自動で、.doc に doc--light を足せば常にこの配色になる
@@ -300,91 +311,91 @@
       ブラウザが body を補うので :has が効く)
      ============================================================ */
   body:has(.doc--light) {
-    --deck-bg: #efece6;   /* 紙っぽいオフホワイトのページ地 */
-    --bg-glow: #f8f6f2;
+    --deck-bg: #e4dfd3;   /* ウィンドウの外側 (地より一段濃いベージュ) */
+    --bg-glow: #eae5da;
     --scan:    transparent;   /* スキャンラインは消す */
-    --win:     #ffffff;   /* 白のウィンドウ地 */
-    --bar:     #e7e4de;   /* 薄グレーのバー */
-    --code-bg: #f5f3ee;
-    --term-bg: #edeae3;
+    --win:     #f3efe7;   /* 本文の地 (ベージュ) */
+    --card:    #faf8f3;   /* 数字のカード・図の箱 (地より少し明るい) */
+    --bar:     #ddd7ca;   /* バー */
+    --code-bg: #e9e4d9;
+    --term-bg: #e9e4d9;
     --win-shadow: 0 2px 10px rgba(28,24,18,.08);   /* 影は大幅に弱める */
     --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
 
     --fg:      #2b3138;
-    --muted:   #5f666e;
+    --muted:   #555c64;
     --strong:  #333b43;
     --title-fg:#1a1f25;
     --tree-2:  #3b434b;
     --accent:  #e23f7a;   /* アクセントは維持 */
-    --line:    #d4cfc6;
+    --line:    #d3cbbb;
 
-    --kw:      #c2255c;
+    --kw:      #b51f54;
     --fn:      #35688f;
-    --str:     #46722f;
-    --num:     #8a4d00;
-    --com:     #6a737d;
-    --prompt:  #46722f;
-    --link:    #0e7490;
+    --str:     #406a2b;
+    --num:     #824800;
+    --com:     #5f666e;
+    --prompt:  #406a2b;
+    --link:    #0b6780;
     --good:    #276b2a;
-    --bad:     #b8431a;
+    --bad:     #ad3d15;
     --series-1: #e23f7a;
     --series-2: #4a82cb;
     --series-3: #b8781a;
-    --series-4: #0e9aa7;
+    --series-4: #0d929e;
     --series-5: #7c5cc4;
     --series-6: #2f8f5b;
 
-    --seg-fg:    #0d1116;
-    --branch-bg: #d2d7dd;
+    --branch-bg: #ded8ca;
     --branch-fg: #333d4a;
   }
 
   /* PC (OS) がライトテーマのときも同じ値を当てる。doc--dark で固定していれば当てない。
-     ★ 上の body:has(.doc--light) ブロックと値を揃えること (CSS で決めるので読み込み直後のちらつきがない) */
+     ★ 上の body:has(.doc--light) ブロック、下の @media print の body:has(.doc.doc) (面の値以外) と揃えること (CSS で決めるので読み込み直後のちらつきがない) */
   @media (prefers-color-scheme: light) {
     body:has(.doc:not(.doc--dark)) {
-      --deck-bg: #efece6;   /* 紙っぽいオフホワイトのページ地 */
-      --bg-glow: #f8f6f2;
+      --deck-bg: #e4dfd3;   /* ウィンドウの外側 (地より一段濃いベージュ) */
+      --bg-glow: #eae5da;
       --scan:    transparent;   /* スキャンラインは消す */
-      --win:     #ffffff;   /* 白のウィンドウ地 */
-      --bar:     #e7e4de;   /* 薄グレーのバー */
-      --code-bg: #f5f3ee;
-      --term-bg: #edeae3;
+      --win:     #f3efe7;   /* 本文の地 (ベージュ) */
+      --card:    #faf8f3;   /* 数字のカード・図の箱 (地より少し明るい) */
+      --bar:     #ddd7ca;   /* バー */
+      --code-bg: #e9e4d9;
+      --term-bg: #e9e4d9;
       --win-shadow: 0 2px 10px rgba(28,24,18,.08);   /* 影は大幅に弱める */
       --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
 
       --fg:      #2b3138;
-      --muted:   #5f666e;
+      --muted:   #555c64;
       --strong:  #333b43;
       --title-fg:#1a1f25;
       --tree-2:  #3b434b;
       --accent:  #e23f7a;   /* アクセントは維持 */
-      --line:    #d4cfc6;
+      --line:    #d3cbbb;
 
-      --kw:      #c2255c;
+      --kw:      #b51f54;
       --fn:      #35688f;
-      --str:     #46722f;
-      --num:     #8a4d00;
-      --com:     #6a737d;
-      --prompt:  #46722f;
-      --link:    #0e7490;
+      --str:     #406a2b;
+      --num:     #824800;
+      --com:     #5f666e;
+      --prompt:  #406a2b;
+      --link:    #0b6780;
       --good:    #276b2a;
-      --bad:     #b8431a;
+      --bad:     #ad3d15;
       --series-1: #e23f7a;
       --series-2: #4a82cb;
       --series-3: #b8781a;
-      --series-4: #0e9aa7;
+      --series-4: #0d929e;
       --series-5: #7c5cc4;
       --series-6: #2f8f5b;
 
-      --seg-fg:    #0d1116;
-      --branch-bg: #d2d7dd;
+      --branch-bg: #ded8ca;
       --branch-fg: #333d4a;
     }
   }
 
   /* ============================================================
-     枠なし (一般文書向け): .doc に doc--plain を足すだけで、タイトルバーの
+     枠なし (既定): .doc に doc--plain を付けると、タイトルバーの
      信号機・パス表示、ステータスライン、ウィンドウの枠線・影・角丸、
      ページ地のスキャンライン・ビネット、ブート行、点滅カーソルが消える。
      ❯ 見出し・tree 箇条書き・コード・配色はそのまま。マークアップは枠ありと同じ。
@@ -403,9 +414,54 @@
   .doc--plain .title-main { margin-top: 0; }
   .doc--plain .sec { scroll-margin-top: 1rem; }
 
+  /* ============================================================
+     サイド目次 (枠なし専用): .doc--plain に doc--side を足すと、左に目次を固定し、
+     本文を残りの幅に置く (最大 1100px)。図や表が多く、章が 4 つ以上ある資料向け。
+     目次は末尾の JS が .toc のリンクから作る (マークアップは中央寄せと同じ)。
+     置き場は CSS だけで先に空けておくので、JS が動く前後で本文は動かない。
+     印刷では効かず、中央寄せと同じ 1 列になる (@media screen)
+     ============================================================ */
+  .side { display: none; }
+  @media screen {
+    .doc--plain.doc--side {
+      --side-w: 15rem; --side-gap: clamp(1.25rem, 2.5vw, 2.75rem);
+      max-width: none; padding: 1rem var(--side-gap) 4rem calc(var(--side-w) + var(--side-gap));
+    }
+    .doc--plain.doc--side .toc { display: none; }
+    @media (scripting: none) { .doc--plain.doc--side .toc { display: block; } }   /* JS が動かないときは本文の目次を残す */
+    .doc--plain.doc--side > .doc-win { max-width: 1100px; }   /* 本文の幅。中央寄せの資料と同じ。文章だけを狭くすると、カードや表と右端がずれて半分空いて見える */
+    .doc--plain.doc--side .side {
+      display: block; position: fixed; z-index: 5; inset: 0 auto 0 0; width: var(--side-w); overflow: auto;
+      padding: 1.4rem .8rem 1.4rem 1.1rem; background: var(--bar); border-right: 1px solid var(--line);
+    }
+    .side-top { margin-bottom: .5rem; font-size: .85rem; font-weight: 700; color: var(--strong); }
+    .side .tree { margin: 0; }
+    .side .tree li { margin: 0; font-size: .88rem; line-height: 1.5; }
+    .side .tree li::after { top: 1.05rem; }
+    .side .tree li:last-child::before { bottom: calc(100% - 1.05rem); }
+    .side a {   /* 太字になっても高さが変わらないよう 1 行に収める (全文は title に入る) */
+      display: block; position: relative; padding: .35rem .5rem .35rem 1.2rem; border-radius: 4px;
+      color: var(--fg); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .side a::before { content: "\276F"; position: absolute; left: .3rem; color: var(--accent); font-weight: 700; opacity: 0; }   /* ❯ = 今読んでいる章 */
+    .side a:hover { background: var(--win); }
+    .side a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+    .side a[aria-current] { background: var(--win); color: var(--title-fg); font-weight: 700; }
+    .side a[aria-current]::before { opacity: 1; }
+  }
+  @media screen and (max-width: 1000px) {   /* 狭い画面: 目次は上に固定した 1 行にし、横にスクロールする */
+    .doc--plain.doc--side { padding: 4.2rem 1.25rem 4rem; }
+    .doc--plain.doc--side .side { inset: 0 0 auto 0; width: auto; height: 3.4rem; padding: .3rem .5rem; border-right: 0; border-bottom: 1px solid var(--line); }
+    .doc--plain.doc--side .sec { scroll-margin-top: 4.4rem; }
+    .side-top, .side .tree li::before, .side .tree li::after { display: none; }
+    .side .tree { display: flex; }
+    .side .tree li { flex: none; padding: 0; }
+    .side a { padding: .7rem .7rem .7rem 1.3rem; }
+  }
+
   @media print {
     /* 枠あり・枠なしとも、印刷では枠とバーを外して本文だけにする */
-    body { background: none; }
+    body, body:has(.doc.doc--plain) { background: none; }
     .doc { max-width: none; padding: 0; }
     .doc-win { border: 0; border-radius: 0; box-shadow: none; background: none; }
     .win-bar, .status { display: none; }
@@ -413,22 +469,65 @@
     .cursor { animation: none; }
     .sec { break-inside: avoid; }
     .head, .subhead, .title-main { break-after: avoid; }
-    .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
+    .code-wrap, pre.code, pre.term, .figure, .tree > li, .list > li { break-inside: avoid; }
     pre.code, pre.term { white-space: pre-wrap; width: auto; }
     .roadmap {   /* ロードマップは PC がダークでも紙向けのライトの配色で刷る */
-      --fg: #2b3138; --muted: #5f666e; --win: #ffffff; --bar: #e7e4de; --line: #d4cfc6;
+      --fg: #2b3138; --muted: #555c64; --win: #ffffff; --bar: #ddd7ca; --line: #d3cbbb;
       --tree-2: #3b434b; --accent: #e23f7a;
       color: var(--fg);   /* 帯の下の .tree は本文の色を継ぐので、文字色もここで紙向けにする */
     }
+    /* 進行中のフェーズは、帯の色が落とされても読めるよう、地の色 + ピンクの輪郭 + 本文色の文字で刷る */
+    .roadmap-phase--now .roadmap-band { color: var(--fg); }
+    .roadmap-phase--now .roadmap-band::after { inset: 2px; background: var(--win); }
+    .roadmap-phase--now::before, .roadmap-phase--now:first-child::before { color: var(--fg); }
     .flow, .timeline {   /* 図も紙向けのライトの配色で刷る */
-      --fg: #2b3138; --muted: #5f666e; --strong: #333b43; --title-fg: #1a1f25; --win: #ffffff; --code-bg: #f5f3ee; --bar: #e7e4de; --line: #d4cfc6; --accent: #e23f7a;
-      --branch-bg: #d2d7dd; --branch-fg: #333d4a; --series-1: #e23f7a; --series-2: #4a82cb; --series-3: #b8781a; --series-4: #0e9aa7; --series-5: #7c5cc4; --series-6: #2f8f5b;
+      --fg: #2b3138; --muted: #555c64; --strong: #333b43; --title-fg: #1a1f25; --win: #ffffff; --card: #ffffff; --code-bg: #f5f3ee; --bar: #ddd7ca; --line: #d3cbbb; --accent: #e23f7a;
+      --branch-bg: #ded8ca; --branch-fg: #333d4a; --series-1: #e23f7a; --series-2: #4a82cb; --series-3: #b8781a; --series-4: #0d929e; --series-5: #7c5cc4; --series-6: #2f8f5b;
+    }
+    /* 画面のテーマに関係なく、ライトの文字色と白い地で刷る (ダークのままだと薄い文字が白い紙に出る)。
+       面 (--win / --card / --code-bg / --term-bg) 以外は、上のライトの値と揃える。
+       .doc.doc は、上の 2 か所のライトの指定に詳細度で負けないため */
+    body:has(.doc.doc) {
+      --deck-bg: #e4dfd3;
+      --bg-glow: #eae5da;
+      --scan: transparent;
+      --win: #ffffff;
+      --card: #ffffff;
+      --bar: #ddd7ca;
+      --code-bg: #f5f3ee;
+      --term-bg: #f5f3ee;
+      --win-shadow: 0 2px 10px rgba(28,24,18,.08);
+      --bar-stuck-shadow: 0 3px 12px rgba(28,24,18,.14);
+      --fg: #2b3138;
+      --muted: #555c64;
+      --strong: #333b43;
+      --title-fg: #1a1f25;
+      --tree-2: #3b434b;
+      --accent: #e23f7a;
+      --line: #d3cbbb;
+      --kw: #b51f54;
+      --fn: #35688f;
+      --str: #406a2b;
+      --num: #824800;
+      --com: #5f666e;
+      --prompt: #406a2b;
+      --link: #0b6780;
+      --good: #276b2a;
+      --bad: #ad3d15;
+      --series-1: #e23f7a;
+      --series-2: #4a82cb;
+      --series-3: #b8781a;
+      --series-4: #0d929e;
+      --series-5: #7c5cc4;
+      --series-6: #2f8f5b;
+      --branch-bg: #ded8ca;
+      --branch-fg: #333d4a;
     }
   }
 </style>
 
-<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / ウィンドウ枠なしにするときは doc--plain を追加 -->
-<div class="doc">
+<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / 左に目次を固定するときは doc--side を追加 / ターミナルウィンドウの枠を付けるときは doc--plain を外す -->
+<div class="doc doc--plain">
   <div class="doc-win">
 
     <div class="win-bar">
@@ -863,6 +962,61 @@
     const ro = new ResizeObserver(draw); ro.observe(map); nodes.forEach((n) => ro.observe(n));
   });
   // ===== データフロー図 ここまで =====
+
+  // ===== サイド目次 (document / report で同じ写し) =====
+  // .doc に doc--plain と doc--side が付いているときだけ、.toc のリンクから左の目次を作り、今読んでいる章に ❯ を付ける
+  (() => {
+    const doc = document.querySelector('.doc.doc--plain.doc--side'), toc = doc?.querySelector('.toc');
+    if (!doc) return;
+    if (!toc) { console.error('サイド目次: 元になる .toc が無い'); return; }
+    const make = (tag, props) => Object.assign(document.createElement(tag), props);
+    const side = make('nav', { className: 'side' }), list = make('ul', { className: 'tree' });
+    side.setAttribute('aria-label', '目次');
+    const items = [...toc.querySelectorAll('a[href^="#"]')].flatMap((src) => {
+      const sec = document.getElementById(decodeURIComponent(src.hash.slice(1))), text = src.textContent.trim();
+      if (!sec) { console.error(`サイド目次: ${src.hash} に当たる章が無い`); return []; }
+      const a = make('a', { href: src.hash, textContent: text, title: text }), li = make('li');
+      li.append(a); list.append(li); return [{ a, sec }];
+    });
+    side.append(make('div', { className: 'side-top', textContent: doc.querySelector('.title-main')?.textContent.trim() ?? '' }), list);
+    doc.prepend(side);
+
+    // 現在地 = 画面の上端にかかっている章。末尾の章は上端まで上がれないので、最下部に近づくほど基準線を下げる。
+    // 目次で選んだ章は、短い章が末尾に並ぶと位置だけでは決められないので、読み手が自分でスクロールするまで優先する
+    const picked = () => items.findIndex((x) => x.a.hash === location.hash);
+    let last = -1, pin = picked(), pinY = null, t = 0;
+    const now = () => {
+      const max = document.documentElement.scrollHeight - innerHeight, rest = max - scrollY, zone = Math.min(innerHeight / 2, max);   // 短い資料でも、先頭では基準線を下げない
+      const base = parseFloat(getComputedStyle(items[0].sec).scrollMarginTop) + 24;
+      const line = rest < zone ? base + (1 - rest / zone) ** 2 * (innerHeight - base) : base;
+      return Math.max(0, items.findLastIndex((x) => x.sec.getBoundingClientRect().top <= line));
+    };
+    const mark = () => {
+      t = 0;
+      const i = pin < 0 ? now() : pin;
+      if (i === last) return;
+      last = i;
+      items.forEach(({ a }, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const b = side.getBoundingClientRect(), r = items[i].a.getBoundingClientRect();   // 目次が長いときは、現在地が見える所まで目次だけを動かす
+      if (r.left < b.left || r.right > b.right) side.scrollLeft += r.left - b.left - 40;
+      if (r.top < b.top || r.bottom > b.bottom) side.scrollTop += r.top - b.top - b.height / 2;
+    };
+    if (!items.length) return;
+    items.forEach(({ a }, n) => a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 別タブで開くだけなら現在地は変えない
+      pin = n; pinY = null; mark();
+    }));
+    addEventListener('popstate', () => { pin = picked(); pinY = null; mark(); });   // 戻る・進む
+    ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) => addEventListener(type, (e) => { if (e.key !== 'Enter') pin = -1; }, { passive: true }));
+    addEventListener('scrollend', () => { if (pin >= 0 && pinY === null) pinY = scrollY; });   // 選んだ章に着いた位置
+    addEventListener('scroll', () => {
+      if (pinY !== null && Math.abs(scrollY - pinY) > 80) { pin = -1; pinY = null; }   // スクロールバーなど、上の操作に出ない移動
+      t = t || requestAnimationFrame(mark);
+    }, { passive: true });
+    addEventListener('resize', mark);
+    mark();
+  })();
+  // ===== サイド目次 ここまで =====
 
   // テーマ切り替え (dark ⇔ light)。ボタンには「押した先」のテーマ名を出す。
   // 既定は PC (OS) のテーマに従い (CSS の prefers-color-scheme)、PC 側で変えたら追従する。

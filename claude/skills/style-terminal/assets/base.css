@@ -10,12 +10,15 @@
 :root {
   --deck-bg: #12181f;   /* ページ地 / デッキ外 (レターボックス) */
   --win:     #2b3646;   /* ウィンドウ本体 (本文・スライドの地) */
+  --card:    #2b3646;   /* 数字のカード・図の箱の面。ダークは --win と同じ (枠線で区切る)。ライトは --win より明るい */
   --bar:     #232d3a;   /* タイトルバー / ステータス地 */
   --code-bg: #1f2833;   /* コードブロック地 */
   --term-bg: #1a222c;   /* 端末出力地 */
   --fg:      #d6dce1;   /* 主テキスト */
   --muted:   #7c8a99;   /* 副次・結線・パス */
   --accent:  #e23f7a;   /* ブランドのピンク */
+  --accent-fill: #d42f6b;   /* 白い文字を載せるピンクの地 (ステータスラインの両端・ロードマップの進行中)。--accent だと白が 4.0:1 なので少し濃い */
+  --seg-fg:  #ffffff;   /* --accent-fill の地に載せる文字 (4.8:1。両テーマ共通) */
   --line:    #3c4a5a;   /* 罫線・ツリー結線・枠 */
   --kw:      #e23f7a;   /* SQLキーワード (SELECT/FROM) */
   --fn:      #7fb4d8;   /* 関数・キー (read_json / "id") */
@@ -56,6 +59,11 @@
 /* --- ツリー箇条書き (tree コマンド風の結線)。文字の大きさ・エルボーの高さはテンプレート側 --- */
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul { margin-left: 1.1em; }
+/* 番号つきの項目 (.tree の中の ol)。番号と結線が二重にならないよう、結線を消して番号だけにする */
+.tree ol { list-style: decimal; margin: 0; padding: 0 0 0 1.9em; }
+.tree ol > li { padding-left: .2em; }
+.tree ol > li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree ol > li::before, .tree ol > li::after { display: none; }
 .tree li::before {   /* 縦線 │ */
   content: ""; position: absolute; left: .25em; top: 0; bottom: 0;
   width: 1px; background: var(--line);
@@ -86,7 +94,6 @@ pre.term .p { color: var(--prompt); }
   --rm-gap: .3em;      /* 隣のフェーズとの隙間 (地の色) */
   --rm-edge: 1.5px;    /* 完了・予定の輪郭の太さ */
   --rm-pin: .78;       /* 「今ここ」の札の文字の大きさ (帯の文字に対する倍率) */
-  --rm-on-accent: #0d1116;   /* 進行中の文字。ダークの --seg-fg (#17202a) は accent 地で 4.1:1 なので、ライトの --seg-fg と同じ値で 4.7:1 にする */
   list-style: none; margin: 0; padding: 1.9em 0 0;   /* 上の余白は「今ここ」の札の置き場 (札が無くても空けておく) */
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);   /* フェーズは均等幅 */
   grid-template-rows: auto auto;   /* 1 段目 = 帯、2 段目 = 帯の下の箇条書き (subgrid で全フェーズの帯の高さを揃える) */
@@ -115,12 +122,12 @@ pre.term .p { color: var(--prompt); }
 .roadmap-name { font-weight: 700; font-size: 1.08em; }
 .roadmap-when { font-size: .82em; font-variant-numeric: tabular-nums; }
 
-/* 状態: 色だけで区別しない (完了は ✓、進行中は accent の地 + 上の「今ここ」の札、予定は輪郭だけ) */
+/* 状態: 色だけで区別しない (完了は ✓、進行中はピンクの地に白文字 + 上の「今ここ」の札、予定は輪郭だけ) */
 .roadmap-phase--done .roadmap-band::after { background: var(--bar); }
 .roadmap-phase--done .roadmap-name::before { content: "\2713\00a0"; }   /* ✓ */
-.roadmap-phase--now .roadmap-band { color: var(--rm-on-accent); font-weight: 700; }
+.roadmap-phase--now .roadmap-band { color: var(--seg-fg); font-weight: 700; }
 .roadmap-phase--now .roadmap-band::before,
-.roadmap-phase--now .roadmap-band::after { background: var(--accent); }
+.roadmap-phase--now .roadmap-band::after { background: var(--accent-fill); }
 .roadmap-phase--now::before {   /* 「今ここ」の札 (.roadmap の上の余白に置く) */
   /* 札の文字は小さく (--rm-pin 倍) するので、em で書く left は札の文字の大きさで割り戻して ▼・名前の左端にそろえる */
   content: "今ここ"; position: absolute; z-index: 1; bottom: 100%; left: calc((var(--rm-tip) + .6em) / var(--rm-pin));
@@ -146,7 +153,7 @@ pre.term .p { color: var(--prompt); }
 /* ===== 図の部品 (データフロー図・タイムライン)。proposal.html にも同じ写しがある (tests/test_style_terminal_figures.py が一致を確かめる) ===== */
 /* --- DataFlow (データフロー図。枠で囲んだ箱と番号つきの矢印。流れを選ぶと、関係しない箱と矢印が薄くなる) ---
    矢印・番号・ボタンは末尾の <script> が .flow-steps の内容から作る。ここは見た目だけ */
-.flow, .timeline { --fig-u: 1rem; }   /* 図の寸法の単位。大きさはテンプレート側でこれを変える */
+.flow, .timeline { --fig-u: 1rem; --fig-r: 6px; --fig-r-zone: 10px; }   /* 図の寸法の単位と角丸。テンプレート側でこれを変える */
 .flow { --flow-min: 860px; --flow-gap: 84px; margin: 0 0 var(--fig-u); font-size: calc(.88 * var(--fig-u)); line-height: 1.6; color: var(--fg); }
 .flow [data-flow="0"] { --fc: var(--muted); }    /* 0 = 定期の取り込みや予備の経路。破線になる */
 .flow [data-flow="1"] { --fc: var(--series-1); } .flow [data-flow="2"] { --fc: var(--series-2); }
@@ -156,14 +163,14 @@ pre.term .p { color: var(--prompt); }
 .flow-filter button {
   display: flex; align-items: center; gap: .6em; min-height: 44px; padding: calc(.3 * var(--fig-u)) calc(.9 * var(--fig-u)) calc(.3 * var(--fig-u)) calc(.6 * var(--fig-u)); cursor: pointer;
   font: inherit; line-height: 1.35; text-align: left; color: var(--fg); background: var(--win);
-  border: 2px solid var(--fc, var(--muted)); border-radius: 5px;
+  border: 1px solid var(--muted); border-radius: calc(var(--fig-r) - 1px);   /* 流れの色は番号の丸だけに付ける。枠まで色にすると図より目立つ */
 }
 .flow-filter button[data-flow="0"] { border-style: dashed; }
 .flow-filter button:not([data-flow]) { padding-inline: var(--fig-u); }
 .flow-filter button b { display: block; color: var(--title-fg); }
-.flow-filter button[aria-pressed="true"] { background: var(--branch-bg); box-shadow: 0 0 0 2px var(--fg); }
+.flow-filter button[aria-pressed="true"] { background: var(--branch-bg); border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
 .flow-filter button:focus-visible, .flow-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-.flow-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.flow-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--fig-r); }
 .flow-map {
   position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   column-gap: var(--flow-gap); min-width: var(--flow-min); padding: var(--fig-u);
@@ -173,12 +180,12 @@ pre.term .p { color: var(--prompt); }
 .flow-col { display: flex; flex-direction: column; gap: calc(1.4 * var(--fig-u)); min-width: 0; }
 .flow-zone {
   flex: 1 1 auto; display: flex; flex-direction: column; gap: calc(2.6 * var(--fig-u)); min-width: 0;
-  padding: calc(.7 * var(--fig-u)) calc(.8 * var(--fig-u)) var(--fig-u); background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: calc(.7 * var(--fig-u)) calc(.8 * var(--fig-u)) var(--fig-u); background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--fig-r-zone);
 }
 .flow-zone-name { margin: 0 0 calc(-1.8 * var(--fig-u)); font-size: calc(.92 * var(--fig-u)); font-weight: 700; color: var(--strong); }
 .flow-node {
   position: relative; padding: calc(.6 * var(--fig-u)) calc(.8 * var(--fig-u)) calc(.7 * var(--fig-u)); overflow-wrap: anywhere;
-  background: var(--win); border: 1px solid var(--muted); border-radius: 6px;
+  background: var(--card); border: 1px solid var(--muted); border-radius: var(--fig-r);
 }
 .flow-node > b { display: block; font-size: var(--fig-u); color: var(--title-fg); }
 .flow-node > .tag { display: inline-block; margin-bottom: calc(.2 * var(--fig-u)); padding: calc(.05 * var(--fig-u)) calc(.5 * var(--fig-u)); font-size: calc(.75 * var(--fig-u)); line-height: 1.5; border-radius: 4px; background: var(--branch-bg); color: var(--branch-fg); }
@@ -211,7 +218,7 @@ pre.term .p { color: var(--prompt); }
 }
 
 /* コンテナ。data-nodes に書いた箱を、枠をまたいで破線で囲む (位置は <script> が決める) */
-.flow-group { position: absolute; pointer-events: none; border: 1.5px dashed var(--strong); border-radius: 10px; transition: opacity .15s; }
+.flow-group { position: absolute; pointer-events: none; border: 1.5px dashed var(--strong); border-radius: var(--fig-r-zone); transition: opacity .15s; }
 .flow-group > span {
   position: absolute; right: calc(.8 * var(--fig-u)); top: 0; transform: translateY(-50%); max-width: calc(100% - calc(1.6 * var(--fig-u))); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 0 .5em; font-size: calc(.78 * var(--fig-u)); font-weight: 600; line-height: 1.5; color: var(--fg); background: var(--code-bg);
@@ -240,13 +247,14 @@ pre.term .p { color: var(--prompt); }
 .timeline-bar {
   grid-column: calc(var(--from) + 1) / calc(var(--to) + 2); min-width: 0; margin-right: 4px; padding: calc(.45 * var(--fig-u)) calc(.7 * var(--fig-u));
   color: var(--title-fg); background: color-mix(in srgb, var(--tc, var(--muted)) 26%, var(--win));
-  border: 1.5px solid var(--tc, var(--muted)); border-radius: 5px;
+  border: 1.5px solid var(--tc, var(--muted)); border-radius: calc(var(--fig-r) - 1px);
 }
 .timeline-bar > span { position: sticky; left: calc(var(--tl-name) + .7 * var(--fig-u)); display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; max-width: 100%; overflow-wrap: anywhere; }
 .timeline-bar small { font-size: .92em; white-space: nowrap; }
 .timeline-bar--open { background: var(--win); border-style: dashed; }   /* 未定・まだ無い */
-.timeline [data-tone="1"] { --tc: var(--series-1); } .timeline [data-tone="2"] { --tc: var(--series-2); }
-.timeline [data-tone="3"] { --tc: var(--series-3); } .timeline [data-tone="4"] { --tc: var(--series-4); }
-.timeline [data-tone="5"] { --tc: var(--series-5); } .timeline [data-tone="6"] { --tc: var(--series-6); }
+/* 系列の 2 色目 (青) から使う。1 色目のピンクは「今」の印とロードマップの進行中に見えるので使わない */
+.timeline [data-tone="1"] { --tc: var(--series-2); } .timeline [data-tone="2"] { --tc: var(--series-3); }
+.timeline [data-tone="3"] { --tc: var(--series-4); } .timeline [data-tone="4"] { --tc: var(--series-5); }
+.timeline [data-tone="5"] { --tc: var(--series-6); } .timeline [data-tone="6"] { --tc: var(--muted); }
 @media print { .timeline { --tl-min: 0px; overflow: visible; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 /* ===== 図の部品 ここまで ===== */

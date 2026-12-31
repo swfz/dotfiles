@@ -2,13 +2,15 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools>=4.50", "brotli"]
 # ///
-"""style-terminal (提案・報告): 公開前にWebフォントをサブセット化してHTMLに埋め込む。
+"""style-terminal (提案・報告・ドキュメント・データのレポート): 公開前にWebフォントをサブセット化してHTMLに埋め込む。
 
 Artifact は外部フォントCDNをCSPでブロックするため、文書で実際に使って
 いる文字だけに絞った woff2 を data URI として <style> に埋め込む。
 
     uv run embed_fonts.py <html-file>
 
+- 埋め込むのは、HTML の CSS が名前で参照しているフォントだけ (提案・報告は 3 書体、
+  ドキュメントとデータのレポートは題字の JetBrains Mono だけ)
 - フォントは google/fonts (GitHub) からダウンロードし、ローカルにキャッシュする
   (~/.cache/style-journal-fonts。書けない環境では $TMPDIR 配下)
 - 再実行すると埋め込みブロックを差し替える (冪等)。本文を編集したら公開前に再実行すること
@@ -96,10 +98,15 @@ def subset_woff2(ttf: Path, text: str) -> bytes:
     return buf.getvalue()
 
 
-def build_style_block(text: str) -> str:
+def fonts_used(html: str) -> list[tuple[str, str, str]]:
+    """HTML が参照しているフォントだけを返す。html は埋め込み済みのブロックを除いたもの。"""
+    return [font for font in FONTS if f'"{font[0]}"' in html]
+
+
+def build_style_block(text: str, fonts: list[tuple[str, str, str]]) -> str:
     faces = []
     total = 0
-    for family, weight, path in FONTS:
+    for family, weight, path in fonts:
         data = subset_woff2(fetch(path), text)
         total += len(data)
         b64 = base64.b64encode(data).decode("ascii")
@@ -125,7 +132,10 @@ def main() -> None:
 
     # 旧埋め込みブロックは文字収集の前に除去する (冪等な再実行)
     bare = re.sub(re.escape(START) + r".*?" + re.escape(END), "", html, flags=re.S)
-    block = build_style_block(collect_chars(bare))
+    fonts = fonts_used(bare)
+    if not fonts:
+        raise SystemExit(f"埋め込むフォントが無い (CSS が \"… Embedded\" を参照していない): {target}")
+    block = build_style_block(collect_chars(bare), fonts)
 
     if START in html:
         out = re.sub(re.escape(START) + r".*?" + re.escape(END), block, html, flags=re.S)

@@ -88,7 +88,7 @@
     content: ""; position: absolute; left: .25em; top: .78em;
     width: .85em; height: 1px; background: var(--line);
   }
-  .tree ul li { font-size: 2.55cqw; color: #c3ccd4; }
+  .tree ul li, .tree ol li { font-size: 2.55cqw; color: #c3ccd4; }
   .tree ul ul li { font-size: 2.35cqw; color: var(--muted); }
 
   /* --- タイトルスライド (ブート風) --- */
@@ -127,11 +127,11 @@
   /* --- ロードマップ帯 (形と状態の色は base.css。ここは大きさだけ。16:9 で縮むので狭い幅でも縦積みにしない) --- */
   .roadmap { font-size: 2.3cqw; margin-top: 2cqh; }
   .roadmap .tree li { font-size: 1.95cqw; margin: .2cqh 0; }
-  .roadmap .tree ul li { font-size: 1.8cqw; }
+  .roadmap .tree ul li, .roadmap .tree ol li { font-size: 1.8cqw; }
 
   /* --- 図の部品 (形は base.css。ここは大きさだけ。16:9 で縮むので横スクロールにはしない) --- */
   .flow, .timeline { --fig-u: 2.35cqw; --title-fg: #eef2f5; --strong: #aeb9c4; --branch-bg: #38465a; --branch-fg: #cfd8e0; margin: 0; }
-  .flow { --fig-u: 2.15cqw; --flow-min: 0px; --flow-gap: 9cqw; }
+  .flow { --fig-u: 2.15cqw; --flow-min: 0px; --flow-gap: 9cqw; margin-top: 2cqh; }
   .flow-scroll { overflow: visible; border: 0; }
   .flow-map { padding: 0; }
   .flow-map--over { padding-top: 5cqw; }
@@ -139,6 +139,7 @@
   .flow-zone-name { margin-bottom: -1.3cqw; }
   .flow-node > .tag, .flow-no { font-size: 1.8cqw; }
   .flow-lines path { stroke-width: .24cqw; }
+  .flow-steps { margin-top: 1.1cqw; }
   .flow-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 2.4cqw; }
   .flow-steps section { grid-column: 1 / -1; }
   .timeline { --tl-min: 0px; overflow: visible; margin-top: 2cqh; }
@@ -154,10 +155,10 @@
   /* powerline の流儀: セグメントは隙間なく並べ、矢印は「前セグメントの色の三角」を
      「次セグメントの背景の上」に重ねて描く (mode ▶ branch ▶ 地 … 地 ◀ info ◀ count) */
   .seg { display: flex; align-items: center; padding: 0 1.8cqw; white-space: nowrap; }
-  .seg--mode { background: var(--accent); color: #17202a; font-weight: 700; position: relative; z-index: 2; }
+  .seg--mode { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; z-index: 2; }
   .seg--mode::after {   /* mode 色の右向き矢印 (branch の背景に重なる) */
     content: ""; position: absolute; right: -1.2cqh; top: 0; bottom: 0;
-    width: 1.2cqh; background: var(--accent);
+    width: 1.2cqh; background: var(--accent-fill);
     clip-path: polygon(0 0, 0 100%, 100% 50%);
   }
   .seg--branch { background: #38465a; color: #cfd8e0; position: relative; z-index: 1; padding-left: calc(1.8cqw + 1.2cqh); }
@@ -173,10 +174,10 @@
     width: 1.2cqh; background: #38465a;
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
-  .seg--count  { background: var(--accent); color: #17202a; font-weight: 700; position: relative; }
+  .seg--count  { background: var(--accent-fill); color: var(--seg-fg); font-weight: 700; position: relative; }
   .seg--count::before {   /* count 色の左向き矢印 (info の背景に重なる) */
     content: ""; position: absolute; left: -1.2cqh; top: 0; bottom: 0;
-    width: 1.2cqh; background: var(--accent);
+    width: 1.2cqh; background: var(--accent-fill);
     clip-path: polygon(100% 0, 0 50%, 100% 100%);
   }
 
@@ -239,7 +240,7 @@
   .toast {
     position: absolute; z-index: 9; left: 2.4cqw; bottom: 7cqh;
     max-width: 60cqw;
-    background: var(--accent); color: #17202a; font-weight: 700;
+    background: var(--accent-fill); color: var(--seg-fg); font-weight: 700;
     font-size: 1.8cqw; line-height: 1.4;
     padding: .9cqh 1.8cqw; border-radius: 4px;
   }
