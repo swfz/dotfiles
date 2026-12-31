@@ -12,7 +12,7 @@ swfz の dotfiles。シェル・エディタ・ターミナルの設定と、そ
 | `codex/` | Codex 固有のアセット(`codex/agents/*.toml`)。`bin/ccsync.sh` で配布される |
 | `config/` | `~/.config` 配下に置く設定(mise, nvim, starship, bat, ssh, apm) |
 | `src/rdpick/` | Raindrop.io の検索結果を整形出力する Go 製 CLI。詳細は `src/rdpick/README.md` |
-| `tests/` | シェルスクリプトのテスト(`tests/ccsync_test.sh`, `tests/tmux_layout_test.sh`) |
+| `tests/` | シェルスクリプト・Python・スキルのページのテスト(`tests/ccsync_test.sh`, `tests/tmux_layout_test.sh`) |
 | `vimrc/` | `.vimrc` から読み込む設定とプラグイン設定 |
 | `zsh/` | `.zshrc` から読み込む alias / 関数 / hooks / 環境変数 |
 | `hooks/` | git hooks。`post-merge` で `ccsync.sh link` を自動実行する |
@@ -38,6 +38,7 @@ bash tests/nrun_test.sh  # bin/nrun。notify・tmux・tmux-window-name はスタ
 bash tests/claude_hook_notify_test.sh  # bin/claude-hook-notify。notify・tmux・tmux-window-name はスタブ
 bash tests/latest_version_test.sh  # .github/workflows/bin/latest-version-*.sh。jq が必要(curl はスタブ)
 bash tests/gh_open_prs_test.sh  # bin/gh-open-prs。jq が必要(gh はスタブ)
+node tests/data_talk_page_check.cjs  # data-talk スキルのページの動作。Playwright が必要(環境変数 PLAYWRIGHT で場所を指定)。CI では動かさない
 (cd src/rdpick && go vet ./... && go test ./...)
 python3 -m unittest discover -s tests -p 'test_*.py'
 # カバレッジ付き(CI と同じ。対象と閾値は pyproject.toml の [tool.coverage.*]。fail_under を下回ると失敗)

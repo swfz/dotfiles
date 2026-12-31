@@ -30,6 +30,26 @@
   .tbl .num { text-align: right; color: inherit; font-variant-numeric: tabular-nums; }
   .tbl tfoot td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--muted); }
   .tbl .em { font-weight: 700; color: var(--title-fg); }   /* 本文で言及した数字だけ */
+  /* 前期間との比較。差 (td.delta) と率 (td.pct) の 2 セルを 1 つの見出し (th.vs colspan="2") でまとめる。
+     矢印 (.dir) は左の余白に置いて縦にそろえ、数字は右端でそろえる。色は良し悪しが決まる指標にだけ付け、付けなければ本文の色のまま */
+  .tbl td.prev { color: var(--tree-2); }
+  .tbl td.delta { position: relative; padding-left: 2.6rem; padding-right: .35rem; font-weight: 400; }   /* 左の余白は矢印の置き場 */
+  .tbl td.pct { padding-left: .35rem; }
+  .tbl td.delta, .tbl td.pct { width: 1%; }   /* 広い表でも伸ばさず、矢印と数字を離さない */
+  .tbl .dir { position: absolute; left: 1.2rem; }
+  .tbl td.delta.em, .tbl td.delta--good, .tbl td.delta--bad, .tbl tfoot td.delta { font-weight: 700; }
+  .tbl td.delta--good, .tbl td.delta--good + .pct { color: var(--good); }
+  .tbl td.delta--bad, .tbl td.delta--bad + .pct { color: var(--bad); }
+  .tbl td.delta--flat, .tbl td.delta--flat + .pct, .tbl td.delta--none { color: var(--tree-2); }
+  .tbl td.delta--none { padding-right: .9rem; }
+  @media (max-width: 1000px) {   /* 狭い幅 (.cols で 2 列に並ぶ中間の幅も含む): 項目名を折り返し、余白を詰めて、比較の列まで画面に入れる */
+    .tbl:has(.vs) th, .tbl:has(.vs) td { padding-left: .45rem; padding-right: .45rem; }
+    .tbl:has(.vs) :is(th, td):first-child { white-space: normal; min-width: 5em; }
+    .tbl td.delta { padding-left: 1.7rem; padding-right: .2rem; }
+    .tbl td.delta--none { padding-right: .45rem; }
+    .tbl td.pct { padding-left: .2rem; }
+    .tbl .dir { left: .5rem; }
+  }
 
   /* --- グラフ (インライン SVG)。系列の色は --series-* / 濃淡は --accent、文字は本文の色 --- */
   .chart { margin: 0 0 1.2rem; min-width: 0; }
@@ -40,7 +60,7 @@
   .chart .grid { stroke: var(--line); stroke-width: 1; }
   .chart .axis { stroke: var(--muted); stroke-width: 1; }
   .chart .line { fill: none; stroke: var(--c, var(--muted)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .chart .end { fill: var(--c, var(--muted)); stroke: var(--win); stroke-width: 2; }   /* 線の端の点。地の色の輪で線と重なっても読める */
+  .chart .end { fill: var(--c, var(--muted)); stroke: var(--win); stroke-width: 2; }   /* 線の点。地の色の輪で線と重なっても読める */
   .chart .hit { fill: transparent; stroke: none; pointer-events: all; }   /* <title> を出すための当たり判定 (線より先に描く) */
   .chart text, .chart .grid, .chart .axis, .chart .line, .chart .end { pointer-events: none; }   /* 当たり判定を邪魔しない */
   .chart .hit:hover { fill: var(--line); fill-opacity: .6; }
@@ -55,10 +75,10 @@
   /* 凡例 (HTML)。色の付いた印の横に本文の色で名前を書く */
   .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; list-style: none; margin: 0 0 .5rem; padding: 0; font-size: .85rem; }
   .legend li { display: flex; align-items: center; gap: .4rem; }
-  .key { display: inline-block; flex: 0 0 auto; background: var(--c, var(--muted)); }
-  .key--line { width: 1.1rem; height: 2px; border-radius: 1px; }
+  .key { display: inline-block; flex: 0 0 auto; background: var(--c, var(--muted)); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .key--bar { width: .8rem; height: .8rem; border-radius: 2px; }
   .key--now { background: var(--accent); }
+  .chart .legend svg { flex: 0 0 auto; width: 22px; height: 12px; }   /* 点の形つきの凡例 (折れ線) */
   .key--prev { background: var(--accent); opacity: var(--prev-alpha); }
   /* 淡いピンクの濃さ。地とのコントラスト 2:1 以上、濃いピンクと見分けられる差を両テーマで保つ値
      (dataviz の validate_palette.js --ordinal で確認済み。ダーク 70% / ライト 55%)。
@@ -69,16 +89,28 @@
     body:has(.doc:not(.doc--dark)) .doc { --prev-alpha: .55; }
   }
 
+  /* --- 開閉できる内訳 (<details class="fold">)。閉じていても項目名・件数・差は見える。印刷では末尾の JS が全部開く --- */
+  .fold { border-top: 1px solid var(--line); }
+  .fold:not(:has(+ .fold)) { margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .fold > summary { display: flex; align-items: baseline; gap: .6rem; padding: .7rem .2rem; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::before { content: "\276F"; color: var(--accent); font-weight: 700; }
+  .fold[open] > summary::before { transform: rotate(90deg); }
+  .fold > summary:hover { background: var(--card); }
+  .fold > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .fold-num { margin-left: auto; color: var(--strong); font-variant-numeric: tabular-nums; }
+  .fold-body { padding: 0 .2rem .4rem 1.4rem; }
+
   /* --- 注記 (出典・期間・定義)。本文の 9 割程度の大きさで、小さく薄くしすぎない --- */
   .note { font-size: .86rem; line-height: 1.8; color: var(--muted); }
-  .tree.notes li { font-size: .86rem; color: var(--muted); }   /* 入れ子の項目も同じ大きさ・色にする */
+  .list.notes li { font-size: .86rem; color: var(--muted); }   /* 入れ子の項目も同じ大きさ・色にする */
 
   @media print {
-    .summary, .chart, .tbl-wrap { break-inside: avoid; }
+    .summary, .chart, .tbl-wrap, .fold { break-inside: avoid; }
   }
 </style>
 
-<!-- データのレポートは枠なし (doc--plain) が既定。テーマは PC に従う (固定しない)。幅広にするときは doc--wide、左に目次を固定して画面いっぱいに使うときは doc--side を追加 -->
+<!-- データのレポートは枠なし (doc--plain) が既定。テーマは PC に従う (固定しない)。幅広にするときは doc--wide、左に目次を固定するときは doc--side を追加 -->
 <div class="doc doc--plain">
   <div class="doc-win">
 
@@ -92,22 +124,23 @@
       <!-- ============ タイトル + サマリーカード + 目次 ============ -->
       <div id="top">
         <div class="title-main">サポート窓口 週次レポート</div>
-        <div class="title-sub">2026 年 12 月 7 日〜13 日 / 架空のサポート窓口のサンプル (数字はすべて架空)</div>
+        <div class="title-sub">2026 年 12 月 7 日〜13 日 / データ更新 12 月 14 日 9:00 / 架空のサポート窓口のサンプル (数字はすべて架空)</div>
       </div>
 
-      <!-- サマリーカード: 主要な数字は 3〜4 個。矢印は増減の向き、色は良し悪し -->
+      <!-- サマリーカード: 主要な数字は 3〜4 個。矢印は増減の向き、色は良し悪し。補足の行に目標と達成・未達を書く -->
       <div class="summary">
-        <div class="summary-card"><div class="summary-label">解決した問い合わせ</div><div class="summary-value">1,281<small>件</small></div><div class="summary-delta"><span class="delta delta--good">▲ +98 件<span class="pct">(+8%)</span></span><span class="prev">前回 1,183 件</span></div><div class="summary-note">増えて良くなった</div></div>
-        <div class="summary-card"><div class="summary-label">未解決の持ち越し</div><div class="summary-value">56<small>件</small></div><div class="summary-delta"><span class="delta delta--bad">▲ +11 件<span class="pct">(+24%)</span></span><span class="prev">前回 45 件</span></div><div class="summary-note">増えて悪くなった</div></div>
-        <div class="summary-card"><div class="summary-label">満足度</div><div class="summary-value">4.3<small>/ 5</small></div><div class="summary-delta"><span class="delta delta--flat">→ ±0.0<span class="pct">(±0%)</span></span><span class="prev">前回 4.3</span></div><div class="summary-note">横ばい</div></div>
-        <div class="summary-card"><div class="summary-label">初回応答までの時間</div><div class="summary-value">38<small>分</small></div><div class="summary-delta"><span class="prev">前回の値なし</span></div><div class="summary-note">今週から計測 (中央値)</div></div>
+        <div class="summary-card"><div class="summary-label">解決した問い合わせ</div><div class="summary-value">1,281<small>件</small></div><div class="summary-delta"><span class="delta delta--good">▲ +98 件<span class="pct">(+8%)</span></span><span class="prev">前回 1,183 件</span></div><div class="summary-note">目標 1,250 件以上: 達成</div></div>
+        <div class="summary-card"><div class="summary-label">未解決の持ち越し</div><div class="summary-value">56<small>件</small></div><div class="summary-delta"><span class="delta delta--bad">▲ +11 件<span class="pct">(+24%)</span></span><span class="prev">前回 45 件</span></div><div class="summary-note">目標 50 件以下: 未達</div></div>
+        <div class="summary-card"><div class="summary-label">満足度</div><div class="summary-value">4.3<small>/ 5</small></div><div class="summary-delta"><span class="delta delta--flat">→ ±0.0<span class="pct">(±0%)</span></span><span class="prev">前回 4.3</span></div><div class="summary-note">目標 4.2 以上: 達成</div></div>
+        <div class="summary-card"><div class="summary-label">初回応答までの時間</div><div class="summary-value">38<small>分</small></div><div class="summary-delta"><span class="prev">前回の値なし</span></div><div class="summary-note">目標 40 分以内: 達成</div></div>
       </div>
 
       <!-- 目次: tree 風のページ内リンク -->
       <ul class="tree toc">
         <li><a href="#sec-1">1. 問い合わせの推移</a> <span class="dim">— 経路別の 8 週間</span></li>
         <li><a href="#sec-2">2. 今週の内訳</a> <span class="dim">— 種類別と経路別</span></li>
-        <li><a href="#sec-3">3. 注記</a> <span class="dim">— 期間・定義・出典</span></li>
+        <li><a href="#sec-3">3. 未解決の持ち越し</a> <span class="dim">— 目標を超えた理由</span></li>
+        <li><a href="#sec-4">4. 注記</a> <span class="dim">— 期間・定義・出典</span></li>
       </ul>
 
       <!-- ============ 1. 推移 (折れ線グラフ) ============ -->
@@ -121,9 +154,9 @@
           <figure class="chart" aria-label="経路別の問い合わせ件数の推移 (週次)">
             <figcaption class="chart-title">経路別の問い合わせ件数 (週次、件)</figcaption>
             <ul class="legend">
-              <li><span class="key key--line s1"></span>チャット</li>
-              <li><span class="key key--line s2"></span>メール</li>
-              <li><span class="key key--line s3"></span>電話</li>
+              <li><svg viewBox="0 0 22 12" aria-hidden="true"><line class="line s1" x1="0" x2="22" y1="6" y2="6"/><circle class="end s1" cx="11" cy="6" r="4"/></svg>チャット</li>
+              <li><svg viewBox="0 0 22 12" aria-hidden="true"><line class="line s2" x1="0" x2="22" y1="6" y2="6"/><rect class="end s2" x="7" y="2" width="8" height="8"/></svg>メール</li>
+              <li><svg viewBox="0 0 22 12" aria-hidden="true"><line class="line s3" x1="0" x2="22" y1="6" y2="6"/><path class="end s3" d="M11,1 l5,9 h-10 z"/></svg>電話</li>
             </ul>
             <svg viewBox="0 0 560 270" role="img" aria-label="チャットは 520 件から 702 件に増え、メールは 430 件から 376 件、電話は 250 件から 214 件に減った">
               <!-- 週ごとの当たり判定。カーソルを当てると <title> の値が出る (ツールチップの代わり。線より先に描いて、線の下に敷く) -->
@@ -155,13 +188,13 @@
               <text class="tick" x="341.7" y="258" text-anchor="middle">11/23</text>
               <text class="tick" x="398.9" y="258" text-anchor="middle">11/30</text>
               <text class="tick" x="456" y="258" text-anchor="middle">12/7</text>
-              <!-- 系列: 線 + 端の点 + 端の直接ラベル -->
+              <!-- 系列: 線 + 点 (系列ごとに形を変える。丸・四角・三角) + 端の直接ラベル -->
               <polyline class="line s1" points="56,98.2 113.1,90.8 170.3,84.7 227.4,87.6 284.6,76.5 341.7,68 398.9,62.4 456,50"/>
               <polyline class="line s2" points="56,122.1 113.1,125.2 170.3,123.4 227.4,127.4 284.6,129.5 341.7,131.3 398.9,133.2 456,136.4"/>
               <polyline class="line s3" points="56,169.8 113.1,171.3 170.3,172.9 227.4,172.1 284.6,175.1 341.7,176.1 398.9,177.4 456,179.3"/>
-              <circle class="end s1" cx="456" cy="50" r="4"/>
-              <circle class="end s2" cx="456" cy="136.4" r="4"/>
-              <circle class="end s3" cx="456" cy="179.3" r="4"/>
+              <circle class="end s1" cx="56" cy="98.2" r="4"/><circle class="end s1" cx="113.1" cy="90.8" r="4"/><circle class="end s1" cx="170.3" cy="84.7" r="4"/><circle class="end s1" cx="227.4" cy="87.6" r="4"/><circle class="end s1" cx="284.6" cy="76.5" r="4"/><circle class="end s1" cx="341.7" cy="68" r="4"/><circle class="end s1" cx="398.9" cy="62.4" r="4"/><circle class="end s1" cx="456" cy="50" r="4"/>
+              <rect class="end s2" x="52" y="118.1" width="8" height="8"/><rect class="end s2" x="109.1" y="121.2" width="8" height="8"/><rect class="end s2" x="166.3" y="119.4" width="8" height="8"/><rect class="end s2" x="223.4" y="123.4" width="8" height="8"/><rect class="end s2" x="280.6" y="125.5" width="8" height="8"/><rect class="end s2" x="337.7" y="127.3" width="8" height="8"/><rect class="end s2" x="394.9" y="129.2" width="8" height="8"/><rect class="end s2" x="452" y="132.4" width="8" height="8"/>
+              <path class="end s3" d="M56,164.8 l5,9 h-10 z"/><path class="end s3" d="M113.1,166.3 l5,9 h-10 z"/><path class="end s3" d="M170.3,167.9 l5,9 h-10 z"/><path class="end s3" d="M227.4,167.1 l5,9 h-10 z"/><path class="end s3" d="M284.6,170.1 l5,9 h-10 z"/><path class="end s3" d="M341.7,171.1 l5,9 h-10 z"/><path class="end s3" d="M398.9,172.4 l5,9 h-10 z"/><path class="end s3" d="M456,174.3 l5,9 h-10 z"/>
               <text x="468" y="54">チャット 702</text>
               <text x="468" y="140.4">メール 376</text>
               <text x="468" y="183.3">電話 214</text>
@@ -171,16 +204,16 @@
             <h3 class="subhead">最初の週 (10/19 の週) との比較</h3>
             <div class="tbl-wrap">
               <table class="tbl">
-                <thead><tr><th>経路</th><th class="num">10/19 の週</th><th class="num">12/7 の週</th><th class="num">差</th><th class="num">増減率</th></tr></thead>
+                <thead><tr><th>経路</th><th class="num">10/19 の週</th><th class="num">12/7 の週</th><th class="num vs" colspan="2">10/19 の週との差</th></tr></thead>
                 <tbody>
-                  <tr><td>チャット</td><td class="num">520</td><td class="num">702</td><td class="num em">+182</td><td class="num">+35.0%</td></tr>
-                  <tr><td>メール</td><td class="num">430</td><td class="num">376</td><td class="num">−54</td><td class="num">−12.6%</td></tr>
-                  <tr><td>電話</td><td class="num">250</td><td class="num">214</td><td class="num">−36</td><td class="num">−14.4%</td></tr>
+                  <tr><td>チャット</td><td class="num prev">520</td><td class="num">702</td><td class="num delta em"><span class="dir">▲</span>+182</td><td class="num pct">+35.0%</td></tr>
+                  <tr><td>メール</td><td class="num prev">430</td><td class="num">376</td><td class="num delta"><span class="dir">▼</span>−54</td><td class="num pct">−12.6%</td></tr>
+                  <tr><td>電話</td><td class="num prev">250</td><td class="num">214</td><td class="num delta"><span class="dir">▼</span>−36</td><td class="num pct">−14.4%</td></tr>
                 </tbody>
-                <tfoot><tr><td>合計</td><td class="num">1,200</td><td class="num">1,292</td><td class="num">+92</td><td class="num">+7.7%</td></tr></tfoot>
+                <tfoot><tr><td>合計</td><td class="num prev">1,200</td><td class="num">1,292</td><td class="num delta"><span class="dir">▲</span>+92</td><td class="num pct">+7.7%</td></tr></tfoot>
               </table>
             </div>
-            <p class="note">差は 12/7 の週から 10/19 の週を引いた値。増減率は小数第 2 位で四捨五入。週ごとの値はグラフにカーソルを当てると出る。</p>
+            <p class="note">差は 12/7 の週から 10/19 の週を引いた値。率は小数第 2 位で四捨五入。週ごとの値はグラフにカーソルを当てると出る。</p>
           </div>
         </div>
       </section>
@@ -236,24 +269,117 @@
             <h3 class="subhead">経路別の件数</h3>
             <div class="tbl-wrap">
               <table class="tbl">
-                <thead><tr><th>経路</th><th class="num">今週</th><th class="num">前週</th><th class="num">差</th><th class="num">前週比</th></tr></thead>
+                <thead><tr><th>経路</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
                 <tbody>
-                  <tr><td>チャット</td><td class="num">702</td><td class="num">655</td><td class="num em">+47</td><td class="num">+7.2%</td></tr>
-                  <tr><td>メール</td><td class="num">376</td><td class="num">388</td><td class="num">−12</td><td class="num">−3.1%</td></tr>
-                  <tr><td>電話</td><td class="num">214</td><td class="num">221</td><td class="num">−7</td><td class="num">−3.2%</td></tr>
+                  <tr><td>チャット</td><td class="num prev">655</td><td class="num">702</td><td class="num delta em"><span class="dir">▲</span>+47</td><td class="num pct">+7.2%</td></tr>
+                  <tr><td>メール</td><td class="num prev">388</td><td class="num">376</td><td class="num delta"><span class="dir">▼</span>−12</td><td class="num pct">−3.1%</td></tr>
+                  <tr><td>電話</td><td class="num prev">221</td><td class="num">214</td><td class="num delta"><span class="dir">▼</span>−7</td><td class="num pct">−3.2%</td></tr>
                 </tbody>
-                <tfoot><tr><td>合計</td><td class="num">1,292</td><td class="num">1,264</td><td class="num">+28</td><td class="num">+2.2%</td></tr></tfoot>
+                <tfoot><tr><td>合計</td><td class="num prev">1,264</td><td class="num">1,292</td><td class="num delta"><span class="dir">▲</span>+28</td><td class="num pct">+2.2%</td></tr></tfoot>
               </table>
             </div>
-            <p class="note">差と前週比は今週から前週を引いた値。前週比は小数第 2 位で四捨五入。</p>
+            <p class="note">前週比は、今週から前週を引いた差と、その率 (小数第 2 位で四捨五入)。</p>
           </div>
+        </div>
+        <!-- 開閉できる内訳: 理由は上の段落に書き、確かめたい人だけが開く -->
+        <h3 class="subhead">種類ごとの内訳</h3>
+        <p>
+          「操作方法」が増えたのは、「新しい検索画面の使い方」が 74 件から 118 件に増えたため。「不具合の報告」で増えたのは「検索結果が表示されない」だけで、41 件から 68 件になった。
+        </p>
+        <details class="fold">
+          <summary>操作方法<span class="fold-num">401 件 (+29)</span></summary>
+          <div class="fold-body tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+              <tbody>
+                <tr><td>新しい検索画面の使い方</td><td class="num prev">74</td><td class="num">118</td><td class="num delta em"><span class="dir">▲</span>+44</td><td class="num pct">+59.5%</td></tr>
+                <tr><td>データの書き出し</td><td class="num prev">99</td><td class="num">96</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−3.0%</td></tr>
+                <tr><td>権限の設定</td><td class="num prev">84</td><td class="num">81</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−3.6%</td></tr>
+                <tr><td>通知の設定</td><td class="num prev">66</td><td class="num">62</td><td class="num delta"><span class="dir">▼</span>−4</td><td class="num pct">−6.1%</td></tr>
+                <tr><td>画面の見方</td><td class="num prev">49</td><td class="num">44</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−10.2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>アカウント<span class="fold-num">312 件 (+14)</span></summary>
+          <div class="fold-body tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+              <tbody>
+                <tr><td>ログインできない</td><td class="num prev">133</td><td class="num">142</td><td class="num delta"><span class="dir">▲</span>+9</td><td class="num pct">+6.8%</td></tr>
+                <tr><td>パスワードの再設定</td><td class="num prev">95</td><td class="num">97</td><td class="num delta"><span class="dir">▲</span>+2</td><td class="num pct">+2.1%</td></tr>
+                <tr><td>メンバーの追加・削除</td><td class="num prev">70</td><td class="num">73</td><td class="num delta"><span class="dir">▲</span>+3</td><td class="num pct">+4.3%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>請求・支払い<span class="fold-num">268 件 (−13)</span></summary>
+          <div class="fold-body tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+              <tbody>
+                <tr><td>請求書の再発行</td><td class="num prev">126</td><td class="num">121</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−4.0%</td></tr>
+                <tr><td>支払い方法の変更</td><td class="num prev">93</td><td class="num">88</td><td class="num delta"><span class="dir">▼</span>−5</td><td class="num pct">−5.4%</td></tr>
+                <tr><td>金額の確認</td><td class="num prev">62</td><td class="num">59</td><td class="num delta"><span class="dir">▼</span>−3</td><td class="num pct">−4.8%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>不具合の報告<span class="fold-num">187 件 (+23)</span></summary>
+          <div class="fold-body tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+              <tbody>
+                <tr><td>検索結果が表示されない</td><td class="num prev">41</td><td class="num">68</td><td class="num delta delta--bad"><span class="dir">▲</span>+27</td><td class="num pct">+65.9%</td></tr>
+                <tr><td>画面が遅い</td><td class="num prev">67</td><td class="num">64</td><td class="num delta delta--good"><span class="dir">▼</span>−3</td><td class="num pct">−4.5%</td></tr>
+                <tr><td>保存に失敗する</td><td class="num prev">56</td><td class="num">55</td><td class="num delta delta--good"><span class="dir">▼</span>−1</td><td class="num pct">−1.8%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>その他<span class="fold-num">124 件 (−25)</span></summary>
+          <div class="fold-body tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>内訳</th><th class="num">前週</th><th class="num">今週</th><th class="num vs" colspan="2">前週比</th></tr></thead>
+              <tbody>
+                <tr><td>要望</td><td class="num prev">86</td><td class="num">71</td><td class="num delta"><span class="dir">▼</span>−15</td><td class="num pct">−17.4%</td></tr>
+                <tr><td>営業の連絡</td><td class="num prev">63</td><td class="num">53</td><td class="num delta"><span class="dir">▼</span>−10</td><td class="num pct">−15.9%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="note">前週比に色を付けたのは「不具合の報告」だけ。減るほど良い数字なので、減少を緑、増加をオレンジにした。ほかの種類は、増減だけでは良し悪しが決まらない。</p>
+      </section>
+
+      <!-- ============ 3. 目標に届かなかった数字の理由 ============ -->
+      <section class="sec" id="sec-3">
+        <h2 class="head">未解決の持ち越し</h2>
+        <p>
+          持ち越しは 56 件で、目標の 50 件を超えた。半分以上の 31 件が「不具合の報告」で、そのうち 27 件は今週受け付けた「検索結果が表示されない」。
+        </p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>種類</th><th class="num">今週の受け付け</th><th class="num">前週以前の受け付け</th><th class="num">合計</th></tr></thead>
+            <tbody>
+              <tr><td>不具合の報告</td><td class="num em">27</td><td class="num">4</td><td class="num em">31</td></tr>
+              <tr><td>請求・支払い</td><td class="num">10</td><td class="num">2</td><td class="num">12</td></tr>
+              <tr><td>アカウント</td><td class="num">6</td><td class="num">1</td><td class="num">7</td></tr>
+              <tr><td>操作方法</td><td class="num">4</td><td class="num">0</td><td class="num">4</td></tr>
+              <tr><td>その他</td><td class="num">2</td><td class="num">0</td><td class="num">2</td></tr>
+            </tbody>
+            <tfoot><tr><td>合計</td><td class="num">49</td><td class="num">7</td><td class="num">56</td></tr></tfoot>
+          </table>
         </div>
       </section>
 
-      <!-- ============ 3. 注記 (出典・期間・定義は最後の章にまとめる) ============ -->
-      <section class="sec" id="sec-3">
+      <!-- ============ 4. 注記 (出典・期間・定義は最後の章にまとめる) ============ -->
+      <section class="sec" id="sec-4">
         <h2 class="head">注記</h2>
-        <ul class="tree notes">
+        <ul class="list notes">
           <li>期間: 2026 年 12 月 7 日 (月) 〜 13 日 (日)。前回は 11 月 30 日 (月) 〜 12 月 6 日 (日)</li>
           <li>出典: 問い合わせ管理システムの週次エクスポート (架空)。12 月 14 日 9 時時点の値</li>
           <li>定義
@@ -368,5 +494,17 @@
       beforePrint = null;
     });
     render();
+  })();
+
+  // 開閉できる内訳: 印刷するときは閉じているものも開き、終わったら元に戻す
+  (function () {
+    var opened = [];
+    addEventListener('beforeprint', function () {
+      document.querySelectorAll('.fold:not([open])').forEach(function (d) { d.open = true; opened.push(d); });
+    });
+    addEventListener('afterprint', function () {
+      opened.forEach(function (d) { d.open = false; });
+      opened = [];
+    });
   })();
 </script>

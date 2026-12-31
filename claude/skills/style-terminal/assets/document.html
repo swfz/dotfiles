@@ -22,7 +22,7 @@
        (選択は localStorage に保持し、以後は PC のテーマより優先する)
      - 枠なし (既定): <div class="doc doc--plain">。ウィンドウの枠・バー・ステータス
        ラインが出ない (下部の .doc--plain ブロック)。doc--plain を外すと枠ありになる
-     - サイド目次: 枠なしに doc--side を足すと、左に目次を固定して画面いっぱいに使う
+     - サイド目次: 枠なしに doc--side を足すと、左に目次を固定する
      - ヘッダーバー (.win-bar) は position:sticky で画面上部に固定。
        タイトルブロック (.title-main) が画面外に出たら .is-stuck が付き、
        パス表示の代わりに「タイトル ❯ 現在の章見出し」(.win-doc-title) を
@@ -154,8 +154,15 @@
     content: ""; position: absolute; left: .25em; top: .85em;
     width: .85em; height: 1px; background: var(--line);
   }
-  .tree ul li { font-size: .9rem; color: var(--tree-2); }
+  .tree ul li, .tree ol li { font-size: .9rem; color: var(--tree-2); }
   .tree ul ul li { font-size: .85rem; color: var(--muted); }
+
+  /* --- 普通の箇条書き (ドット)。文で書く長い項目に使う。折り返しても結線が残らず、項目の切れ目が追いやすい --- */
+  ul.list, ul.list ul { list-style: disc; margin: 0; padding: 0 0 0 1.4em; }
+  ul.list { margin-bottom: 1rem; }
+  ul.list li { margin: .4rem 0; font-size: .95rem; line-height: 1.8; }
+  ul.list li::marker { color: var(--muted); }
+  ul.list ul { list-style: circle; }
 
   /* --- 目次 (tree 風。各章へのページ内リンク) --- */
   .toc { margin-top: 1.6rem; }
@@ -227,7 +234,7 @@
   /* --- ロードマップ帯 (形と状態の色は base.css。ここは大きさと狭い幅での縦積み) --- */
   .roadmap { font-size: .95rem; margin: 0 0 1rem; }
   .roadmap .tree li { font-size: .85rem; line-height: 1.6; }
-  .roadmap .tree ul li { font-size: .8rem; }
+  .roadmap .tree ul li, .roadmap .tree ol li { font-size: .8rem; }
   @media (max-width: 599px) {   /* 狭い幅: 縦に積み、帯は下向きのシェブロンにする */
     .roadmap { grid-auto-flow: row; grid-auto-columns: auto; grid-template-rows: none; row-gap: .5em; padding-top: 0; }
     .roadmap-phase { display: block; grid-row: auto; }
@@ -409,7 +416,7 @@
 
   /* ============================================================
      サイド目次 (枠なし専用): .doc--plain に doc--side を足すと、左に目次を固定し、
-     本文が画面いっぱいに広がる。図や表が多く、章が 4 つ以上ある資料向け。
+     本文を残りの幅に置く (最大 1100px)。図や表が多く、章が 4 つ以上ある資料向け。
      目次は末尾の JS が .toc のリンクから作る (マークアップは中央寄せと同じ)。
      置き場は CSS だけで先に空けておくので、JS が動く前後で本文は動かない。
      印刷では効かず、中央寄せと同じ 1 列になる (@media screen)
@@ -422,7 +429,7 @@
     }
     .doc--plain.doc--side .toc { display: none; }
     @media (scripting: none) { .doc--plain.doc--side .toc { display: block; } }   /* JS が動かないときは本文の目次を残す */
-    .doc--plain.doc--side .sec > p, .doc--plain.doc--side .sec > .tree { max-width: 46em; }   /* 文章は 1 行 45 字前後で止める。図・表・カードは幅いっぱい */
+    .doc--plain.doc--side > .doc-win { max-width: 1100px; }   /* 本文の幅。中央寄せの資料と同じ。文章だけを狭くすると、カードや表と右端がずれて半分空いて見える */
     .doc--plain.doc--side .side {
       display: block; position: fixed; z-index: 5; inset: 0 auto 0 0; width: var(--side-w); overflow: auto;
       padding: 1.4rem .8rem 1.4rem 1.1rem; background: var(--bar); border-right: 1px solid var(--line);
@@ -462,7 +469,7 @@
     .cursor { animation: none; }
     .sec { break-inside: avoid; }
     .head, .subhead, .title-main { break-after: avoid; }
-    .code-wrap, pre.code, pre.term, .figure, .tree > li { break-inside: avoid; }
+    .code-wrap, pre.code, pre.term, .figure, .tree > li, .list > li { break-inside: avoid; }
     pre.code, pre.term { white-space: pre-wrap; width: auto; }
     .roadmap {   /* ロードマップは PC がダークでも紙向けのライトの配色で刷る */
       --fg: #2b3138; --muted: #555c64; --win: #ffffff; --bar: #ddd7ca; --line: #d3cbbb;
@@ -519,7 +526,7 @@
   }
 </style>
 
-<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / 左に目次を固定して画面いっぱいに使うときは doc--side を追加 / ターミナルウィンドウの枠を付けるときは doc--plain を外す -->
+<!-- テーマは既定で PC に従う。固定するときは class="doc doc--light" / "doc doc--dark" / 幅広にするときは doc--wide / 左に目次を固定するときは doc--side を追加 / ターミナルウィンドウの枠を付けるときは doc--plain を外す -->
 <div class="doc doc--plain">
   <div class="doc-win">
 

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="データをグラフのカードで順に見ていくページ。グラフにコメントで質問すると、そのグラフの右に深掘りのグラフが加わる。上の選択欄で絞り込め、残したいグラフに印を付けて結論にまとめられる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--sub:light-dark(#666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{padding:24px 16px 80px}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+header p{margin:0;color:var(--sub);font-size:14px}
+.line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:22px;line-height:22px;font-size:14px;color:var(--sub);margin:0}
+/* 選択欄は後から届くので、空でも同じ高さを確保する */
+#bar{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--grid);padding:10px 0 6px;margin-top:12px}
+#filters{display:flex;justify-content:flex-end;gap:8px;height:44px}
+select,button{font:inherit;font-size:16px;height:44px;border:1px solid var(--sub);background:var(--bg);color:inherit;border-radius:6px}
+select{flex:1;max-width:240px;padding:0 8px}button{cursor:pointer;font-size:14px}
+#clear{flex:none;width:72px}
+#conclusion{border-bottom:1px solid var(--grid)}
+#conclusion summary{font-size:16px;color:var(--ink);font-weight:700;padding:10px 0}
+/* 開いたまま点が増えても下を動かさないよう、高さを固定する */
+#conclusion ol{max-width:960px;margin:0;padding:0 0 16px 24px;font-size:18px;height:190px;overflow-y:auto}#conclusion a{color:var(--s1);font-size:14px;margin-left:8px}
+/* 右へ深掘り、同じグラフから複数出たら縦に並べる。話題 (いちばん左のグラフ) ごとに横へスクロールする。
+   scroll にしておくのは、スクロールバーが後から出て下を動かすのを防ぐため */
+.node{display:flex;align-items:flex-start;position:relative}
+#cards>.node{overflow-x:scroll;scrollbar-width:thin;scrollbar-color:var(--sub) transparent}
+article,.kids{flex:none}
+article{width:440px;border-top:3px solid var(--ink);padding:16px 0 24px;margin-top:24px}
+.kids:not(:empty){padding-left:40px}
+.kids>.node::before,.kids>.node:not(:last-child)::after{content:"";position:absolute;background:var(--sub)}
+.kids>.node::before{left:-20px;top:25px;width:20px;height:1px}.kids>.node:first-child::before{left:-40px;width:40px}
+.kids>.node:not(:last-child)::after{left:-20px;top:25px;width:1px;height:100%}
+.from{display:none}#new:not(:empty){color:var(--s1);margin-right:16px}
+@media(max-width:719px){.node{display:block}#cards>.node{overflow:visible}article{width:auto}.kids:not(:empty){padding:0}.kids>.node::before,.kids>.node::after{display:none}.from{display:block}}
+.head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+h2{font-size:21px;line-height:1.35;margin:0}
+.find{margin:6px 0 4px;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:4px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.plot{overflow:hidden}.plot svg{display:block}.plot p{margin:0;padding-top:110px;text-align:center;color:var(--sub)}
+svg text{font-size:13px;fill:var(--sub)}svg text.v{fill:var(--ink)}
+.keep{flex:none;width:88px}.keep[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+:is(button,select,summary,a):focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+summary{cursor:pointer;font-size:14px;color:var(--sub);padding:8px 0}
+.scroll{overflow:auto;height:260px}pre{font-size:13px;margin:12px 0 0}
+table{border-collapse:collapse;font-size:14px}td{padding:3px 16px 3px 0}td:last-child{text-align:right}
+</style></head><body><main>
+<header><h1>{{TITLE}}</h1><p>{{SOURCE}}</p></header>
+<div id="bar"><div id="filters"><button type="button" id="clear" disabled>解除</button></div>
+<p class="line" role="status"><a id="new"></a><span id="state">読み込み中…</span></p></div>
+<details id="conclusion"><summary>結論: まだありません</summary><ol></ol></details>
+<div id="cards"></div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const svgEl=(tag,attrs={},text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
+const fmt=n=>n==null?'—':n.toLocaleString('ja-JP',Math.abs(n)<1?{maximumSignificantDigits:3}:{maximumFractionDigits:2});
+const uniq=a=>[...new Set(a)];
+const TYPES=['line','bar','scatter','heatmap'],AGGS=['sum','avg','none'];
+
+// denied: 絞り込みを保存できず(編集できない人など)、自分の画面だけで絞り込んでいる。dead: 更新が止まった
+let db,filters=[],filter={},saving=false,queued=null,denied=false,dead=false,saved;
+const cards=new Map();
+const active=()=>filters.filter(f=>filter[f.key]);
+// 絞り込みの項目を後で入れ替えても、残したときの条件が読めるよう、今の項目に無い key もそのまま出す
+const describe=(values,skip=[])=>Object.entries(values||{}).filter(([k,v])=>v&&!skip.some(f=>f.key===k)).map(([k,v])=>`${filters.find(f=>f.key===k)?.label||k}=${v}`).join('、');
+
+// ---- 集計 ----
+// chart は {type, agg, unit, xlabel, ylabel, hi, scope, columns, rows}。scope はクエリの where で固定した条件。columns のうち x/series/y/weight/name 以外は絞り込み用の列
+const problem=c=>{
+  if(!c||!TYPES.includes(c.type)||!AGGS.includes(c.agg)||!Array.isArray(c.columns)||!Array.isArray(c.rows))return'定義に誤りがあります';
+  const at=k=>c.columns.indexOf(k),y=at('y'),x=at('x');
+  if(x<0||y<0||(c.agg==='avg'&&at('weight')<0)||(c.type==='heatmap'&&at('series')<0))return'必要な列がありません';
+  if(c.rows.some(r=>!Array.isArray(r)||!(r[y]===null||Number.isFinite(r[y]))||(c.type==='scatter'&&!Number.isFinite(r[x]))))return'数値でない値があります';
+};
+const aggregate=c=>{
+  const at=k=>c.columns.indexOf(k),[x,s,y,w]=['x','series','y','weight'].map(at),on=active(),used=on.filter(f=>at(f.key)>=0);
+  const rows=c.rows.filter(r=>used.every(f=>String(r[at(f.key)])===filter[f.key]));
+  const out={missing:on.filter(f=>at(f.key)<0&&!c.scope?.[f.key]),series:s<0?['']:uniq(c.rows.map(r=>String(r[s])))};
+  if(c.type==='scatter')return{...out,points:rows.filter(r=>r[y]!==null).map(r=>({x:r[x],y:r[y],s:s<0?'':String(r[s]),name:at('name')<0?'':String(r[at('name')])}))};
+  out.xs=uniq(c.rows.map(r=>String(r[x])));
+  const sums=new Map();
+  for(const r of rows){if(r[y]===null)continue;const k=JSON.stringify([String(r[x]),s<0?'':String(r[s])]),a=sums.get(k)||[0,0,0];a[0]+=r[y];a[2]+=Math.abs(r[y]);a[1]+=w<0?0:r[w];sums.set(k,a)}
+  // 0.1+0.2-0.3 のように打ち消し合ったときの誤差は 0 とみなす
+  for(const a of sums.values())if(!Number.isInteger(a[0])&&Math.abs(a[0])<a[2]*1e-12)a[0]=0;
+  // 軸の項目は絞り込んでも減らさない。合計で該当なしは 0、平均と集計済みの値は「値なし」
+  out.value=(xv,sv)=>{const a=sums.get(JSON.stringify([xv,sv]));return a?(c.agg==='avg'?(a[1]?a[0]/a[1]:null):a[0]):(c.agg==='sum'&&!rows.some(r=>r[y]===null&&String(r[x])===xv&&(s<0||String(r[s])===sv))?0:null)};
+  return out;
+};
+const plotHeight=c=>{
+  if(problem(c)||!c.rows.length)return 260;
+  const n=k=>uniq(c.rows.map(r=>String(r[c.columns.indexOf(k)]))).length;
+  return c.type==='bar'?Math.max(260,n('x')*32):c.type==='heatmap'?Math.max(260,n('series')*32+28):260;
+};
+
+// ---- 描画 ----
+const draw=({plot:box,d:{chart:c,title}})=>{
+  const say=t=>box.replaceChildren(el('p',{textContent:t})),bad=problem(c);
+  if(bad)return say(`このグラフは表示できません（${bad}）`);
+  if(!c.rows.length)return say('該当するデータがありません');
+  const W=box.clientWidth||600,H=plotHeight(c),d=aggregate(c),unit=c.unit||'',cond=(c.scope||describe(filter))&&`（${describe({...filter,...c.scope},d.missing)||'全体'}）`;
+  const svg=svgEl('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':(title||'')+(cond||'')});
+  const hi=new Set((c.hi||[]).map(String)),color=i=>`var(--s${i+1})`;
+  // コメントを付けた点の説明として Claude に届くので、値と絞り込みの条件を必ず入れる
+  const tip=(e,...t)=>{e.append(svgEl('title',{},t.filter(Boolean).join(' ')+(cond||'')));return e};
+  const text=(x,y,t,o={})=>svg.append(svgEl('text',{x,y,...o},t));
+  // 文字の幅の見積もり(13px の文字)。目盛りの間引きと余白を、実際のラベルの長さから決める
+  const width=t=>[...t].reduce((a,ch)=>a+(ch<'\u0100'?7.6:13),0),widest=ts=>Math.max(0,...ts.map(width));
+  const clip=(t,w)=>{if(width(t)<=w)return t;let out='';for(const ch of t){if(width(out+ch+'…')>w)break;out+=ch}return out+'…'};
+  if(c.type==='scatter'){
+    if(!d.points.length)return say('この条件に当てはまるデータがありません');
+    const i=k=>c.columns.indexOf(k),range=k=>{const v=c.rows.map(r=>r[i(k)]).filter(Number.isFinite),a=Math.min(0,...v),b=Math.max(...v,0);return[a,b===a?a+1:b]};
+    const[x0,x1]=range('x'),[y0,y1]=range('y'),L=16+widest([0,.5,1].map(f=>fmt(y0+(y1-y0)*f))),X=v=>L+(W-L-20)*(v-x0)/(x1-x0),Y=v=>16+(H-60)*(1-(v-y0)/(y1-y0));
+    for(const f of[0,.5,1]){const v=y0+(y1-y0)*f,u=x0+(x1-x0)*f;svg.append(svgEl('line',{x1:L,x2:W-20,y1:Y(v),y2:Y(v),stroke:'var(--grid)'}));text(L-8,Y(v)+4,fmt(v),{'text-anchor':'end'});text(X(u),H-26,fmt(u),{'text-anchor':['start','middle','end'][f*2]})}
+    text(W-20,H-6,`横: ${c.xlabel||'x'}　縦: ${c.ylabel||'y'}`,{'text-anchor':'end'});
+    for(const p of d.points)svg.append(tip(svgEl('circle',{cx:X(p.x),cy:Y(p.y),r:6,fill:color(d.series.indexOf(p.s)),stroke:'var(--bg)','stroke-width':2}),p.name,p.s,`${c.xlabel||'x'} ${fmt(p.x)}、${c.ylabel||'y'} ${fmt(p.y)}`));
+  }else if(c.type==='heatmap'){
+    const L=Math.min(130,W*.3),cw=(W-L)/d.xs.length,ch=(H-28)/d.series.length,all=d.xs.flatMap(x=>d.series.map(s=>d.value(x,s))).filter(v=>v!==null),lo=Math.min(...all),top=Math.max(...all);
+    d.series.forEach((s,j)=>{text(0,j*ch+ch/2+5,clip(s,L-8));
+      d.xs.forEach((x,i)=>{const v=d.value(x,s),p=v===null?0:top===lo?50:8+92*(v-lo)/(top-lo);
+        svg.append(tip(svgEl('rect',{x:L+i*cw+1,y:j*ch+1,width:Math.max(cw-2,1),height:ch-2,rx:3,fill:v===null?'var(--grid)':`color-mix(in oklab,var(--s1) ${p}%,var(--bg))`}),s,`${x}:`,fmt(v)+unit));
+        if(cw>=width(fmt(v))+4)text(L+i*cw+cw/2,j*ch+ch/2+5,fmt(v),{'text-anchor':'middle',class:'v','pointer-events':'none',style:p>85?'fill:#191919':''})})});
+    const need=Math.min(120,widest(d.xs)+12),step=Math.ceil(need/cw);d.xs.forEach((x,i)=>{if(i%step)return;const t=clip(x,need-12),half=width(t)/2;text(Math.min(W-half,L+i*cw+cw/2),H-8,t,{'text-anchor':'middle'})});
+  }else if(c.type==='bar'){
+    const totals=d.xs.map(x=>d.series.reduce((a,s)=>a+(d.value(x,s)??0),0)),lo=Math.min(0,...totals),top=Math.max(0,...totals),L=Math.min(150,W*.35),end=16+widest(totals.map(fmt)),X=v=>L+(W-L-end)*(v-lo)/((top-lo)||1),h=H/d.xs.length,b=Math.min(28,h-6);
+    d.xs.forEach((x,i)=>{const y=i*h+(h-b)/2;let sum=0;text(0,y+b/2+5,clip(x,L-8));
+      d.series.forEach((s,j)=>{const v=d.value(x,s);if(v===null)return;const from=X(Math.min(sum,sum+v)),to=X(Math.max(sum,sum+v));sum+=v;
+        svg.append(tip(svgEl('rect',{x:from,y,width:Math.max(to-from-(d.series.length>1?2:0),1),height:b,rx:d.series.length>1?0:4,fill:hi.has(x)&&d.series.length<2?color(1):color(j)}),s,`${x}:`,fmt(v)+unit))});
+      // 負の値があるときは、棒と重ならないように数字を右端にそろえる
+      const none=d.series.every(s=>d.value(x,s)===null),right=lo<0;const shown=none?'—':fmt(totals[i]);svg.append(tip(svgEl('text',{x:right?W:X(totals[i])+8,y:y+b/2+5,class:'v','text-anchor':right?'end':'start'},shown),`${x}:`,shown+unit))});
+  }else{
+    const all=d.xs.flatMap(x=>d.series.map(s=>d.value(x,s))).filter(v=>v!==null),lo=Math.min(0,...all),max=Math.max(0,...all),top=max===lo?lo+1:max;
+    const need=Math.min(120,widest(d.xs)+12),half=(need-12)/2,L=Math.max(16+widest([0,.5,1].map(f=>fmt(lo+(top-lo)*f))),half),R=Math.max(20,half),gap=(W-L-R)/Math.max(1,d.xs.length-1),one=d.series.length<2,X=i=>d.xs.length<2?(L+W-R)/2:L+(W-L-R)*i/(d.xs.length-1),Y=v=>24+(H-52)*(1-(v-lo)/(top-lo));
+    for(const f of[0,.5,1]){const v=lo+(top-lo)*f;svg.append(svgEl('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'}));text(L-8,Y(v)+4,fmt(v),{'text-anchor':'end'})}
+    const step=Math.ceil(need/gap);d.xs.forEach((x,i)=>i%step||text(X(i),H-6,clip(x,need-12),{'text-anchor':'middle'}));
+    // 当たり判定。隣や上下の点に重ねると違う点の説明が Claude に届くので、最も近い点までの半分より大きくしない
+    const hits=[],near=(i,v)=>Math.min(...d.series.map(s=>d.value(d.xs[i],s)).filter(u=>u!==null&&u!==v).map(u=>Math.abs(Y(u)-Y(v))/2));
+    const hit=(i,v)=>one?svgEl('rect',{x:X(i)-Math.min(gap,40)/2,y:0,width:Math.min(gap,40),height:H-24,fill:'transparent'}):svgEl('circle',{cx:X(i),cy:Y(v),r:Math.max(1,Math.min(12,gap/2,near(i,v))),fill:'transparent'});
+    d.series.forEach((s,j)=>{let path='',pen='M';
+      d.xs.forEach((x,i)=>{const v=d.value(x,s);if(v===null){pen='M';return}path+=`${pen}${X(i)},${Y(v)}`;pen='L'});
+      svg.append(svgEl('path',{d:path,fill:'none',stroke:color(j),'stroke-width':2}));
+      d.xs.forEach((x,i)=>{const v=d.value(x,s);if(v===null)return;const mark=one&&hi.has(x);
+        svg.append(svgEl('circle',{cx:X(i),cy:Y(v),r:mark?6:Math.min(4,Math.max(1,gap/2)),fill:color(mark?1:j),stroke:'var(--bg)','stroke-width':gap<10?0:2}));hits.push(tip(hit(i,v),s,`${x}:`,fmt(v)+unit));
+        if(mark)text(Math.min(W-width(fmt(v))/2,Math.max(width(fmt(v))/2,X(i))),Y(v)-11,fmt(v),{'text-anchor':'middle',class:'v','pointer-events':'none'})})});
+    svg.append(...hits);
+  }
+  box.replaceChildren(svg);
+};
+const fillTable=(table,c)=>{
+  if(problem(c)||!c.rows.length)return table.replaceChildren();
+  const d=aggregate(c),row=(...t)=>el('tr',{},...t.filter(v=>v!=='').map(v=>el('td',{textContent:v})));
+  table.replaceChildren(...(d.points?d.points.map(p=>row(p.name,p.s,fmt(p.x),fmt(p.y))):d.xs.flatMap(x=>d.series.map(s=>row(x,s,fmt(d.value(x,s)))))));
+};
+
+// ---- カード ----
+// 1 枚の失敗で、後ろのカードまで出なくなるのを防ぐ
+const guard=(s,f)=>{try{f()}catch(e){console.error(e);s.plot.replaceChildren(el('p',{textContent:'このグラフは表示できません'}))}};
+const render=s=>guard(s,()=>{draw(s);fillTable(s.table,s.d.chart);note(s)});
+const note=s=>{
+  const c=s.d.chart,miss=problem(c)?[]:aggregate(c).missing;
+  s.note.textContent=s.note.title=[c?.scope&&`${describe(c.scope)} に固定`,s.d.keep&&`残したときの条件: ${describe(s.d.keptFilter)||'絞り込みなし'}`,miss.length&&`「${miss.map(f=>f.label).join('」「')}」の絞り込みは反映していません`].filter(Boolean).join(' / ');
+};
+const ro=new ResizeObserver(es=>{for(const e of es){const s=cards.get(e.target.dataset.id);if(s&&s.w!==e.target.clientWidth){s.w=e.target.clientWidth;guard(s,()=>draw(s))}}});
+// グラフに反映されている条件だけを残す。DB の update は入れ子を混ぜるので、前に残した key は空文字で消す
+const kept=d=>Object.fromEntries([...Object.keys(d.keptFilter||{}).map(k=>[k,'']),...filters.map(f=>[f.key,d.chart?.columns?.includes(f.key)?filter[f.key]||'':''])]);
+const add=id=>{
+  const s={json:'',btn:el('button',{type:'button',className:'keep'}),plot:el('div',{className:'plot'}),table:el('table'),full:el('p'),from:el('p',{className:'line from'}),kids:el('div',{className:'kids'}),q:el('p',{className:'line'}),title:el('h2'),find:el('p',{className:'find'}),note:el('p',{className:'line'}),legend:el('div',{className:'legend'}),sql:el('pre')};
+  s.plot.dataset.id=id;
+  s.btn.onclick=async()=>{s.btn.disabled=true;
+    try{await db.doc('cards/'+id).update({keep:!s.d.keep,keptFilter:kept(s.d)})}
+    catch(e){$('state').textContent='印を保存できませんでした。編集できる人だけが残せます'}
+    finally{s.btn.disabled=false}};
+  s.node=el('div',{className:'node'},el('article',{id:'card-'+id},el('div',{className:'head'},el('div',{},s.from,s.q,s.title),s.btn),s.find,s.legend,s.plot,s.note,el('details',{},el('summary',{textContent:'数字と集計クエリ'}),el('div',{className:'scroll'},s.full,s.table,s.sql))),s.kids);
+  cards.set(id,s);ro.observe(s.plot);
+};
+// 元のグラフの右に置く。元が無いときや、たどると自分に戻るときは、話題の先頭として扱う
+const place=(id,s)=>{
+  let p=s.d.parent;const seen=new Set([id]);
+  while(cards.has(p)&&!seen.has(p)){seen.add(p);p=cards.get(p).d.parent}
+  const parent=seen.has(p)?null:cards.get(s.d.parent),to=parent?parent.kids:$('cards');
+  if(s.node.parentNode!==to)to.append(s.node);
+  s.from.textContent=s.from.title=parent?`「${parent.d.title||''}」から`:'';
+};
+const patch=(s,d)=>{
+  s.d=d;s.btn.textContent=d.keep?'残した':'残す';s.btn.setAttribute('aria-pressed',!!d.keep);
+  s.full.textContent=s.q.textContent=s.q.title=d.question?'質問: '+d.question:'';s.title.textContent=d.title||'';s.find.textContent=d.finding||'';s.sql.textContent=d.query||'';
+  const json=JSON.stringify(d.chart||null);
+  if(json===s.json)return note(s);
+  s.json=json;s.plot.style.height=plotHeight(d.chart)+'px';s.w=s.plot.clientWidth;
+  const series=problem(d.chart)||d.chart.type==='heatmap'?[]:aggregate(d.chart).series;
+  s.legend.replaceChildren(...(series.length>1?series.map((n,i)=>{const mark=el('i');mark.style.background=`var(--s${i+1})`;return el('span',{},mark,n)}):[]));
+  render(s);
+};
+
+// ---- 絞り込み（state/filter に保存し、開いている全員と Claude で共有する） ----
+const status=()=>{
+  if(dead)return;
+  const kept=[...cards.values()].filter(s=>s.d.keep).length,on=describe(filter);
+  $('state').textContent=$('state').title=cards.size?(on?`絞り込み中${denied?'（この画面だけ。Claude には伝わりません）':''}: ${on}（見出しと所見は、絞り込みでは変わりません）`:`グラフ ${cards.size} 個、残した ${kept} 個`):'まだグラフがありません';
+  $('clear').disabled=!on;
+};
+const applyFilter=next=>{
+  const clean=Object.fromEntries(filters.map(f=>{const v=String(next?.[f.key]??'');return[f.key,f.values.includes(v)?v:'']}));
+  for(const f of filters)$('f-'+f.key).value=clean[f.key];
+  if(JSON.stringify(clean)===JSON.stringify(filter))return false;
+  filter=clean;cards.forEach(render);status();return true;
+};
+const saveFilter=async()=>{
+  queued={...filter};if(saving)return;saving=true;
+  while(queued){
+    const v=queued;queued=null;
+    const write=()=>db.doc('state/filter').set({values:v}).then(()=>{denied=false;saved=v});
+    // 権限が無いとき(invalid_argument)以外は、少し待って 1 回だけやり直す
+    try{await write().catch(async e=>{if(e.code==='invalid_argument')throw e;await new Promise(r=>setTimeout(r,800));if(!queued)await write()})}catch(e){denied=true}
+    status();
+  }
+  // 保存中に Claude やほかの人が変えていたら、そちらに合わせる
+  if(!denied)try{const now=await db.doc('state/filter').get();if(!queued)applyFilter(now.data()?.values)}catch(e){}
+  saving=false;if(queued)saveFilter();
+};
+const setFilters=list=>{
+  const next=(Array.isArray(list)?list:[]).filter(f=>f&&typeof f.key==='string'&&Array.isArray(f.values)).map(f=>({key:f.key,label:f.label||f.key,values:f.values.map(String)}));
+  if(JSON.stringify(next)===JSON.stringify(filters))return false;
+  filters=next;
+  $('filters').replaceChildren(...filters.map(f=>{
+    const sel=el('select',{id:'f-'+f.key},el('option',{value:'',textContent:f.label+': すべて'}),...f.values.map(v=>el('option',{value:v,textContent:v})));
+    sel.setAttribute('aria-label',f.label);sel.onchange=()=>{applyFilter({...filter,[f.key]:sel.value});saveFilter()};return sel}),$('clear'));
+  return true;
+};
+$('clear').onclick=()=>{applyFilter({});saveFilter()};
+
+// 増えたグラフは画面の外にあることがあるので、帯に名前を出す。勝手には動かさない
+let newest=null;
+const showNew=()=>{$('new').textContent=cards.has(newest)?`新しいグラフ「${cards.get(newest).d.title||''}」を見る`:'';$('new').href='#card-'+newest};
+$('new').onclick=e=>{e.preventDefault();$('card-'+newest).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start',inline:'nearest'});newest=null;showNew()};
+
+let shown='';
+const showConclusion=d=>{
+  const points=(Array.isArray(d?.points)?d.points:[]).filter(p=>p?.text).map(p=>({text:String(p.text),links:[].concat(p.cards??[]).filter(id=>cards.has(id)).map(id=>[id,cards.get(id).d.title||''])}));
+  if(JSON.stringify(points)===shown)return;
+  shown=JSON.stringify(points);
+  $('conclusion').querySelector('summary').textContent=points.length?`結論: ${points.length} 点`:'結論: まだありません';
+  $('conclusion').querySelector('ol').replaceChildren(...points.map(p=>el('li',{},p.text,...p.links.map(([id,t])=>el('a',{href:'#card-'+id,textContent:t})))));
+};
+
+(async()=>{
+  const slow=setTimeout(()=>$('state').textContent='データにまだ接続できていません',10000);
+  const fail=t=>{clearTimeout(slow);$('state').textContent=t};
+  db=await window.claude?.use('db');
+  if(!db)return fail('データを読めません。claude.ai にログインして開いてください');
+  let conclusion=null,metaReady=false,latest=null,started=false;
+  const stop=e=>{dead=true;fail(`データを読めなくなりました（${e.code}）。開き直してください`)};
+  // カードは meta が届いてから出す。結論を開いた状態で始めるとき、後から下を押し下げないため
+  const flush=()=>{
+    if(!metaReady||!latest)return;
+    const ids=new Set(latest.docs.map(x=>x.id));
+    for(const x of latest.docs){
+      if(!cards.has(x.id)){add(x.id);if(started)newest=x.id}
+      cards.get(x.id).d=x.data();
+    }
+    const gone=[...cards].filter(([id])=>!ids.has(id));
+    for(const[id]of gone)cards.delete(id);
+    // 描く幅が決まるよう、先に置く。消すグラフの右にあったものも、ここで移る
+    for(const[id,s]of cards)place(id,s);
+    for(const[,s]of gone){ro.unobserve(s.plot);s.node.remove()}
+    for(const x of latest.docs)patch(cards.get(x.id),x.data());
+    showNew();
+    showConclusion(conclusion);
+    // 見ている途中に届いたときは開かない
+    if(!started&&conclusion?.points?.length)$('conclusion').open=true;
+    started=true;status();
+  };
+  db.collection('meta').onSnapshot(q=>{
+    const by=Object.fromEntries(q.docs.map(x=>[x.id,x.data()]));
+    if(setFilters(by.page?.filters)&&!applyFilter(denied||saving?filter:saved))cards.forEach(render);
+    conclusion=by.conclusion;metaReady||=!q.empty||!q.metadata.fromCache;flush();
+  },stop);
+  db.doc('state/filter').onSnapshot(x=>{
+    if(x.metadata.hasPendingWrites)return;
+    // 保存を断られると、変わっていない値がもう一度届く。それで自分の絞り込みを消さない
+    const changed=JSON.stringify(x.data()?.values)!==JSON.stringify(saved);
+    saved=x.data()?.values;
+    if(saving||(denied&&!changed))return;
+    denied=false;applyFilter(saved);
+  },stop);
+  db.collection('cards').orderBy('order').onSnapshot(q=>{
+    if(q.empty&&q.metadata.fromCache)return;
+    if(!q.metadata.fromCache)clearTimeout(slow);
+    latest=q;flush();
+  },stop);
+})();
+}
+</script></body></html>
