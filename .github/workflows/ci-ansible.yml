@@ -125,6 +125,8 @@ jobs:
       - name: run ansible
         env:
           CI: true
+          # mise が GitHub のリリース情報を取りに行くとき未認証だと共有 IP のレート制限で HTTP 403 になるため、トークンを渡す
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TOOLS: ${{ matrix.row.tools }}
           TOOLS_DEPS: ${{ matrix.row.deps }}
           DOTFILES_REF: ${{ github.head_ref || github.ref_name }}
@@ -155,6 +157,8 @@ jobs:
       - name: run ansible
         env:
           CI: true
+          # mise が GitHub のリリース情報を取りに行くとき未認証だと共有 IP のレート制限で HTTP 403 になるため、トークンを渡す
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOTFILES_REF: ${{ github.head_ref || github.ref_name }}
         run: |
           cd ansible
