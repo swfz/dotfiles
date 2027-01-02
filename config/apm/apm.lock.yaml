@@ -258,8 +258,8 @@ dependencies:
 - repo_url: nanaism/yomiyasu
   name: yomiyasu
   host: github.com
-  resolved_commit: d0cb703cbca12320bbd800bd7a3ec3fd35a03288
-  resolved_ref: d0cb703cbca12320bbd800bd7a3ec3fd35a03288
+  resolved_commit: c39bffbcac7461f8d93c4f7c0c379d691ad947bc
+  resolved_ref: c39bffbcac7461f8d93c4f7c0c379d691ad947bc
   version: unknown
   virtual_path: skills/yomiyasu
   is_virtual: true
@@ -353,7 +353,7 @@ dependencies:
   - .claude/skills/yomiyasu/scripts/yomiyasu_lint.py
   deployed_file_hashes:
     .agents/skills/yomiyasu/LICENSE: sha256:79d802f15bc8caf67f1a83c1bdbe214ccb41a0a0275f9046b329b89c65ee1fca
-    .agents/skills/yomiyasu/SKILL.md: sha256:059651b23237298df4787a6113b17ffb13852d5317bf8b42f3223b721f79d6c4
+    .agents/skills/yomiyasu/SKILL.md: sha256:55561a180b99a0427b083cd060ab193d6e06de5bbc5ec50226c8166af6456ea6
     .agents/skills/yomiyasu/UNICODE-LICENSE.txt: sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
     .agents/skills/yomiyasu/assets/algo-artis.png: sha256:57c7c204d43d0e2873e3b61221db3ac4ba75a7ce29271a6deaeb3bd09f26fdec
     .agents/skills/yomiyasu/references/audience.md: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
@@ -389,13 +389,13 @@ dependencies:
     .agents/skills/yomiyasu/references/rephrase-test.md: sha256:44f66e72aac1a4ca645f213d55b61f12bbbc166b6860973aea54d0effb1496b7
     .agents/skills/yomiyasu/references/review-points.md: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
     .agents/skills/yomiyasu/references/slop-catalog.md: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
-    .agents/skills/yomiyasu/scripts/markdown_visibility.py: sha256:2fdb7b498a457c068e3e8b934bbb6f7557968ecc36c3d2b346cce74b6695ed9d
-    .agents/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:bfbf5f3d8e8d63e39a4116c0128087d44fcd9adccda93bbd1e055b9ef6423e11
-    .agents/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:e499ec61274416e5138d8c2f5e36a79d26ebd988af2d1c265f0f800d1a8e75e0
-    .agents/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:25cb3d3fdfae494265d983accbae59dd3ce324a9f3fad42d0475a05608176111
-    .agents/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:c8b0f7bd944a09d922002dbd74480603c118f799f885e30dd2a0a9c4f1124b99
+    .agents/skills/yomiyasu/scripts/markdown_visibility.py: sha256:14dfe5ef4a5b2cc124dbda32fc2582123e7c58f5c70d6a9a61b663ca79b35929
+    .agents/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:e303decf601cbd9f32a247710b3d964ddd052d6bf40fddda01610cc713c5d374
+    .agents/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:eb115e54cdb63f1cad2c198e7c7408ff44a233501d70a70ef207be8876d1ab41
+    .agents/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:2268b179c271a9d488db85372a540017daee9632ee8795ea2b3b6e9539d7dc4e
+    .agents/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:ea4feadf995ffce310e536099ca44e43343356c0fe5dab7c79e92f26068d3cad
     .claude/skills/yomiyasu/LICENSE: sha256:79d802f15bc8caf67f1a83c1bdbe214ccb41a0a0275f9046b329b89c65ee1fca
-    .claude/skills/yomiyasu/SKILL.md: sha256:059651b23237298df4787a6113b17ffb13852d5317bf8b42f3223b721f79d6c4
+    .claude/skills/yomiyasu/SKILL.md: sha256:55561a180b99a0427b083cd060ab193d6e06de5bbc5ec50226c8166af6456ea6
     .claude/skills/yomiyasu/UNICODE-LICENSE.txt: sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
     .claude/skills/yomiyasu/assets/algo-artis.png: sha256:57c7c204d43d0e2873e3b61221db3ac4ba75a7ce29271a6deaeb3bd09f26fdec
     .claude/skills/yomiyasu/references/audience.md: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
@@ -431,17 +431,17 @@ dependencies:
     .claude/skills/yomiyasu/references/rephrase-test.md: sha256:44f66e72aac1a4ca645f213d55b61f12bbbc166b6860973aea54d0effb1496b7
     .claude/skills/yomiyasu/references/review-points.md: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
     .claude/skills/yomiyasu/references/slop-catalog.md: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
-    .claude/skills/yomiyasu/scripts/markdown_visibility.py: sha256:2fdb7b498a457c068e3e8b934bbb6f7557968ecc36c3d2b346cce74b6695ed9d
-    .claude/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:bfbf5f3d8e8d63e39a4116c0128087d44fcd9adccda93bbd1e055b9ef6423e11
-    .claude/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:e499ec61274416e5138d8c2f5e36a79d26ebd988af2d1c265f0f800d1a8e75e0
-    .claude/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:25cb3d3fdfae494265d983accbae59dd3ce324a9f3fad42d0475a05608176111
-    .claude/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:c8b0f7bd944a09d922002dbd74480603c118f799f885e30dd2a0a9c4f1124b99
-  content_hash: sha256:0a58656d0f5aa71bbb8e757c151bfa43a3f576534e5a08478151db21dc66b8c0
+    .claude/skills/yomiyasu/scripts/markdown_visibility.py: sha256:14dfe5ef4a5b2cc124dbda32fc2582123e7c58f5c70d6a9a61b663ca79b35929
+    .claude/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:e303decf601cbd9f32a247710b3d964ddd052d6bf40fddda01610cc713c5d374
+    .claude/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:eb115e54cdb63f1cad2c198e7c7408ff44a233501d70a70ef207be8876d1ab41
+    .claude/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:2268b179c271a9d488db85372a540017daee9632ee8795ea2b3b6e9539d7dc4e
+    .claude/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:ea4feadf995ffce310e536099ca44e43343356c0fe5dab7c79e92f26068d3cad
+  content_hash: sha256:48f3d7b1d88760faaeb35c06aac09d343a9adb89130ffc53cca123bf09acc342
 - repo_url: vercel-labs/skills
   name: find-skills
   host: github.com
-  resolved_commit: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
-  resolved_ref: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
+  resolved_commit: 248fea646fa7fdc2ebee05b7c083550047bc884b
+  resolved_ref: 248fea646fa7fdc2ebee05b7c083550047bc884b
   version: unknown
   virtual_path: skills/find-skills
   is_virtual: true
@@ -452,9 +452,9 @@ dependencies:
   - .claude/skills/find-skills
   - .claude/skills/find-skills/SKILL.md
   deployed_file_hashes:
-    .agents/skills/find-skills/SKILL.md: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
-    .claude/skills/find-skills/SKILL.md: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
-  content_hash: sha256:cf9e4b409bd965b2dedaae17ef38ab888699cc1d3b032e5bde9767735ce31ced
+    .agents/skills/find-skills/SKILL.md: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
+    .claude/skills/find-skills/SKILL.md: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
+  content_hash: sha256:2772591ea5474e3233416e4f8aa3a4772af76fc96d57d922c8bfce354ffe0318
 deployments:
 - kind: project-relative
   target: claude
@@ -509,7 +509,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
+  content_hash: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
 - kind: project-relative
   target: claude
   value: .claude/skills/generate-explainer-html
@@ -959,7 +959,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:059651b23237298df4787a6113b17ffb13852d5317bf8b42f3223b721f79d6c4
+  content_hash: sha256:55561a180b99a0427b083cd060ab193d6e06de5bbc5ec50226c8166af6456ea6
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/UNICODE-LICENSE.txt
@@ -1283,7 +1283,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:2fdb7b498a457c068e3e8b934bbb6f7557968ecc36c3d2b346cce74b6695ed9d
+  content_hash: sha256:14dfe5ef4a5b2cc124dbda32fc2582123e7c58f5c70d6a9a61b663ca79b35929
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_check.py
@@ -1292,7 +1292,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:bfbf5f3d8e8d63e39a4116c0128087d44fcd9adccda93bbd1e055b9ef6423e11
+  content_hash: sha256:e303decf601cbd9f32a247710b3d964ddd052d6bf40fddda01610cc713c5d374
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_diff.py
@@ -1301,7 +1301,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:e499ec61274416e5138d8c2f5e36a79d26ebd988af2d1c265f0f800d1a8e75e0
+  content_hash: sha256:eb115e54cdb63f1cad2c198e7c7408ff44a233501d70a70ef207be8876d1ab41
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_hook.py
@@ -1310,7 +1310,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:25cb3d3fdfae494265d983accbae59dd3ce324a9f3fad42d0475a05608176111
+  content_hash: sha256:2268b179c271a9d488db85372a540017daee9632ee8795ea2b3b6e9539d7dc4e
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_lint.py
@@ -1319,7 +1319,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c8b0f7bd944a09d922002dbd74480603c118f799f885e30dd2a0a9c4f1124b99
+  content_hash: sha256:ea4feadf995ffce310e536099ca44e43343356c0fe5dab7c79e92f26068d3cad
 - kind: project-relative
   target: codex
   value: .agents/skills/empirical-prompt-tuning
@@ -1373,7 +1373,7 @@ deployments:
   owners:
   - vercel-labs/skills/skills/find-skills
   active_owner: vercel-labs/skills/skills/find-skills
-  content_hash: sha256:d542de73019c0b1158bd8e16318ec9085bd8a76489cbe2e1516e097a0f72041b
+  content_hash: sha256:f9b871b279ed2af6400435f7f1ed4168e8e2db9f86b94c4baba0a50a235c09a6
 - kind: project-relative
   target: codex
   value: .agents/skills/generate-explainer-html
@@ -1823,7 +1823,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:059651b23237298df4787a6113b17ffb13852d5317bf8b42f3223b721f79d6c4
+  content_hash: sha256:55561a180b99a0427b083cd060ab193d6e06de5bbc5ec50226c8166af6456ea6
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/UNICODE-LICENSE.txt
@@ -2147,7 +2147,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:2fdb7b498a457c068e3e8b934bbb6f7557968ecc36c3d2b346cce74b6695ed9d
+  content_hash: sha256:14dfe5ef4a5b2cc124dbda32fc2582123e7c58f5c70d6a9a61b663ca79b35929
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_check.py
@@ -2156,7 +2156,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:bfbf5f3d8e8d63e39a4116c0128087d44fcd9adccda93bbd1e055b9ef6423e11
+  content_hash: sha256:e303decf601cbd9f32a247710b3d964ddd052d6bf40fddda01610cc713c5d374
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_diff.py
@@ -2165,7 +2165,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:e499ec61274416e5138d8c2f5e36a79d26ebd988af2d1c265f0f800d1a8e75e0
+  content_hash: sha256:eb115e54cdb63f1cad2c198e7c7408ff44a233501d70a70ef207be8876d1ab41
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_hook.py
@@ -2174,7 +2174,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:25cb3d3fdfae494265d983accbae59dd3ce324a9f3fad42d0475a05608176111
+  content_hash: sha256:2268b179c271a9d488db85372a540017daee9632ee8795ea2b3b6e9539d7dc4e
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_lint.py
@@ -2183,4 +2183,4 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c8b0f7bd944a09d922002dbd74480603c118f799f885e30dd2a0a9c4f1124b99
+  content_hash: sha256:ea4feadf995ffce310e536099ca44e43343356c0fe5dab7c79e92f26068d3cad
